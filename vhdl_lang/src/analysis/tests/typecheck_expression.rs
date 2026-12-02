@@ -780,6 +780,107 @@ subtype bad2_t is integer'element;
     );
 }
 
+// Regression test for issue #254
+#[test]
+fn test_typechecks_indexed_and_sliced_type_attributes() {
+    let mut builder = LibraryBuilder::new();
+    builder.add_std_logic_1164();
+    let code = builder.code(
+        "libname",
+        "
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity ent is
+end entity;
+
+architecture rtl of ent is
+    type slv_arr_t is array (natural range <>) of std_logic_vector(3 downto 0);
+    type slv_mat_t is array (natural range <>, natural range <>) of std_logic_vector(3 downto 0);
+    type rec_t is record
+        arr : slv_arr_t(3 downto 0);
+    end record;
+    type rec_arr_t is array (natural range <>) of rec_t;
+
+    signal arr_sig : slv_arr_t(3 downto 0);
+    signal mat_sig : slv_mat_t(1 downto 0, 2 downto 0);
+    signal rec_sig : rec_t;
+    signal rec_arr_sig : rec_arr_t(1 downto 0);
+
+    -- Valid declarations and initializers
+    signal good_indexed_sub : arr_sig(0)'subtype := (others => '0');
+    signal good_indexed_elem : arr_sig(0)'element := '1';
+    signal good_sliced_sub : arr_sig(1 downto 0)'subtype := (others => (others => '0'));
+    signal good_sliced_elem : arr_sig(1 downto 0)'element := (others => '0');
+    signal good_2d_sub : mat_sig(0, 1)'subtype := (others => '0');
+    signal good_2d_elem : mat_sig(0, 1)'element := '0';
+    signal good_rec_arr_sub : rec_sig.arr(0)'subtype := (others => '0');
+    signal good_nested_rec_sub : rec_arr_sig(0).arr(1)'subtype := (others => '0');
+    signal good_sulv_conv : arr_sig(0)'subtype := arr_sig(0)'subtype(std_ulogic_vector'(\"0101\"));
+
+    -- Invalid initializers, conversions, and index errors must be caught
+    signal bad_conv : arr_sig(0)'subtype := arr_sig(0)'subtype(bit_vector'(\"0101\"));
+    signal bad_scalar_for_vec : arr_sig(0)'subtype := '0';
+    signal bad_elem_type : arr_sig(0)'subtype := (others => 123);
+    signal bad_vec_for_elem : arr_sig(0)'element := (others => '0');
+    signal bad_slice_depth : arr_sig(1 downto 0)'subtype := (others => '0');
+    signal bad_2d_dim : mat_sig(0)'subtype := (others => '0');
+    signal bad_idx_type : arr_sig('a')'subtype := (others => '0');
+begin
+end architecture;
+",
+    );
+
+    let diagnostics = builder.analyze();
+    check_diagnostics(
+        diagnostics,
+        vec![
+            Diagnostic::new(
+                code.s1("bit_vector'(\"0101\")"),
+                "array type 'BIT_VECTOR' cannot be converted to subtype 'STD_LOGIC_VECTOR'",
+                ErrorCode::TypeMismatch,
+            ),
+            Diagnostic::new(
+                code.s1("bad_scalar_for_vec : arr_sig(0)'subtype := '0'")
+                    .s1("'0'"),
+                "character literal does not match subtype 'STD_LOGIC_VECTOR'",
+                ErrorCode::TypeMismatch,
+            ),
+            Diagnostic::new(
+                code.s1("123"),
+                "integer literal does not match type 'STD_ULOGIC'",
+                ErrorCode::TypeMismatch,
+            ),
+            Diagnostic::new(
+                code.s1("bad_vec_for_elem : arr_sig(0)'element := (others => '0')")
+                    .s1("(others => '0')"),
+                "composite does not match type 'STD_ULOGIC'",
+                ErrorCode::TypeMismatch,
+            ),
+            Diagnostic::new(
+                code.s1("bad_slice_depth : arr_sig(1 downto 0)'subtype := (others => '0')")
+                    .s1("'0'"),
+                "character literal does not match subtype 'STD_LOGIC_VECTOR'",
+                ErrorCode::TypeMismatch,
+            ),
+            Diagnostic::new(
+                code.s1("mat_sig(0)"),
+                "Number of indexes does not match array dimension",
+                ErrorCode::DimensionMismatch,
+            )
+            .related(
+                code.s1("slv_mat_t"),
+                "Array type 'slv_mat_t' has 2 dimensions, got 1 index",
+            ),
+            Diagnostic::new(
+                code.s1("'a'"),
+                "character literal does not match integer type 'INTEGER'",
+                ErrorCode::TypeMismatch,
+            ),
+        ],
+    );
+}
+
 #[test]
 fn string_literal_as_sub_aggregate_of_multi_dimensional_array() {
     let mut builder = LibraryBuilder::new();

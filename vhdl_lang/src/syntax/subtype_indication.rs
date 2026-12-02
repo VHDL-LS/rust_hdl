@@ -210,10 +210,12 @@ pub fn parse_subtype_indication(ctx: &mut ParsingContext<'_>) -> ParseResult<Sub
             let resolution = parse_parenthesized_element_resolution(ctx)?;
             let type_mark = parse_type_mark(ctx)?;
             (Some(resolution), type_mark)
+        } else if ctx.stream.peek_kind() == Some(LtLt) {
+            (None, parse_type_mark(ctx)?)
         } else {
             let selected_name = parse_selected_name(ctx)?;
             match ctx.stream.peek_kind() {
-                Some(Identifier) => (
+                Some(Identifier | LtLt) => (
                     Some(ResolutionIndication::FunctionName(selected_name)),
                     parse_type_mark(ctx)?,
                 ),
@@ -690,6 +692,95 @@ mod tests {
                 resolution: None,
                 type_mark: code.s1("obj.field'subtype").type_mark(),
                 constraint: None
+            }
+        );
+    }
+
+    // Regression test for issue #254
+    #[test]
+    fn test_subtype_indication_with_indexed_and_sliced_type_attributes() {
+        for snippet in [
+            "test_arr_sig(0)'subtype",
+            "test_arr_sig(0)'element",
+            "test_arr_sig(1 downto 0)'subtype",
+            "mat_sig(0, 1)'subtype",
+            "rec.arr(0)'subtype",
+            "arr(0).field'subtype",
+            "<< signal .dut.arr(0) : std_logic >>'subtype",
+        ] {
+            let code = Code::new(snippet);
+            assert_eq!(
+                code.with_stream(parse_subtype_indication),
+                SubtypeIndication {
+                    resolution: None,
+                    type_mark: code.s1(snippet).name(),
+                    constraint: None,
+                },
+                "failed for snippet: {snippet}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_subtype_indication_with_indexed_type_attribute_and_constraint_or_resolution() {
+        let code = Code::new("arr(0)'element(3 downto 0)");
+        let constraint = WithTokenSpan::new(
+            SubtypeConstraint::Array(
+                vec![WithTokenSpan::new(
+                    code.s1("3 downto 0").discrete_range(),
+                    code.s1("3 downto 0").token_span(),
+                )],
+                None,
+            ),
+            code.s1("(3 downto 0)").token_span(),
+        );
+        assert_eq!(
+            code.with_stream(parse_subtype_indication),
+            SubtypeIndication {
+                resolution: None,
+                type_mark: code.s1("arr(0)'element").name(),
+                constraint: Some(constraint),
+            }
+        );
+
+        let code = Code::new("arr(0)'subtype range 0 to 3");
+        let range_constraint = WithTokenSpan::new(
+            SubtypeConstraint::Range(code.s1("0 to 3").range()),
+            code.s1("range 0 to 3").token_span(),
+        );
+        assert_eq!(
+            code.with_stream(parse_subtype_indication),
+            SubtypeIndication {
+                resolution: None,
+                type_mark: code.s1("arr(0)'subtype").name(),
+                constraint: Some(range_constraint),
+            }
+        );
+
+        let code = Code::new("resolve arr(0)'subtype");
+        assert_eq!(
+            code.with_stream(parse_subtype_indication),
+            SubtypeIndication {
+                resolution: Some(ResolutionIndication::FunctionName(
+                    code.s1("resolve").name()
+                )),
+                type_mark: code.s1("arr(0)'subtype").name(),
+                constraint: None,
+            }
+        );
+
+        let code = Code::new("(resolve) arr(0)'subtype");
+        assert_eq!(
+            code.with_stream(parse_subtype_indication),
+            SubtypeIndication {
+                resolution: Some(ResolutionIndication::Element(WithTokenSpan::new(
+                    ElementResolution::Array(Box::new(ResolutionIndication::FunctionName(
+                        code.s1("resolve").name()
+                    ))),
+                    code.s1("(resolve)").token_span(),
+                ))),
+                type_mark: code.s1("arr(0)'subtype").name(),
+                constraint: None,
             }
         );
     }

@@ -179,6 +179,8 @@ pub mod tests {
     #[test]
     fn complex_names() {
         check_name("prefix(foo(0)'range)");
+        check_name("test_arr_sig(0)'subtype");
+        check_name("rec.arr(1 downto 0)'element");
     }
 
     #[test]
