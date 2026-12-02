@@ -53,39 +53,200 @@ pub fn parse_selected_name(ctx: &mut ParsingContext<'_>) -> ParseResult<WithToke
 }
 
 pub fn parse_type_mark(ctx: &mut ParsingContext<'_>) -> ParseResult<WithTokenSpan<Name>> {
-    let name = parse_selected_name(ctx)?;
-    parse_type_mark_starting_with_name(ctx, name)
+    let state = ctx.stream.state();
+    if let Some(token) = ctx.stream.pop_if_kind(LtLt) {
+        let external_name = match parse_inner_external_name(ctx) {
+            Ok(ename) => Name::External(Box::new(ename)),
+            Err(err) => {
+                ctx.stream.set_state(state);
+                return Err(err);
+            }
+        };
+        let end_token = match ctx.stream.expect_kind(GtGt) {
+            Ok(tok) => tok,
+            Err(err) => {
+                ctx.stream.set_state(state);
+                return Err(err);
+            }
+        };
+        let name = WithTokenSpan::from(external_name, TokenSpan::new(token, end_token));
+        parse_type_mark_suffixes(ctx, name, true).inspect_err(|_| ctx.stream.set_state(state))
+    } else {
+        let name = parse_selected_name(ctx)?;
+        parse_type_mark_starting_with_name(ctx, name)
+    }
 }
 
 pub fn parse_type_mark_starting_with_name(
     ctx: &mut ParsingContext<'_>,
     name: WithTokenSpan<Name>,
 ) -> ParseResult<WithTokenSpan<Name>> {
-    let state = ctx.stream.state();
-    let name_span = name.span;
+    if !matches!(ctx.stream.peek_kind(), Some(Tick | LeftPar | LeftSquare)) {
+        return Ok(name);
+    }
+    parse_type_mark_suffixes(ctx, name, false)
+}
 
-    // Check if it is a type mark with a subtype or element attribute:
-    // Example: signal sig0 : sig1'subtype;
-    if ctx.stream.pop_if_kind(Tick).is_some() {
-        if let Ok(attr) = ctx.stream.expect_attribute_designator() {
-            let token = attr.token;
-            if let AttributeDesignator::Type(_) = attr.item {
-                return Ok(WithTokenSpan {
-                    item: Name::Attribute(Box::new(AttributeName {
-                        name,
-                        attr,
-                        signature: None,
-                        expr: None,
-                    })),
-                    span: name_span.end_with(token),
-                });
-            }
-        }
-
-        ctx.stream.set_state(state);
+/// Parses optional name suffixes (indexing, slicing, selection, attributes) on a type mark
+/// candidate, committing up to the last valid type attribute (`'subtype` or `'element`).
+///
+/// If no trailing type attribute is encountered, the token stream rewinds to `initial_name`
+/// (unless `require_type_attr` is true, in which case a syntax error is returned), leaving any
+/// trailing parenthesized tokens intact so callers can parse them as subtype constraints.
+fn parse_type_mark_suffixes(
+    ctx: &mut ParsingContext<'_>,
+    initial_name: WithTokenSpan<Name>,
+    require_type_attr: bool,
+) -> ParseResult<WithTokenSpan<Name>> {
+    let initial_pos = initial_name.pos(ctx);
+    let mut last_valid = if require_type_attr {
+        None
+    } else {
+        Some((initial_name.clone(), ctx.stream.state(), 0usize))
     };
 
-    Ok(name)
+    let mut spec_diagnostics: Vec<Diagnostic> = Vec::new();
+    let mut current_name = initial_name;
+
+    while let Some(token) = ctx.stream.peek() {
+        match token.kind {
+            Dot => {
+                let mut spec_ctx = ParsingContext {
+                    stream: ctx.stream,
+                    diagnostics: &mut spec_diagnostics,
+                    standard: ctx.standard,
+                };
+                spec_ctx.stream.skip();
+                let Ok(suffix) = parse_suffix(&mut spec_ctx) else {
+                    break;
+                };
+                let span = current_name.span.end_with(suffix.token);
+                current_name = match suffix.item {
+                    DesignatorOrAll::Designator(designator) => WithTokenSpan {
+                        item: Name::Selected(
+                            Box::new(current_name),
+                            WithToken::new(designator.into_ref(), suffix.token),
+                        ),
+                        span,
+                    },
+                    DesignatorOrAll::All => WithTokenSpan {
+                        item: Name::SelectedAll(Box::new(current_name)),
+                        span,
+                    },
+                };
+            }
+            LeftSquare => {
+                let is_type_attr = {
+                    let mut spec_ctx = ParsingContext {
+                        stream: ctx.stream,
+                        diagnostics: &mut spec_diagnostics,
+                        standard: ctx.standard,
+                    };
+                    let Ok(signature) = parse_signature(&mut spec_ctx) else {
+                        break;
+                    };
+                    if !spec_ctx.stream.skip_if_kind(Tick) {
+                        break;
+                    }
+                    let Some((next_name, is_type_attr)) = parse_speculative_attribute_suffix(
+                        &mut spec_ctx,
+                        current_name,
+                        Some(signature),
+                    ) else {
+                        break;
+                    };
+                    current_name = next_name;
+                    is_type_attr
+                };
+                if is_type_attr {
+                    last_valid = Some((
+                        current_name.clone(),
+                        ctx.stream.state(),
+                        spec_diagnostics.len(),
+                    ));
+                }
+            }
+            Tick => {
+                if ctx.stream.nth_kind_is(1, LeftPar) {
+                    break;
+                }
+                let is_type_attr = {
+                    let mut spec_ctx = ParsingContext {
+                        stream: ctx.stream,
+                        diagnostics: &mut spec_diagnostics,
+                        standard: ctx.standard,
+                    };
+                    spec_ctx.stream.skip();
+                    let Some((next_name, is_type_attr)) =
+                        parse_speculative_attribute_suffix(&mut spec_ctx, current_name, None)
+                    else {
+                        break;
+                    };
+                    current_name = next_name;
+                    is_type_attr
+                };
+                if is_type_attr {
+                    last_valid = Some((
+                        current_name.clone(),
+                        ctx.stream.state(),
+                        spec_diagnostics.len(),
+                    ));
+                }
+            }
+            LeftPar => {
+                let mut spec_ctx = ParsingContext {
+                    stream: ctx.stream,
+                    diagnostics: &mut spec_diagnostics,
+                    standard: ctx.standard,
+                };
+                let Ok(next_name) = parse_parenthesized_name_suffix(&mut spec_ctx, current_name)
+                else {
+                    break;
+                };
+                current_name = next_name;
+            }
+            _ => break,
+        }
+    }
+
+    if let Some((valid_name, valid_state, diag_len)) = last_valid {
+        ctx.stream.set_state(valid_state);
+        for diag in spec_diagnostics.into_iter().take(diag_len) {
+            ctx.diagnostics.push(diag);
+        }
+        Ok(valid_name)
+    } else {
+        Err(Diagnostic::syntax_error(initial_pos, "Expected type mark"))
+    }
+}
+
+fn parse_speculative_attribute_suffix(
+    ctx: &mut ParsingContext<'_>,
+    name: WithTokenSpan<Name>,
+    signature: Option<WithTokenSpan<Signature>>,
+) -> Option<(WithTokenSpan<Name>, bool)> {
+    let attr = ctx.stream.expect_attribute_designator().ok()?;
+    let is_type_attr = matches!(attr.item, AttributeDesignator::Type(_));
+    let (expr, span) = if !is_type_attr && ctx.stream.skip_if_kind(LeftPar) {
+        let ret = parse_expression(ctx).ok()?;
+        let rpar_token = ctx.stream.expect_kind(RightPar).ok()?;
+        (Some(Box::new(ret)), name.span.end_with(rpar_token))
+    } else {
+        (None, name.span.end_with(attr.token))
+    };
+
+    Some((
+        WithTokenSpan {
+            item: Name::Attribute(Box::new(AttributeName {
+                name,
+                attr,
+                signature,
+                expr,
+            })),
+            span,
+        },
+        is_type_attr,
+    ))
 }
 
 impl Name {
@@ -293,7 +454,7 @@ fn parse_attribute_name(
     };
 
     let (expression, span) = {
-        if ctx.stream.skip_if_kind(LeftPar) {
+        if !matches!(attr.item, AttributeDesignator::Type(_)) && ctx.stream.skip_if_kind(LeftPar) {
             let ret = Some(parse_expression(ctx)?);
             let rpar_token = ctx.stream.expect_kind(RightPar)?;
             (ret, name.span.end_with(rpar_token))
@@ -465,57 +626,7 @@ fn _parse_name(ctx: &mut ParsingContext<'_>) -> ParseResult<WithTokenSpan<Name>>
                 name = parse_attribute_name(ctx, name, signature)?;
             }
             LeftPar => {
-                ctx.stream.skip();
-                if let Some(right_par) = ctx.stream.pop_if_kind(RightPar) {
-                    return Err(Diagnostic::syntax_error(
-                        token.pos.combine(ctx.stream.get_pos(right_par)),
-                        "Association list cannot be empty",
-                    ));
-                }
-                let assoc = parse_association_element(ctx)?;
-                expect_token!(
-                    ctx.stream,
-                    sep_token,
-                    sep_token_id,
-                    Comma => {
-                        name = parse_function_call(ctx, name, assoc, sep_token_id)?;
-                    },
-                    To | Downto => {
-                        let right_expr = parse_expression(ctx)?;
-                        let direction = {
-                            if sep_token.kind == To {
-                                Direction::Ascending
-                            } else {
-                                Direction::Descending
-                            }
-                        };
-                        let rpar_token = ctx.stream.expect_kind(RightPar)?;
-                        let span = name.span.end_with(rpar_token);
-                        let discrete_range =
-                            DiscreteRange::Range(ast::Range::Range(RangeConstraint {
-                                left_expr: Box::new(assoc_to_expression(ctx, assoc)?),
-                                direction,
-                                right_expr: Box::new(right_expr),
-                            }));
-
-                        name = WithTokenSpan {
-                            item: Name::Slice(Box::new(name), Box::new(discrete_range)),
-                            span,
-                        };
-                    },
-                    RightPar => {
-                        let span = name.span.end_with(sep_token_id);
-                        let item = match into_range(assoc) {
-                            Ok(range) => Name::Slice(Box::new(name), Box::new(DiscreteRange::Range(range))),
-                            Err(assoc) => Name::CallOrIndexed(Box::new(CallOrIndexed {
-                                name,
-                                parameters: SeparatedList::single(assoc),
-                            })),
-                        };
-
-                        name = WithTokenSpan::new(item, span);
-                    }
-                )
+                name = parse_parenthesized_name_suffix(ctx, name)?;
             }
             _ => {
                 break;
@@ -524,6 +635,63 @@ fn _parse_name(ctx: &mut ParsingContext<'_>) -> ParseResult<WithTokenSpan<Name>>
     }
 
     Ok(name)
+}
+
+fn parse_parenthesized_name_suffix(
+    ctx: &mut ParsingContext<'_>,
+    name: WithTokenSpan<Name>,
+) -> ParseResult<WithTokenSpan<Name>> {
+    let lpar_token = ctx.stream.expect_kind(LeftPar)?;
+    if let Some(right_par) = ctx.stream.pop_if_kind(RightPar) {
+        return Err(Diagnostic::syntax_error(
+            ctx.stream
+                .get_pos(lpar_token)
+                .combine(ctx.stream.get_pos(right_par)),
+            "Association list cannot be empty",
+        ));
+    }
+    let assoc = parse_association_element(ctx)?;
+    expect_token!(
+        ctx.stream,
+        sep_token,
+        sep_token_id,
+        Comma => {
+            parse_function_call(ctx, name, assoc, sep_token_id)
+        },
+        To | Downto => {
+            let right_expr = parse_expression(ctx)?;
+            let direction = if sep_token.kind == To {
+                Direction::Ascending
+            } else {
+                Direction::Descending
+            };
+            let rpar_token = ctx.stream.expect_kind(RightPar)?;
+            let span = name.span.end_with(rpar_token);
+            let discrete_range =
+                DiscreteRange::Range(ast::Range::Range(RangeConstraint {
+                    left_expr: Box::new(assoc_to_expression(ctx, assoc)?),
+                    direction,
+                    right_expr: Box::new(right_expr),
+                }));
+
+            Ok(WithTokenSpan {
+                item: Name::Slice(Box::new(name), Box::new(discrete_range)),
+                span,
+            })
+        },
+        RightPar => {
+            let span = name.span.end_with(sep_token_id);
+            let item = match into_range(assoc) {
+                Ok(range) => Name::Slice(Box::new(name), Box::new(DiscreteRange::Range(range))),
+                Err(assoc) => Name::CallOrIndexed(Box::new(CallOrIndexed {
+                    name,
+                    parameters: SeparatedList::single(assoc),
+                })),
+            };
+
+            Ok(WithTokenSpan::new(item, span))
+        }
+    )
 }
 
 pub fn into_range(assoc: AssociationElement) -> Result<ast::Range, AssociationElement> {
@@ -905,6 +1073,65 @@ mod tests {
             code.with_stream(parse_type_mark),
             code.s1("prefix'element").name()
         );
+    }
+
+    #[test]
+    fn test_type_mark_with_indexed_and_sliced_prefixes() {
+        for snippet in [
+            "prefix(0)'subtype",
+            "prefix(0)'element",
+            "prefix(1 downto 0)'subtype",
+            "prefix(0 to 3)'element",
+            "prefix(other'range)'subtype",
+            "prefix(0, 1)'subtype",
+            "prefix(0)(1)'subtype",
+            "rec.arr(0)'subtype",
+            "arr(0).field(1)'subtype",
+            "ptr(0).all'subtype",
+            "prefix(0)'subtype'element",
+            "prefix'element'element",
+            "prefix'delayed(5 ns)'subtype",
+            "<< signal .dut.arr(0) : std_logic >>'subtype",
+        ] {
+            let code = Code::new(snippet);
+            assert_eq!(
+                code.with_stream(parse_type_mark),
+                code.s1(snippet).name(),
+                "failed for snippet: {snippet}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_type_mark_leaves_trailing_constraint_or_qualifier() {
+        let code = Code::new("prefix(0)'element(3 downto 0)");
+        let parsed = code.with_partial_stream(parse_type_mark);
+        assert_eq!(parsed, Ok(code.s1("prefix(0)'element").name()));
+
+        let code = Code::new("prefix(3 downto 0)");
+        let parsed = code.with_partial_stream(parse_type_mark);
+        assert_eq!(parsed, Ok(code.s1("prefix").name()));
+
+        let code = Code::new("prefix(0)'subtype'(others => '0')");
+        let parsed = code.with_partial_stream(parse_type_mark);
+        assert_eq!(parsed, Ok(code.s1("prefix(0)'subtype").name()));
+    }
+
+    #[test]
+    fn test_type_attribute_type_conversion_in_name() {
+        let code = Code::new("prefix(0)'subtype(arg)");
+        let type_mark = code.s1("prefix(0)'subtype").name();
+        let expected = WithTokenSpan {
+            item: Name::CallOrIndexed(Box::new(CallOrIndexed {
+                name: type_mark,
+                parameters: SeparatedList::single(AssociationElement {
+                    formal: None,
+                    actual: code.s1("arg").cond_expr().map_into(ActualPart::Expression),
+                }),
+            })),
+            span: code.s1("prefix(0)'subtype(arg)").token_span(),
+        };
+        assert_eq!(code.with_stream(parse_name), expected);
     }
 
     #[test]

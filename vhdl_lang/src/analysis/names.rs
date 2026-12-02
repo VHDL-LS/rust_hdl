@@ -1109,7 +1109,7 @@ impl<'a> AnalyzeContext<'a, '_> {
             },
             AttributeDesignator::Type(attr) => self
                 .resolve_type_attribute_suffix(prefix, prefix_pos, &attr, name_pos, diagnostics)
-                .map(|typ| ResolvedName::Type(typ.base().into())),
+                .map(ResolvedName::Type),
             AttributeDesignator::Converse => {
                 let view = self.resolve_view_ent(prefix, diagnostics, prefix_pos)?;
                 // Since we do not check the actual mode of the view,

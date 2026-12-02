@@ -832,6 +832,128 @@ subtype sub_t is res bit;
     );
 }
 
+// Regression test for issue #254
+#[test]
+fn resolves_type_mark_with_indexed_and_sliced_object_attributes() {
+    let mut builder = LibraryBuilder::new();
+    builder.add_std_logic_1164();
+    let code = builder.code(
+        "libname",
+        "
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity ent is
+end entity;
+
+architecture rtl of ent is
+    constant idx_c : natural := 0;
+    subtype word_t is std_logic_vector(3 downto 0);
+    type test_arr_t is array (natural range <>) of std_logic_vector(3 downto 0);
+    type word_arr_t is array (natural range <>) of word_t;
+
+    type rec_t is record
+        arr : word_arr_t(3 downto 0);
+    end record;
+
+    signal test_arr_sig : test_arr_t(3 downto 0);
+    signal rec_sig : rec_t;
+
+    signal test_sig : test_arr_sig(0)'subtype := (others => '0');
+    signal idx_sig : test_arr_sig(idx_c)'subtype := (others => '0');
+    signal elem_sig : test_arr_sig(0)'element := '0';
+    signal slice_sig : test_arr_sig(1 downto 0)'subtype := (others => (others => '0'));
+    signal rec_elem_sig : rec_sig.arr(idx_c)'subtype := (others => '0');
+
+    attribute user_attr : test_arr_sig(0)'subtype;
+    function get_elem return test_arr_sig(0)'subtype is
+    begin
+        return test_arr_sig(0)'subtype'(others => '0');
+    end function;
+begin
+end architecture;
+",
+    );
+
+    let (root, diagnostics) = builder.get_analyzed_root();
+    check_no_diagnostics(&diagnostics);
+
+    // Reference resolution inside the indexed type mark prefix and index expression
+    assert_eq!(
+        root.search_reference_pos(
+            code.source(),
+            code.s1("test_arr_sig(0)'subtype")
+                .s1("test_arr_sig")
+                .start()
+        ),
+        Some(code.s1("signal test_arr_sig").s1("test_arr_sig").pos())
+    );
+    assert_eq!(
+        root.search_reference_pos(
+            code.source(),
+            code.s1("test_arr_sig(idx_c)'subtype").s1("idx_c").start()
+        ),
+        Some(code.s1("constant idx_c").s1("idx_c").pos())
+    );
+    assert_eq!(
+        root.search_reference_pos(
+            code.source(),
+            code.s1("rec_sig.arr(idx_c)'subtype").s1("rec_sig").start()
+        ),
+        Some(code.s1("signal rec_sig").s1("rec_sig").pos())
+    );
+    assert_eq!(
+        root.search_reference_pos(
+            code.source(),
+            code.s1("rec_sig.arr(idx_c)'subtype").s1("arr").start()
+        ),
+        Some(code.s1("arr : word_arr_t").s1("arr").pos())
+    );
+
+    // Goto Type Definition preserves exact element subtype (e.g. word_t / STD_LOGIC_VECTOR)
+    let word_type_ent = root
+        .search_reference(
+            code.source(),
+            code.s1("subtype word_t").s1("word_t").start(),
+        )
+        .unwrap();
+    let rec_elem_sig_ent = root
+        .search_reference(
+            code.source(),
+            code.s1("signal rec_elem_sig").s1("rec_elem_sig").start(),
+        )
+        .unwrap();
+    assert_eq!(
+        root.find_type_definition_of(rec_elem_sig_ent),
+        Some(word_type_ent)
+    );
+
+    let slv_type_ent = root
+        .search_reference(
+            code.source(),
+            code.s1("of std_logic_vector")
+                .s1("std_logic_vector")
+                .start(),
+        )
+        .unwrap();
+    let test_sig_ent = root
+        .search_reference(
+            code.source(),
+            code.s1("signal test_sig").s1("test_sig").start(),
+        )
+        .unwrap();
+    assert_eq!(
+        root.find_type_definition_of(test_sig_ent),
+        Some(slv_type_ent)
+    );
+
+    // Hover declaration formatting works cleanly
+    assert_eq!(
+        root.format_declaration(test_sig_ent),
+        Some("signal test_sig : test_arr_sig(0)'subtype := (others => '0');".to_owned())
+    );
+}
+
 pub fn kind_error(
     code: &Code,
     name: &str,
