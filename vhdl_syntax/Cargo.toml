@@ -56,3 +56,7 @@ harness = false
 [[bench]]
 name = "latin1_cmp"
 harness = false
+
+[[bench]]
+name = "latin1_convert"
+harness = false
