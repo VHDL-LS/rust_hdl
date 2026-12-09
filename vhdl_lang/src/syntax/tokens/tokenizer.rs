@@ -1747,10 +1747,13 @@ fn get_leading_comments(reader: &mut ContentReader<'_>) -> Result<Vec<Comment>, 
 }
 
 /// Skip whitespace but not newline
+///
+/// LRM 15.3: the space characters (SPACE, NBSP) and the format
+/// effectors (HT, VT, CR, LF, FF) are separators
 fn skip_whitespace_in_line(reader: &mut ContentReader<'_>) {
     while let Ok(Some(byte)) = reader.peek() {
         match byte {
-            b' ' | b'\t' => {
+            b' ' | b'\t' | 0x0B | 0x0C | 0xA0 => {
                 reader.skip();
             }
             _ => {
@@ -1764,7 +1767,7 @@ fn skip_whitespace_in_line(reader: &mut ContentReader<'_>) {
 fn skip_whitespace(reader: &mut ContentReader<'_>) {
     while let Ok(Some(byte)) = reader.peek() {
         match byte {
-            b' ' | b'\t' | b'\n' => {
+            b' ' | b'\t' | b'\n' | 0x0B | 0x0C | 0xA0 => {
                 reader.skip();
             }
             _ => {
@@ -2303,6 +2306,21 @@ end entity"
                 comments: None,
             }
         );
+    }
+
+    #[test]
+    fn tokenize_format_effectors_and_nbsp_are_separators() {
+        // LRM 15.3: a separator is a space character (SPACE or NBSP),
+        // a format effector (HT, VT, CR, LF, FF) or the end of a line
+        for separator in ["\t", "\u{0B}", "\u{0C}", "\u{A0}"] {
+            assert_eq!(
+                kinds_tokenize(&format!(
+                    "entity{separator}foo{separator}is{separator}-- c\nend"
+                )),
+                vec![Entity, Identifier, Is, End],
+                "separator {separator:?}",
+            );
+        }
     }
 
     #[test]
