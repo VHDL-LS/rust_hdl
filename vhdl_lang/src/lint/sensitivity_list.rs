@@ -598,6 +598,8 @@ fn get_likely_process_category(root: &DesignRoot, process: &ProcessStatement) ->
 /// ```vhdl
 /// if rising_edge(clk) then ... end if;
 /// if rst = '1' then ... elsif rising_edge(clk) then ... end if;
+/// if rst = '1' then ... elsif set = '1' then ... elsif rising_edge(clk) then ... end if;
+/// if rst = '1' then ... elsif rising_edge(clk) then ... elsif falling_edge(clk) then ... end if;
 /// if rst = '1' then ... else if rising_edge(clk) then ... end if; end if;
 /// ```
 /// The `else` branch is checked recursively, so nested forms of the last case are also recognized.
@@ -606,10 +608,10 @@ fn is_likely_clocked_statement(root: &DesignRoot, stmt: &LabeledSequentialStatem
         return false;
     };
     let conds = &if_stmt.conds;
-    // the first conditional is always guaranteed to be present
-    is_likely_clocked(root, &conds.conditionals[0].condition.item)
-        || (conds.conditionals.len() == 2
-            && is_likely_clocked(root, &conds.conditionals[1].condition.item))
+    conds
+        .conditionals
+        .iter()
+        .any(|cond| is_likely_clocked(root, &cond.condition.item))
         || conds.else_item.as_ref().is_some_and(|(else_stmts, _)| {
             else_stmts
                 .iter()
@@ -852,6 +854,14 @@ begin
         sig_b <= '0';
     end process c_comb;
 
+    d_comb : process(sig_a, sig_b, sig_c_sl) is
+    begin
+        if sig_a = '1' then
+        elsif sig_b = '1' then
+        elsif sig_c_sl = '1' then
+        end if;
+    end process d_comb;
+
     a_seq : process(sig_a) is
     begin
         if rising_edge(sig_a) then
@@ -912,6 +922,23 @@ begin
             end if;
         end if;
     end process h_seq;
+
+    -- GitHub issue: 395
+    i_seq : process(sig_a, sig_b) is
+    begin
+        if sig_b = '1' then
+        elsif rising_edge(sig_a) then
+        elsif falling_edge(sig_a) then
+        end if;
+    end process i_seq;
+
+    j_seq : process(sig_a, sig_b, sig_c_sl) is
+    begin
+        if sig_b = '1' then
+        elsif sig_c_sl = '1' then
+        elsif rising_edge(sig_a) then
+        end if;
+    end process j_seq;
 end architecture;",
         );
 
@@ -920,7 +947,7 @@ end architecture;",
 
         let idx = Cell::new(0);
         let mut searcher = ProcessSearcher::new(|proc, _| {
-            if idx.get() <= 2 {
+            if idx.get() <= 3 {
                 assert_eq!(
                     get_likely_process_category(&root, proc),
                     ProcessCategory::Combinational,
@@ -938,7 +965,7 @@ end architecture;",
             idx.set(idx.get() + 1);
         });
         let _ = root.search(&mut searcher);
-        assert_eq!(idx.get(), 11);
+        assert_eq!(idx.get(), 14);
     }
 
     // GitHub issue: 378
@@ -1020,6 +1047,58 @@ begin
             end if;
         end if;
     end process;
+end architecture;",
+        );
+
+        let (root, diagnostics) = builder.get_analyzed_root();
+        check_no_diagnostics(&diagnostics);
+
+        let num_of_searches = Cell::new(0);
+        let mut searcher = ProcessSearcher::new(|proc, ctx| {
+            num_of_searches.set(num_of_searches.get() + 1);
+            let diag = lint_sensitivity_list(&root, ctx, proc);
+            assert_eq!(diag, Vec::default());
+        });
+        let _ = root.search(&mut searcher);
+        assert_eq!(num_of_searches.get(), 1)
+    }
+
+    // GitHub issue: 395
+    #[test]
+    fn async_reset_with_multiple_clocked_elsif_branches() {
+        let mut builder = LibraryBuilder::new();
+        builder.add_std_logic_1164();
+
+        builder.code(
+            "libname",
+            "
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity edge_wrapped_process is
+    port (
+        clk : in std_logic;
+        reset: in std_logic;
+        data: in std_logic;
+        outp: out std_logic
+    );
+end entity;
+
+architecture behavioural of edge_wrapped_process is
+    signal internal: std_logic := '0';
+begin
+    bla: process (clk, reset)
+    begin
+        if reset then
+            internal <= '0';
+        elsif rising_edge(clk) then
+            internal <= data;
+        elsif falling_edge(clk) then
+            internal <= not data;
+        end if;
+    end process;
+
+    outp <= internal;
 end architecture;",
         );
 
