@@ -201,7 +201,7 @@ mod tests {
         );
         diagnostic.set_fix(Fix::safe_edits("shout", vec![Edit::new(span, b"ENTITY")]));
         Renderer::plain()
-            .anonymized_line_numbers(true)
+            .anonymized_snippet_line_numbers(true)
             .render(&[diagnostic.render(&files)])
     }
 

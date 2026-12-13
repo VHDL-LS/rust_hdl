@@ -125,7 +125,7 @@ mod tests {
         )
         .into_diagnostics();
         let rendered = render_diagnostics(&diagnostics, &files).collect::<Vec<_>>();
-        let renderer = Renderer::plain().anonymized_line_numbers(true);
+        let renderer = Renderer::plain().anonymized_snippet_line_numbers(true);
         renderer.render(&rendered)
     }
 
