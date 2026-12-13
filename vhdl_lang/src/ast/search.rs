@@ -45,7 +45,7 @@ pub enum DeclarationItem<'a> {
     InterfaceFile(&'a InterfaceFileDeclaration),
     File(&'a FileDeclaration),
     Type(&'a TypeDeclaration),
-    InterfaceType(&'a WithDecl<Ident>),
+    InterfaceType(&'a InterfaceTypeDeclaration),
     InterfacePackage(&'a InterfacePackageDeclaration),
     PhysicalTypePrimary(&'a WithDecl<Ident>),
     PhysicalTypeSecondary(&'a WithDecl<Ident>, &'a PhysicalLiteral),
@@ -1491,7 +1491,13 @@ impl Search for InterfaceTypeIndication {
 
 impl Search for AnonymousTypeIndication {
     fn search(&self, ctx: &dyn TokenAccess, searcher: &mut impl Searcher) -> SearchResult {
-        match &self.definition {
+        self.definition.search(ctx, searcher)
+    }
+}
+
+impl Search for IncompleteTypeDefinition {
+    fn search(&self, ctx: &dyn TokenAccess, searcher: &mut impl Searcher) -> SearchResult {
+        match self {
             IncompleteTypeDefinition::Private
             | IncompleteTypeDefinition::Scalar
             | IncompleteTypeDefinition::Discrete
@@ -1576,9 +1582,15 @@ impl Search for InterfaceDeclaration {
                 return_if_found!(searcher
                     .search_decl(
                         ctx,
-                        FoundDeclaration::new(&decl.decl, DeclarationItem::InterfaceType(decl))
+                        FoundDeclaration::new(
+                            &decl.ident.decl,
+                            DeclarationItem::InterfaceType(decl)
+                        )
                     )
                     .or_not_found());
+                if let Some(definition) = &decl.definition {
+                    return_if_found!(definition.search(ctx, searcher));
+                }
             }
             InterfaceDeclaration::Package(package_instance) => {
                 return_if_found!(searcher
@@ -2207,7 +2219,7 @@ impl std::fmt::Display for DeclarationItem<'_> {
                 write!(f, "{value}")
             }
             DeclarationItem::InterfaceType(ref value) => {
-                write!(f, "type {value}")
+                write!(f, "{value}")
             }
             DeclarationItem::InterfacePackage(value) => {
                 write!(f, "{value}")

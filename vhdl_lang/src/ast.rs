@@ -844,6 +844,15 @@ pub struct AnonymousTypeIndication {
 }
 
 /// LRM 6.5.3 Interface type declarations
+#[with_token_span]
+#[derive(PartialEq, Debug, Clone)]
+pub struct InterfaceTypeDeclaration {
+    pub ident: WithDecl<Ident>,
+    /// VHDL-2019
+    pub definition: Option<IncompleteTypeDefinition>,
+}
+
+/// LRM 6.5.3 Interface type declarations
 #[derive(PartialEq, Debug, Clone)]
 pub enum IncompleteTypeDefinition {
     /// `private`
@@ -932,7 +941,8 @@ pub struct InterfaceSubprogramDeclaration {
 pub enum InterfaceDeclaration {
     Object(InterfaceObjectDeclaration),
     File(InterfaceFileDeclaration),
-    Type(WithDecl<Ident>),
+    /// LRM 6.5.3 Interface type declarations
+    Type(InterfaceTypeDeclaration),
     /// LRM 6.5.4 Interface subprogram declarations
     Subprogram(InterfaceSubprogramDeclaration),
     /// LRM 6.5.5 Interface package declaration

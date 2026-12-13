@@ -9,8 +9,8 @@ use crate::ast::{
     ActualPart, AnonymousTypeIndication, ArrayIndexIncompleteType, AssociationElement, ElementMode,
     IncompleteTypeDefinition, IncompleteTypeMark, InterfaceDeclaration, InterfaceList,
     InterfaceObjectDeclaration, InterfacePackageDeclaration, InterfacePackageGenericMapAspect,
-    InterfaceSubprogramDeclaration, InterfaceTypeIndication, MapAspect, ModeIndication,
-    ModeViewElement, ModeViewIndicationKind, SeparatedList, SimpleModeIndication,
+    InterfaceSubprogramDeclaration, InterfaceTypeDeclaration, InterfaceTypeIndication, MapAspect,
+    ModeIndication, ModeViewElement, ModeViewIndicationKind, SeparatedList, SimpleModeIndication,
     SubprogramDefault,
 };
 use crate::formatting::buffer::Buffer;
@@ -119,11 +119,7 @@ impl VHDLFormatter<'_> {
         match declaration {
             Object(object) => self.format_interface_object(object, buffer),
             File(file) => self.format_interface_file_declaration(file, buffer),
-            Type(type_decl) => {
-                self.format_token_id(type_decl.tree.token - 1, buffer);
-                buffer.push_whitespace();
-                self.format_ident(type_decl, buffer);
-            }
+            Type(type_decl) => self.format_interface_type_declaration(type_decl, buffer),
             Subprogram(subprogram) => {
                 self.format_interface_subprogram_declaration(subprogram, buffer)
             }
@@ -305,26 +301,68 @@ impl VHDLFormatter<'_> {
         buffer: &mut Buffer,
     ) {
         let span = indication.span;
-        let def_start = span.start_token + 2;
-        match &indication.definition {
+        // type is
+        self.format_token_span(
+            TokenSpan::new(span.start_token, span.start_token + 1),
+            buffer,
+        );
+        buffer.push_whitespace();
+        self.format_incomplete_type_definition(
+            &indication.definition,
+            TokenSpan::new(span.start_token + 2, span.end_token),
+            buffer,
+        );
+    }
+
+    pub fn format_interface_type_declaration(
+        &self,
+        declaration: &InterfaceTypeDeclaration,
+        buffer: &mut Buffer,
+    ) {
+        // type
+        self.format_token_id(declaration.span.start_token, buffer);
+        buffer.push_whitespace();
+        self.format_ident(&declaration.ident, buffer);
+        if let Some(definition) = &declaration.definition {
+            let is_token = declaration.ident.tree.token + 1;
+            buffer.push_whitespace();
+            self.format_token_id(is_token, buffer);
+            buffer.push_whitespace();
+            self.format_incomplete_type_definition(
+                definition,
+                TokenSpan::new(is_token + 1, declaration.span.end_token),
+                buffer,
+            );
+        }
+    }
+
+    /// Formats an incomplete type definition spanning `span`
+    pub fn format_incomplete_type_definition(
+        &self,
+        definition: &IncompleteTypeDefinition,
+        span: TokenSpan,
+        buffer: &mut Buffer,
+    ) {
+        match definition {
             IncompleteTypeDefinition::Private
             | IncompleteTypeDefinition::Scalar
             | IncompleteTypeDefinition::Integer
-            | IncompleteTypeDefinition::Physical
-            | IncompleteTypeDefinition::Floating => self.format_token_span(span, buffer),
-            IncompleteTypeDefinition::Discrete => {
-                // type is
-                self.format_token_span(TokenSpan::new(span.start_token, def_start - 1), buffer);
+            | IncompleteTypeDefinition::Physical => self.format_token_span(span, buffer),
+            IncompleteTypeDefinition::Floating => {
+                // range
+                self.format_token_id(span.start_token, buffer);
                 buffer.push_whitespace();
-                // (<>)
-                self.join_token_span(TokenSpan::new(def_start, span.end_token), buffer);
+                // <>.<>
+                self.join_token_span(TokenSpan::new(span.start_token + 1, span.end_token), buffer);
             }
+            // (<>)
+            IncompleteTypeDefinition::Discrete => self.join_token_span(span, buffer),
             IncompleteTypeDefinition::Array(indexes, of_token, element) => {
-                // type is array
-                self.format_token_span(TokenSpan::new(span.start_token, def_start), buffer);
+                // array
+                self.format_token_id(span.start_token, buffer);
                 buffer.push_whitespace();
                 // (
-                self.format_token_id(def_start + 1, buffer);
+                self.format_token_id(span.start_token + 1, buffer);
                 for (i, index) in indexes.iter().enumerate() {
                     let end_token = match index {
                         ArrayIndexIncompleteType::Index(index) => {
@@ -350,14 +388,17 @@ impl VHDLFormatter<'_> {
                 self.format_interface_type_indication(element, buffer);
             }
             IncompleteTypeDefinition::Access(subtype) => {
-                // type is access
-                self.format_token_span(TokenSpan::new(span.start_token, def_start), buffer);
+                // access
+                self.format_token_id(span.start_token, buffer);
                 buffer.push_whitespace();
                 self.format_interface_type_indication(subtype, buffer);
             }
             IncompleteTypeDefinition::File(type_mark) => {
-                // type is file of
-                self.format_token_span(TokenSpan::new(span.start_token, def_start + 1), buffer);
+                // file of
+                self.format_token_span(
+                    TokenSpan::new(span.start_token, span.start_token + 1),
+                    buffer,
+                );
                 buffer.push_whitespace();
                 match type_mark.as_ref() {
                     IncompleteTypeMark::TypeMark(type_mark) => {
@@ -449,6 +490,29 @@ mod tests {
         check_port("signal foo: view (bar)");
         check_port("signal foo: view bar of baz");
         check_port("signal foo: view (bar) of baz");
+    }
+
+    #[test]
+    fn format_interface_type_declaration() {
+        check_generic("type T");
+        for input in [
+            "type T is private",
+            "type T is (<>)",
+            "type T is range <>.<>",
+            "type T is array (index_type) of element_type",
+            "type T is access type is private",
+            "type T is file of string",
+        ] {
+            check_formatted_std(
+                input,
+                input,
+                VHDL2019,
+                Code::generic,
+                |formatter, interface, buffer| {
+                    formatter.format_interface_declaration(interface, buffer)
+                },
+            );
+        }
     }
 
     #[test]

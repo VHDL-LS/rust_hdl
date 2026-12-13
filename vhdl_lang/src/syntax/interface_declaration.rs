@@ -252,6 +252,24 @@ fn parse_anonymous_type_indication(
 }
 
 /// LRM 6.5.3 Interface type declarations
+fn parse_interface_type_declaration(
+    ctx: &mut ParsingContext<'_>,
+) -> ParseResult<InterfaceTypeDeclaration> {
+    let start_token = ctx.stream.expect_kind(Type)?;
+    let ident = WithDecl::new(ctx.stream.expect_ident()?);
+    let definition = if ctx.standard >= VHDL2019 && ctx.stream.skip_if_kind(Is) {
+        Some(parse_incomplete_type_definition(ctx)?)
+    } else {
+        None
+    };
+    Ok(InterfaceTypeDeclaration {
+        ident,
+        definition,
+        span: TokenSpan::new(start_token, ctx.stream.get_last_token_id()),
+    })
+}
+
+/// LRM 6.5.3 Interface type declarations
 fn parse_incomplete_type_definition(
     ctx: &mut ParsingContext<'_>,
 ) -> ParseResult<IncompleteTypeDefinition> {
@@ -406,11 +424,7 @@ fn parse_interface_declaration(
             parse_interface_object_declaration(ctx, list_type)
         },
         File => parse_interface_file_declaration(ctx),
-        Type => {
-            ctx.stream.skip();
-            let ident = ctx.stream.expect_ident()?;
-            Ok(InterfaceDeclaration::Type(WithDecl::new(ident)))
-        },
+        Type => Ok(InterfaceDeclaration::Type(parse_interface_type_declaration(ctx)?)),
         Function | Procedure | Impure | Pure => {
             let spec = parse_subprogram_specification(ctx)?;
             let default = parse_subprogram_default(ctx)?;
@@ -1095,7 +1109,11 @@ bar : natural)",
         let code = Code::new("type name");
         assert_eq!(
             code.with_stream(parse_generic),
-            InterfaceDeclaration::Type(code.s1("name").decl_ident())
+            InterfaceDeclaration::Type(InterfaceTypeDeclaration {
+                ident: code.s1("name").decl_ident(),
+                definition: None,
+                span: code.token_span(),
+            })
         );
     }
 
@@ -1489,6 +1507,80 @@ function foo() return bit;
                 code.s1("type"),
                 "Expected '{identifier}', '{string}' or '{character}'"
             ))
+        );
+    }
+
+    #[test]
+    fn parses_interface_type_with_incomplete_type_definition() {
+        let code = Code::with_standard(
+            "\
+(
+    type element_type is private;
+    type index_type is (<>);
+    type array_type is array(index_type) of element_type
+)",
+            VHDL2019,
+        );
+        let list = code.parse_ok_no_diagnostics(parse_generic_interface_list);
+        assert_eq!(
+            list.items,
+            vec![
+                InterfaceDeclaration::Type(InterfaceTypeDeclaration {
+                    ident: code.s1("element_type").decl_ident(),
+                    definition: Some(IncompleteTypeDefinition::Private),
+                    span: code.s1("type element_type is private").token_span(),
+                }),
+                InterfaceDeclaration::Type(InterfaceTypeDeclaration {
+                    ident: code.s1("index_type").decl_ident(),
+                    definition: Some(IncompleteTypeDefinition::Discrete),
+                    span: code.s1("type index_type is (<>)").token_span(),
+                }),
+                InterfaceDeclaration::Type(InterfaceTypeDeclaration {
+                    ident: code.s1("array_type").decl_ident(),
+                    definition: Some(IncompleteTypeDefinition::Array(
+                        vec![ArrayIndexIncompleteType::Index(ArrayIndex::Discrete(
+                            WithTokenSpan::new(
+                                DiscreteRange::Discrete(code.s("index_type", 2).type_mark(), None),
+                                code.s("index_type", 2).token_span(),
+                            )
+                        ))],
+                        code.s1("of").token(),
+                        Box::new(InterfaceTypeIndication::Subtype(
+                            code.s("element_type", 2).subtype_indication()
+                        )),
+                    )),
+                    span: code
+                        .s1("type array_type is array(index_type) of element_type")
+                        .token_span(),
+                }),
+            ]
+        );
+
+        for input in [
+            "type T is private",
+            "type T is <>",
+            "type T is range <>",
+            "type T is units <>",
+            "type T is range <>.<>",
+            "type T is access type is private",
+            "type T is file of string",
+        ] {
+            let code = Code::with_standard(input, VHDL2019);
+            assert_eq!(code.generic().to_string(), input);
+        }
+    }
+
+    #[test]
+    fn interface_type_definition_requires_vhdl2019() {
+        let code = Code::with_standard("type T is private", VHDL2008);
+        let (_, diagnostics) = code.with_partial_stream_diagnostics(parse_generic);
+        assert!(diagnostics.is_empty());
+        assert_eq!(
+            code.with_partial_stream(|ctx| {
+                parse_generic(ctx)?;
+                ctx.stream.expect_kind(SemiColon)
+            }),
+            Err(Diagnostic::syntax_error(code.s1("is"), "Expected ';'"))
         );
     }
 }

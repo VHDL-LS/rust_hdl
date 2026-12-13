@@ -1022,6 +1022,16 @@ impl Display for InterfaceTypeIndication {
     }
 }
 
+impl Display for InterfaceTypeDeclaration {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+        write!(f, "type {}", self.ident)?;
+        if let Some(definition) = &self.definition {
+            write!(f, " is {definition}")?;
+        }
+        Ok(())
+    }
+}
+
 impl Display for AnonymousTypeIndication {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         write!(f, "type is {}", self.definition)
@@ -1154,7 +1164,7 @@ impl Display for InterfaceDeclaration {
         match self {
             InterfaceDeclaration::Object(ref decl) => write!(f, "{decl}"),
             InterfaceDeclaration::File(ref decl) => write!(f, "{decl}"),
-            InterfaceDeclaration::Type(ref ident) => write!(f, "type {ident}"),
+            InterfaceDeclaration::Type(ref decl) => write!(f, "{decl}"),
             InterfaceDeclaration::Subprogram(ref decl) => {
                 write!(f, "{}", decl.specification)?;
                 match &decl.default {

@@ -916,9 +916,10 @@ impl<'a> AnalyzeContext<'a, '_> {
             InterfaceDeclaration::Object(ref mut object_decl) => {
                 self.analyze_interface_object_declaration(scope, parent, object_decl, diagnostics)?
             }
-            InterfaceDeclaration::Type(ref mut ident) => {
+            // TODO: analysis of VHDL-2019 incomplete type definitions
+            InterfaceDeclaration::Type(ref mut type_decl) => {
                 let typ = TypeEnt::from_any(self.define(
-                    ident,
+                    &mut type_decl.ident,
                     parent,
                     AnyEntKind::Type(Type::Interface),
                     span,
