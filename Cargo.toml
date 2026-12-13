@@ -29,7 +29,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.88.0"
+version = "0.89.0"
 authors = ["Olof Kraigher <olof.kraigher@gmail.com>"]
 license = "MPL-2.0"
 edition = "2021"
@@ -42,8 +42,8 @@ debug = "line-tables-only"   # symbols + line numbers
 
 [workspace.dependencies]
 # Workspace crates
-vhdl_lang = { version = "^0.88.0", path = "vhdl_lang" }
-vhdl_lang_macros = { version = "^0.88.0", path = "vhdl_lang_macros" }
+vhdl_lang = { version = "^0.89.0", path = "vhdl_lang" }
+vhdl_lang_macros = { version = "^0.89.0", path = "vhdl_lang_macros" }
 vhdl_syntax = { version = "0.2.0", path = "vhdl_syntax" }
 vhdl_lint_macros = { version = "0.1.0", path = "vhdl_lint_macros" }
 vhdl-lint = { version = "0.1.0", path = "vhdl-lint" }

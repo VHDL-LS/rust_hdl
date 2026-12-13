@@ -1799,7 +1799,7 @@ dependencies = [
 
 [[package]]
 name = "vhdl_lang"
-version = "0.88.0"
+version = "0.89.0"
 dependencies = [
  "assert_cmd",
  "assert_matches",
@@ -1825,7 +1825,7 @@ dependencies = [
 
 [[package]]
 name = "vhdl_lang_macros"
-version = "0.88.0"
+version = "0.89.0"
 dependencies = [
  "quote",
  "syn 3.0.10",
@@ -1844,7 +1844,7 @@ dependencies = [
 
 [[package]]
 name = "vhdl_ls"
-version = "0.88.0"
+version = "0.89.0"
 dependencies = [
  "clap",
  "env_logger",
