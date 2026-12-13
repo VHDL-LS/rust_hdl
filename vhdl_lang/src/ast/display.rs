@@ -1002,7 +1002,7 @@ impl Display for SimpleModeIndication {
         if let Some(mode) = &self.mode {
             write!(f, "{mode} ")?;
         }
-        write!(f, "{}", self.subtype_indication)?;
+        write!(f, "{}", self.type_indication)?;
         if self.bus {
             write!(f, " bus")?;
         }
@@ -1010,6 +1010,52 @@ impl Display for SimpleModeIndication {
             write!(f, " := {expr}")?;
         }
         Ok(())
+    }
+}
+
+impl Display for InterfaceTypeIndication {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+        match self {
+            InterfaceTypeIndication::Subtype(subtype) => write!(f, "{subtype}"),
+            InterfaceTypeIndication::Anonymous(anonymous) => write!(f, "{anonymous}"),
+        }
+    }
+}
+
+impl Display for AnonymousTypeIndication {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+        write!(f, "type is {}", self.definition)
+    }
+}
+
+impl Display for IncompleteTypeDefinition {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+        match self {
+            IncompleteTypeDefinition::Private => write!(f, "private"),
+            IncompleteTypeDefinition::Scalar => write!(f, "<>"),
+            IncompleteTypeDefinition::Discrete => write!(f, "(<>)"),
+            IncompleteTypeDefinition::Integer => write!(f, "range <>"),
+            IncompleteTypeDefinition::Physical => write!(f, "units <>"),
+            IncompleteTypeDefinition::Floating => write!(f, "range <>.<>"),
+            IncompleteTypeDefinition::Array(indexes, _, element) => {
+                write!(f, "array (")?;
+                for (i, index) in indexes.iter().enumerate() {
+                    if i > 0 {
+                        write!(f, ", ")?;
+                    }
+                    match index {
+                        ArrayIndexIncompleteType::Index(index) => write!(f, "{index}")?,
+                        ArrayIndexIncompleteType::Anonymous(anonymous) => write!(f, "{anonymous}")?,
+                    }
+                }
+                write!(f, ") of {element}")
+            }
+            IncompleteTypeDefinition::Access(subtype) => write!(f, "access {subtype}"),
+            IncompleteTypeDefinition::File(type_mark) => match type_mark.as_ref() {
+                IncompleteTypeMark::TypeMark(type_mark) => write!(f, "file of {type_mark}"),
+                IncompleteTypeMark::Anonymous(anonymous) => write!(f, "file of {anonymous}"),
+            },
+        }
     }
 }
 

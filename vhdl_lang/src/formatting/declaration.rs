@@ -296,23 +296,10 @@ impl VHDLFormatter<'_> {
         // (
         self.format_token_id(span.start_token + 1, buffer);
         for (i, index) in indices.iter().enumerate() {
-            let end_token = match index {
-                ArrayIndex::IndexSubtypeDefintion(name) => {
-                    self.format_name(name.as_ref(), buffer);
-                    buffer.push_whitespace();
-                    self.format_token_span(
-                        TokenSpan::new(name.span.end_token + 1, name.span.end_token + 2),
-                        buffer,
-                    );
-                    name.span.end_token + 3
-                }
-                ArrayIndex::Discrete(discrete_range) => {
-                    self.format_discrete_range(&discrete_range.item, buffer);
-                    discrete_range.span.end_token + 1
-                }
-            };
+            let end_token = self.format_array_index(index, buffer);
             if i < indices.len() - 1 {
-                self.format_token_id(end_token, buffer);
+                // ,
+                self.format_token_id(end_token + 1, buffer);
                 buffer.push_whitespace();
             }
         }
@@ -323,6 +310,25 @@ impl VHDLFormatter<'_> {
         self.format_token_id(of_token, buffer);
         buffer.push_whitespace();
         self.format_subtype_indication(subtype, buffer);
+    }
+
+    pub fn format_array_index(&self, index: &ArrayIndex, buffer: &mut Buffer) -> TokenId {
+        match index {
+            ArrayIndex::IndexSubtypeDefintion(name) => {
+                self.format_name(name.as_ref(), buffer);
+                buffer.push_whitespace();
+                // range <>
+                self.format_token_span(
+                    TokenSpan::new(name.span.end_token + 1, name.span.end_token + 2),
+                    buffer,
+                );
+                name.span.end_token + 2
+            }
+            ArrayIndex::Discrete(discrete_range) => {
+                self.format_discrete_range(&discrete_range.item, buffer);
+                discrete_range.span.end_token
+            }
+        }
     }
 
     pub fn format_record_declaration(

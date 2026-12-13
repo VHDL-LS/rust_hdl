@@ -7,8 +7,10 @@
 use super::common::ParseResult;
 use super::names::{
     parse_association_list_no_leftpar, parse_identifier_list, parse_name, parse_selected_name,
+    parse_type_mark,
 };
 use super::object_declaration::parse_optional_assignment;
+use super::range::parse_array_index_constraint;
 use super::subprogram::parse_subprogram_specification;
 use super::subtype_indication::parse_subtype_indication;
 use super::tokens::{Kind::*, *};
@@ -181,7 +183,7 @@ fn parse_simple_mode_indication(
         (InterfaceType::Parameter, None, _) => ObjectClass::Variable,
     };
 
-    let subtype = parse_subtype_indication(ctx)?;
+    let type_indication = parse_interface_type_indication(ctx)?;
     let bus = ctx.stream.pop_if_kind(Bus).is_some();
     let expr = parse_optional_assignment(ctx)?;
 
@@ -215,10 +217,121 @@ fn parse_simple_mode_indication(
     Ok(SimpleModeIndication {
         mode: mode_with_pos,
         class: object_class,
-        subtype_indication: subtype,
+        type_indication,
         expression: expr,
         bus,
     })
+}
+
+/// LRM 6.5.2 Interface object declarations
+fn parse_interface_type_indication(
+    ctx: &mut ParsingContext<'_>,
+) -> ParseResult<InterfaceTypeIndication> {
+    if ctx.standard >= VHDL2019 && ctx.stream.next_kind_is(Type) {
+        Ok(InterfaceTypeIndication::Anonymous(
+            parse_anonymous_type_indication(ctx)?,
+        ))
+    } else {
+        Ok(InterfaceTypeIndication::Subtype(parse_subtype_indication(
+            ctx,
+        )?))
+    }
+}
+
+/// LRM 6.5.2 Interface object declarations
+fn parse_anonymous_type_indication(
+    ctx: &mut ParsingContext<'_>,
+) -> ParseResult<AnonymousTypeIndication> {
+    let start_token = ctx.stream.expect_kind(Type)?;
+    ctx.stream.expect_kind(Is)?;
+    let definition = parse_incomplete_type_definition(ctx)?;
+    Ok(AnonymousTypeIndication {
+        definition,
+        span: TokenSpan::new(start_token, ctx.stream.get_last_token_id()),
+    })
+}
+
+/// LRM 6.5.3 Interface type declarations
+fn parse_incomplete_type_definition(
+    ctx: &mut ParsingContext<'_>,
+) -> ParseResult<IncompleteTypeDefinition> {
+    let definition = peek_token!(
+        ctx.stream, token,
+        Private => {
+            ctx.stream.skip();
+            IncompleteTypeDefinition::Private
+        },
+        BOX => {
+            ctx.stream.skip();
+            IncompleteTypeDefinition::Scalar
+        },
+        LeftPar => {
+            ctx.stream.skip();
+            ctx.stream.expect_kind(BOX)?;
+            ctx.stream.expect_kind(RightPar)?;
+            IncompleteTypeDefinition::Discrete
+        },
+        Range => {
+            ctx.stream.skip();
+            ctx.stream.expect_kind(BOX)?;
+            if ctx.stream.skip_if_kind(Dot) {
+                ctx.stream.expect_kind(BOX)?;
+                IncompleteTypeDefinition::Floating
+            } else {
+                IncompleteTypeDefinition::Integer
+            }
+        },
+        Units => {
+            ctx.stream.skip();
+            ctx.stream.expect_kind(BOX)?;
+            IncompleteTypeDefinition::Physical
+        },
+        Array => {
+            ctx.stream.skip();
+            parse_array_incomplete_type_definition(ctx)?
+        },
+        Access => {
+            ctx.stream.skip();
+            IncompleteTypeDefinition::Access(Box::new(parse_interface_type_indication(ctx)?))
+        },
+        File => {
+            ctx.stream.skip();
+            ctx.stream.expect_kind(Of)?;
+            let type_mark = if ctx.stream.next_kind_is(Type) {
+                IncompleteTypeMark::Anonymous(parse_anonymous_type_indication(ctx)?)
+            } else {
+                IncompleteTypeMark::TypeMark(parse_type_mark(ctx)?)
+            };
+            IncompleteTypeDefinition::File(Box::new(type_mark))
+        }
+    );
+    Ok(definition)
+}
+
+fn parse_array_incomplete_type_definition(
+    ctx: &mut ParsingContext<'_>,
+) -> ParseResult<IncompleteTypeDefinition> {
+    ctx.stream.expect_kind(LeftPar)?;
+    let mut indexes = Vec::new();
+    loop {
+        let index = if ctx.stream.next_kind_is(Type) {
+            ArrayIndexIncompleteType::Anonymous(parse_anonymous_type_indication(ctx)?)
+        } else {
+            ArrayIndexIncompleteType::Index(parse_array_index_constraint(ctx)?)
+        };
+        indexes.push(index);
+        expect_token!(ctx.stream, token,
+            RightPar => break,
+            Comma => {}
+        );
+    }
+    let of_token = ctx.stream.expect_kind(Of)?;
+    let element = parse_interface_type_indication(ctx)?;
+    Ok(IncompleteTypeDefinition::Array(
+        indexes,
+        of_token,
+        Box::new(element),
+    ))
 }
 
 fn parse_subprogram_default(
@@ -462,7 +575,7 @@ mod tests {
     use crate::syntax::subprogram::parse_subprogram_declaration;
     use crate::syntax::test::Code;
     use crate::syntax::tokens::kinds_error;
-    use crate::VHDLStandard::VHDL2019;
+    use crate::VHDLStandard::{VHDL2008, VHDL2019};
     use assert_matches::assert_matches;
     use pretty_assertions::assert_eq;
 
@@ -480,7 +593,9 @@ mod tests {
                         mode: None,
                         class: ObjectClass::Constant,
 
-                        subtype_indication: code.s1("natural").subtype_indication(),
+                        type_indication: InterfaceTypeIndication::Subtype(
+                            code.s1("natural").subtype_indication()
+                        ),
                         expression: None
                     }),
                     colon_token: code.s1(":").token(),
@@ -504,7 +619,9 @@ mod tests {
                     mode: None,
                     class: ObjectClass::Constant,
 
-                    subtype_indication: code.s1("std_logic").subtype_indication(),
+                    type_indication: InterfaceTypeIndication::Subtype(
+                        code.s1("std_logic").subtype_indication()
+                    ),
                     expression: None
                 }),
                 colon_token: code.s1(":").token(),
@@ -608,7 +725,9 @@ mod tests {
                     mode: None,
                     class: ObjectClass::Signal,
 
-                    subtype_indication: code.s1("std_logic").subtype_indication(),
+                    type_indication: InterfaceTypeIndication::Subtype(
+                        code.s1("std_logic").subtype_indication()
+                    ),
                     expression: None
                 }),
                 idents: vec![code.s1("foo").decl_ident()],
@@ -723,7 +842,9 @@ mod tests {
                     bus: false,
                     mode: None,
                     class: ObjectClass::Constant,
-                    subtype_indication: code.s1("std_logic").subtype_indication(),
+                    type_indication: InterfaceTypeIndication::Subtype(
+                        code.s1("std_logic").subtype_indication()
+                    ),
                     expression: None
                 }),
                 idents: vec![code.s1("foo").decl_ident()],
@@ -744,7 +865,9 @@ mod tests {
                     bus: false,
                     mode: None,
                     class: ObjectClass::Signal,
-                    subtype_indication: code.s1("std_logic").subtype_indication(),
+                    type_indication: InterfaceTypeIndication::Subtype(
+                        code.s1("std_logic").subtype_indication()
+                    ),
                     expression: None
                 }),
                 idents: vec![code.s1("foo").decl_ident()],
@@ -1154,7 +1277,9 @@ function foo() return bit;
                     bus: true,
                     mode: None,
                     class: ObjectClass::Signal,
-                    subtype_indication: code.s1("std_logic").subtype_indication(),
+                    type_indication: InterfaceTypeIndication::Subtype(
+                        code.s1("std_logic").subtype_indication()
+                    ),
                     expression: None
                 }),
                 idents: vec![code.s1("foo").decl_ident()],
@@ -1236,6 +1361,134 @@ function foo() return bit;
                 colon_token: code.s1(":").token(),
                 span: code.token_span()
             })
+        );
+    }
+
+    #[test]
+    fn parses_anonymous_type_indication() {
+        let code = Code::with_standard("A : type is private", VHDL2019);
+        assert_eq!(
+            code.port(),
+            InterfaceDeclaration::Object(InterfaceObjectDeclaration {
+                list_type: InterfaceType::Port,
+                mode: ModeIndication::Simple(SimpleModeIndication {
+                    mode: None,
+                    class: ObjectClass::Signal,
+                    type_indication: InterfaceTypeIndication::Anonymous(AnonymousTypeIndication {
+                        definition: IncompleteTypeDefinition::Private,
+                        span: code.s1("type is private").token_span(),
+                    }),
+                    bus: false,
+                    expression: None,
+                }),
+                idents: vec![code.s1("A").decl_ident()],
+                colon_token: code.s1(":").token(),
+                span: code.token_span(),
+            })
+        );
+    }
+
+    #[test]
+    fn parses_incomplete_type_definitions() {
+        for (input, expected) in [
+            ("type is private", IncompleteTypeDefinition::Private),
+            ("type is <>", IncompleteTypeDefinition::Scalar),
+            ("type is (<>)", IncompleteTypeDefinition::Discrete),
+            ("type is range <>", IncompleteTypeDefinition::Integer),
+            ("type is units <>", IncompleteTypeDefinition::Physical),
+            ("type is range <> . <>", IncompleteTypeDefinition::Floating),
+        ] {
+            let code = Code::with_standard(&format!("A : {input}"), VHDL2019);
+            assert_matches!(
+                code.port(),
+                InterfaceDeclaration::Object(InterfaceObjectDeclaration {
+                    mode: ModeIndication::Simple(SimpleModeIndication {
+                        type_indication: InterfaceTypeIndication::Anonymous(
+                            AnonymousTypeIndication { definition, .. }
+                        ),
+                        ..
+                    }),
+                    ..
+                }) if definition == expected,
+                "{input}"
+            );
+        }
+    }
+
+    #[test]
+    fn parses_composite_incomplete_type_definitions() {
+        let code = Code::with_standard(
+            "A : type is array (natural range <>, type is (<>)) of type is private",
+            VHDL2019,
+        );
+        let InterfaceDeclaration::Object(InterfaceObjectDeclaration {
+            mode:
+                ModeIndication::Simple(SimpleModeIndication {
+                    type_indication: InterfaceTypeIndication::Anonymous(anonymous),
+                    ..
+                }),
+            ..
+        }) = code.port()
+        else {
+            panic!("Expected anonymous type indication");
+        };
+        assert_eq!(
+            anonymous,
+            AnonymousTypeIndication {
+                definition: IncompleteTypeDefinition::Array(
+                    vec![
+                        ArrayIndexIncompleteType::Index(ArrayIndex::IndexSubtypeDefintion(
+                            code.s1("natural").type_mark()
+                        )),
+                        ArrayIndexIncompleteType::Anonymous(AnonymousTypeIndication {
+                            definition: IncompleteTypeDefinition::Discrete,
+                            span: code.s1("type is (<>)").token_span(),
+                        }),
+                    ],
+                    code.s1("of").token(),
+                    Box::new(InterfaceTypeIndication::Anonymous(
+                        AnonymousTypeIndication {
+                            definition: IncompleteTypeDefinition::Private,
+                            span: code.s1("type is private").token_span(),
+                        }
+                    )),
+                ),
+                span: code
+                    .s1("type is array (natural range <>, type is (<>)) of type is private")
+                    .token_span(),
+            }
+        );
+
+        for input in [
+            "A : type is array (natural range <>) of std_logic",
+            "A : type is array (0 to 7, type is <>) of type is range <>",
+            "A : type is access integer",
+            "A : type is access type is private",
+            "A : type is file of string",
+            "A : type is file of type is private",
+            "A : in type is <> := 0",
+        ] {
+            let code = Code::with_standard(input, VHDL2019);
+            assert_eq!(code.port().to_string(), input);
+        }
+    }
+
+    #[test]
+    fn anonymous_type_indication_in_all_interface_lists() {
+        Code::with_standard("constant A : in type is <>", VHDL2019).generic();
+        Code::with_standard("variable A : inout type is private", VHDL2019).parameter();
+        Code::with_standard("signal A : out type is (<>)", VHDL2019).parameter();
+    }
+
+    #[test]
+    fn anonymous_type_indication_requires_vhdl2019() {
+        let code = Code::with_standard("A : type is private", VHDL2008);
+        assert_eq!(
+            code.with_partial_stream(parse_port),
+            Err(Diagnostic::syntax_error(
+                code.s1("type"),
+                "Expected '{identifier}', '{string}' or '{character}'"
+            ))
         );
     }
 }

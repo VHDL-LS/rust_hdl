@@ -6,10 +6,12 @@
 // Copyright (c) 2024, Olof Kraigher olof.kraigher@gmail.com
 
 use crate::ast::{
-    ActualPart, AssociationElement, ElementMode, InterfaceDeclaration, InterfaceList,
+    ActualPart, AnonymousTypeIndication, ArrayIndexIncompleteType, AssociationElement, ElementMode,
+    IncompleteTypeDefinition, IncompleteTypeMark, InterfaceDeclaration, InterfaceList,
     InterfaceObjectDeclaration, InterfacePackageDeclaration, InterfacePackageGenericMapAspect,
-    InterfaceSubprogramDeclaration, MapAspect, ModeIndication, ModeViewElement,
-    ModeViewIndicationKind, SeparatedList, SimpleModeIndication, SubprogramDefault,
+    InterfaceSubprogramDeclaration, InterfaceTypeIndication, MapAspect, ModeIndication,
+    ModeViewElement, ModeViewIndicationKind, SeparatedList, SimpleModeIndication,
+    SubprogramDefault,
 };
 use crate::formatting::buffer::Buffer;
 use crate::formatting::VHDLFormatter;
@@ -278,8 +280,95 @@ impl VHDLFormatter<'_> {
             self.format_token_id(mode.token, buffer);
             buffer.push_whitespace();
         }
-        self.format_subtype_indication(&mode.subtype_indication, buffer);
+        self.format_interface_type_indication(&mode.type_indication, buffer);
         self.format_default_expression(mode.expression.as_ref(), buffer);
+    }
+
+    pub fn format_interface_type_indication(
+        &self,
+        indication: &InterfaceTypeIndication,
+        buffer: &mut Buffer,
+    ) {
+        match indication {
+            InterfaceTypeIndication::Subtype(subtype) => {
+                self.format_subtype_indication(subtype, buffer)
+            }
+            InterfaceTypeIndication::Anonymous(anonymous) => {
+                self.format_anonymous_type_indication(anonymous, buffer)
+            }
+        }
+    }
+
+    pub fn format_anonymous_type_indication(
+        &self,
+        indication: &AnonymousTypeIndication,
+        buffer: &mut Buffer,
+    ) {
+        let span = indication.span;
+        let def_start = span.start_token + 2;
+        match &indication.definition {
+            IncompleteTypeDefinition::Private
+            | IncompleteTypeDefinition::Scalar
+            | IncompleteTypeDefinition::Integer
+            | IncompleteTypeDefinition::Physical
+            | IncompleteTypeDefinition::Floating => self.format_token_span(span, buffer),
+            IncompleteTypeDefinition::Discrete => {
+                // type is
+                self.format_token_span(TokenSpan::new(span.start_token, def_start - 1), buffer);
+                buffer.push_whitespace();
+                // (<>)
+                self.join_token_span(TokenSpan::new(def_start, span.end_token), buffer);
+            }
+            IncompleteTypeDefinition::Array(indexes, of_token, element) => {
+                // type is array
+                self.format_token_span(TokenSpan::new(span.start_token, def_start), buffer);
+                buffer.push_whitespace();
+                // (
+                self.format_token_id(def_start + 1, buffer);
+                for (i, index) in indexes.iter().enumerate() {
+                    let end_token = match index {
+                        ArrayIndexIncompleteType::Index(index) => {
+                            self.format_array_index(index, buffer)
+                        }
+                        ArrayIndexIncompleteType::Anonymous(anonymous) => {
+                            self.format_anonymous_type_indication(anonymous, buffer);
+                            anonymous.span.end_token
+                        }
+                    };
+                    if i < indexes.len() - 1 {
+                        // ,
+                        self.format_token_id(end_token + 1, buffer);
+                        buffer.push_whitespace();
+                    }
+                }
+                // )
+                self.format_token_id(*of_token - 1, buffer);
+                buffer.push_whitespace();
+                // of
+                self.format_token_id(*of_token, buffer);
+                buffer.push_whitespace();
+                self.format_interface_type_indication(element, buffer);
+            }
+            IncompleteTypeDefinition::Access(subtype) => {
+                // type is access
+                self.format_token_span(TokenSpan::new(span.start_token, def_start), buffer);
+                buffer.push_whitespace();
+                self.format_interface_type_indication(subtype, buffer);
+            }
+            IncompleteTypeDefinition::File(type_mark) => {
+                // type is file of
+                self.format_token_span(TokenSpan::new(span.start_token, def_start + 1), buffer);
+                buffer.push_whitespace();
+                match type_mark.as_ref() {
+                    IncompleteTypeMark::TypeMark(type_mark) => {
+                        self.format_name(type_mark.as_ref(), buffer)
+                    }
+                    IncompleteTypeMark::Anonymous(anonymous) => {
+                        self.format_anonymous_type_indication(anonymous, buffer)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -360,6 +449,22 @@ mod tests {
         check_port("signal foo: view (bar)");
         check_port("signal foo: view bar of baz");
         check_port("signal foo: view (bar) of baz");
+    }
+
+    #[test]
+    fn format_anonymous_type_indication() {
+        check_port("a: type is private");
+        check_port("a: type is <>");
+        check_port("a: type is (<>)");
+        check_port("a: type is range <>");
+        check_port("a: type is units <>");
+        check_port("a: type is range <>.<>");
+        check_port("a: type is array (natural range <>, 0 to 7, type is (<>)) of type is private");
+        check_port("a: type is access type is private");
+        check_port("a: type is access integer");
+        check_port("a: type is file of type is private");
+        check_port("a: type is file of string");
+        check_port("signal a: in type is <> := 0");
     }
 
     #[test]

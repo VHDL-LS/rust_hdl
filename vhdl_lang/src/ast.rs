@@ -818,9 +818,70 @@ pub enum ModeIndication {
 pub struct SimpleModeIndication {
     pub mode: Option<WithToken<Mode>>,
     pub class: ObjectClass,
-    pub subtype_indication: SubtypeIndication,
+    pub type_indication: InterfaceTypeIndication,
     pub bus: bool,
     pub expression: Option<WithTokenSpan<ConditionalExpression>>,
+}
+
+/// LRM 6.5.2 Interface object declarations
+///
+/// Also used for `element_incomplete_subtype_indication` and
+/// `access_incomplete_subtype_indication` (LRM 6.5.3), which share the same syntax.
+#[derive(PartialEq, Debug, Clone)]
+pub enum InterfaceTypeIndication {
+    Subtype(SubtypeIndication),
+    /// VHDL-2019
+    Anonymous(AnonymousTypeIndication),
+}
+
+/// LRM 6.5.2 Interface object declarations
+///
+/// `type is incomplete_type_definition`
+#[with_token_span]
+#[derive(PartialEq, Debug, Clone)]
+pub struct AnonymousTypeIndication {
+    pub definition: IncompleteTypeDefinition,
+}
+
+/// LRM 6.5.3 Interface type declarations
+#[derive(PartialEq, Debug, Clone)]
+pub enum IncompleteTypeDefinition {
+    /// `private`
+    Private,
+    /// `<>`
+    Scalar,
+    /// `(<>)`
+    Discrete,
+    /// `range <>`
+    Integer,
+    /// `units <>`
+    Physical,
+    /// `range <> . <>`
+    Floating,
+    /// `array (indexes) of element`
+    Array(
+        Vec<ArrayIndexIncompleteType>,
+        TokenId,
+        Box<InterfaceTypeIndication>,
+    ),
+    /// `access subtype`
+    Access(Box<InterfaceTypeIndication>),
+    /// `file of type_mark`
+    File(Box<IncompleteTypeMark>),
+}
+
+/// LRM 6.5.3 Interface type declarations
+#[derive(PartialEq, Debug, Clone)]
+pub enum ArrayIndexIncompleteType {
+    Index(ArrayIndex),
+    Anonymous(AnonymousTypeIndication),
+}
+
+/// LRM 6.5.3 Interface type declarations
+#[derive(PartialEq, Debug, Clone)]
+pub enum IncompleteTypeMark {
+    TypeMark(WithTokenSpan<Name>),
+    Anonymous(AnonymousTypeIndication),
 }
 
 #[derive(PartialEq, Debug, Clone, Copy)]

@@ -1140,8 +1140,13 @@ impl<'a> AnalyzeContext<'a, '_> {
         mode: &mut SimpleModeIndication,
         diagnostics: &mut dyn DiagnosticHandler,
     ) -> EvalResult<(Subtype<'a>, ObjectClass)> {
-        let subtype =
-            self.resolve_subtype_indication(scope, &mut mode.subtype_indication, diagnostics);
+        let subtype = match &mut mode.type_indication {
+            InterfaceTypeIndication::Subtype(subtype_indication) => {
+                self.resolve_subtype_indication(scope, subtype_indication, diagnostics)
+            }
+            // TODO: analysis of VHDL-2019 anonymous types
+            InterfaceTypeIndication::Anonymous(_) => Err(EvalError::Unknown),
+        };
 
         if let Some(ref mut expression) = mode.expression {
             if let Ok(ref subtype) = subtype {

@@ -1474,9 +1474,54 @@ impl Search for ModeIndication {
 
 impl Search for SimpleModeIndication {
     fn search(&self, ctx: &dyn TokenAccess, searcher: &mut impl Searcher) -> SearchResult {
-        return_if_found!(self.subtype_indication.search(ctx, searcher));
+        return_if_found!(self.type_indication.search(ctx, searcher));
         return_if_found!(self.expression.search(ctx, searcher));
         NotFound
+    }
+}
+
+impl Search for InterfaceTypeIndication {
+    fn search(&self, ctx: &dyn TokenAccess, searcher: &mut impl Searcher) -> SearchResult {
+        match self {
+            InterfaceTypeIndication::Subtype(subtype) => subtype.search(ctx, searcher),
+            InterfaceTypeIndication::Anonymous(anonymous) => anonymous.search(ctx, searcher),
+        }
+    }
+}
+
+impl Search for AnonymousTypeIndication {
+    fn search(&self, ctx: &dyn TokenAccess, searcher: &mut impl Searcher) -> SearchResult {
+        match &self.definition {
+            IncompleteTypeDefinition::Private
+            | IncompleteTypeDefinition::Scalar
+            | IncompleteTypeDefinition::Discrete
+            | IncompleteTypeDefinition::Integer
+            | IncompleteTypeDefinition::Physical
+            | IncompleteTypeDefinition::Floating => NotFound,
+            IncompleteTypeDefinition::Array(indexes, _, element) => {
+                for index in indexes {
+                    match index {
+                        ArrayIndexIncompleteType::Index(ArrayIndex::IndexSubtypeDefintion(
+                            type_mark,
+                        )) => {
+                            return_if_found!(type_mark.search(ctx, searcher));
+                        }
+                        ArrayIndexIncompleteType::Index(ArrayIndex::Discrete(drange)) => {
+                            return_if_found!(drange.item.search(ctx, searcher));
+                        }
+                        ArrayIndexIncompleteType::Anonymous(anonymous) => {
+                            return_if_found!(anonymous.search(ctx, searcher));
+                        }
+                    }
+                }
+                element.as_ref().search(ctx, searcher)
+            }
+            IncompleteTypeDefinition::Access(subtype) => subtype.as_ref().search(ctx, searcher),
+            IncompleteTypeDefinition::File(type_mark) => match type_mark.as_ref() {
+                IncompleteTypeMark::TypeMark(type_mark) => type_mark.search(ctx, searcher),
+                IncompleteTypeMark::Anonymous(anonymous) => anonymous.search(ctx, searcher),
+            },
+        }
     }
 }
 
