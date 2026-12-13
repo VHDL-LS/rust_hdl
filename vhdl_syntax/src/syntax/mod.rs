@@ -52,6 +52,7 @@ mod generated;
 pub(crate) mod green;
 pub mod meta;
 pub mod node;
+pub mod ptr;
 pub mod rewrite;
 pub mod validate;
 pub mod visitor;
@@ -91,11 +92,7 @@ where
 
     /// Returns whether this AST node can successfully cast `node`.
     fn can_cast(node: &SyntaxNode) -> bool {
-        match Self::META {
-            Layout::Sequence(seq) => node.kind() == seq.kind,
-            Layout::List(list) => node.kind() == list.kind,
-            Layout::Choice(choice) => choice.options.contains(&node.kind()),
-        }
+        Self::META.covers(node.kind())
     }
 
     fn rewrite(&self, rewrite: impl FnMut(&SyntaxElement) -> RewriteAction) -> Option<Self> {

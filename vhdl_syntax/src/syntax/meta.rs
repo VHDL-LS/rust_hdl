@@ -58,6 +58,11 @@ impl Layout {
             Layout::List(list) => std::slice::from_ref(&list.kind),
         }
     }
+
+    /// Returns whether `kind` is one of this layout's [concrete kinds](Self::concrete_kinds).
+    pub fn covers(&self, kind: NodeKind) -> bool {
+        self.concrete_kinds().contains(&kind)
+    }
 }
 
 #[derive(Debug, Copy, Clone)]
