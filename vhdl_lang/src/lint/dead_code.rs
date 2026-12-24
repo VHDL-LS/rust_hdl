@@ -34,6 +34,7 @@ use crate::Diagnostic;
 use crate::EntRef;
 use crate::Overloaded;
 use crate::SrcPos;
+use crate::Type;
 use fnv::FnvHashMap;
 use fnv::FnvHashSet;
 use itertools::Itertools;
@@ -437,6 +438,11 @@ fn can_be_read_write_checked(ent: EntRef<'_>) -> bool {
     // which the simple read/write tracking cannot model correctly.
     // Exclude them from NeverRead / Uninitialized checks.
     if obj.object().class == crate::ast::ObjectClass::SharedVariable {
+        return false;
+    }
+
+    // Same for non-shared objects of a protected type.
+    if matches!(obj.type_mark().base_type().kind(), Type::Protected(..)) {
         return false;
     }
 
@@ -1515,6 +1521,55 @@ end architecture;",
                 UnusedKind::Uninitialized,
             )],
         );
+    }
+
+    /// Variable of a protected type only used via method calls -> no diagnostic
+    #[test]
+    fn protected_type_variable_used_via_method() {
+        let mut builder = LibraryBuilder::new();
+
+        builder.code(
+            "libname",
+            "
+package pkg is
+  type prot_t is protected
+    procedure set(value : natural);
+  end protected;
+end package;
+
+package body pkg is
+  type prot_t is protected body
+    variable state : natural := 0;
+    procedure set(value : natural) is
+    begin
+      state := value;
+    end procedure;
+  end protected body;
+end package body;
+
+use work.pkg.all;
+
+entity ent is
+end entity;
+
+architecture a of ent is
+begin
+   main : process is
+      variable prot : prot_t;
+   begin
+      prot.set(42);
+      wait;
+   end process;
+end architecture;",
+        );
+
+        let (root, diagnostics) = builder.get_analyzed_root();
+        check_no_diagnostics(&diagnostics);
+
+        let lib = root.get_lib(&root.symbol_utf8("libname")).unwrap();
+        let issues = find_issues(&root, lib, "ent");
+
+        check_issues(&issues, &[]);
     }
 
     /// Test the exact example from GitHub issue #411
