@@ -2,7 +2,7 @@
 source: vhdl_syntax/src/parser/productions/sequential_statement.rs
 expression: "to_test_text(Parser::return_statement, \"return 1 + 2;\")"
 ---
-ReturnStatement
+ValueReturnStatement
   Keyword(Return)
   BinaryExpression
     LiteralExpression

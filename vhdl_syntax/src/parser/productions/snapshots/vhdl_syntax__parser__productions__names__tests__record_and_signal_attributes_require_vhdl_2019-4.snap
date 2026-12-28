@@ -1,0 +1,17 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+directive'signal
+
+== tree ==
+Name
+  NameDesignatorPrefix
+    Identifier 'directive'
+  AttributeName
+    Tick
+    Keyword(Signal)
+
+== diagnostics ==
+1:11..1:17 unexpected 'signal'

@@ -1,0 +1,57 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::port_clause,\n\"\\\nport (\n    clk : in bit;\n    a, b : view lib.pkg.foo;\n    c : view (foo) of bar\n);\")"
+---
+PortClause
+  Keyword(Port)
+  LeftPar
+  InterfaceList
+    InterfaceElementList
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'clk'
+        Colon
+        SimpleModeIndication
+          Keyword(In)
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'bit'
+      SemiColon
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'a'
+          Comma
+          Identifier 'b'
+        Colon
+        RecordModeViewIndication
+          Keyword(View)
+          Name
+            NameDesignatorPrefix
+              Identifier 'lib'
+            SelectedName
+              Dot
+              Identifier 'pkg'
+            SelectedName
+              Dot
+              Identifier 'foo'
+      SemiColon
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'c'
+        Colon
+        ArrayModeViewIndication
+          Keyword(View)
+          LeftPar
+          Name
+            NameDesignatorPrefix
+              Identifier 'foo'
+          RightPar
+          ModeViewSubtype
+            Keyword(Of)
+            SubtypeIndication
+              Name
+                NameDesignatorPrefix
+                  Identifier 'bar'
+  RightPar
+  SemiColon

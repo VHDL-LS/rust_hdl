@@ -1,0 +1,27 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text_requiring_2019(Parser::sequential_statement,\n\"foo := unaffected when a else b;\")"
+---
+SimpleVariableAssignment
+  NameTarget
+    Name
+      NameDesignatorPrefix
+        Identifier 'foo'
+  ColonEq
+  WhenElseOrUnaffectedExpression
+    WhenExpressionOrUnaffected
+      UnaffectedExpression
+        Keyword(Unaffected)
+      WhenClause
+        Keyword(When)
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'a'
+    ElseExpressionOrUnaffected
+      Keyword(Else)
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'b'
+  SemiColon

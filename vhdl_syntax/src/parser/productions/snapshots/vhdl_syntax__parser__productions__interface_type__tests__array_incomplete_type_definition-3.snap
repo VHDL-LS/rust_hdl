@@ -1,0 +1,51 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::incomplete_type_definition,\n\"array (0 to 7, a'low to b + 1, natural range 0 to 3) of bit\")"
+---
+ArrayIncompleteTypeDefinition
+  Keyword(Array)
+  LeftPar
+  ArrayIndexIncompleteTypeList
+    BinaryExpression
+      LiteralExpression
+        AbstractLiteral '0'
+      Keyword(To)
+      LiteralExpression
+        AbstractLiteral '7'
+    Comma
+    BinaryExpression
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'a'
+          AttributeName
+            Tick
+            Identifier 'low'
+      Keyword(To)
+      BinaryExpression
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'b'
+        Plus
+        LiteralExpression
+          AbstractLiteral '1'
+    Comma
+    NameExpression
+      Name
+        NameDesignatorPrefix
+          Identifier 'natural'
+        RangeConstraint
+          Keyword(Range)
+          BinaryExpression
+            LiteralExpression
+              AbstractLiteral '0'
+            Keyword(To)
+            LiteralExpression
+              AbstractLiteral '3'
+  RightPar
+  Keyword(Of)
+  SubtypeIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'bit'

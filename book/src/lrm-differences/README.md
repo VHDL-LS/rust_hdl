@@ -2,7 +2,7 @@
 
 A grammar that faithfully follows the LRM cannot be used to build a purely syntactic parser.
 This chapter describes the differences from the LRM and the rationale behind them.
-Both the [original grammar](https://github.com/VHDL-LS/rust_hdl/blob/master/xtask/doc/vhdl-08.ungram) and the [modified grammar](https://github.com/VHDL-LS/rust_hdl/blob/master/xtask/doc/vhdl-08-modified.ungram), written in the [ungrammar](https://rust-analyzer.github.io/blog/2020/10/24/introducing-ungrammar.html) language, can be found in the GitHub repository.
+Both the [original grammar](https://github.com/VHDL-LS/rust_hdl/blob/master/xtask/doc/vhdl-19.ungram) and the [modified grammar](https://github.com/VHDL-LS/rust_hdl/blob/master/xtask/doc/vhdl-19-modified.ungram), written in the [ungrammar](https://rust-analyzer.github.io/blog/2020/10/24/introducing-ungrammar.html) language, can be found in the GitHub repository.
 
 ## How to read this chapter
 

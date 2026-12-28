@@ -20,25 +20,28 @@ EntityDeclaration
       Keyword(Port)
       LeftPar
       InterfaceList
-        InterfaceObjectDeclaration
-          IdentifierList
-            Identifier 'clk'
-          Colon
-          Keyword(In)
-          SubtypeIndication
-            Name
-              NameDesignatorPrefix
-                Identifier 'std_logic'
-        SemiColon
-        InterfaceObjectDeclaration
-          IdentifierList
-            Identifier 'rst'
-          Colon
-          Keyword(In)
-          SubtypeIndication
-            Name
-              NameDesignatorPrefix
-                Identifier 'std_logic'
+        InterfaceElementList
+          InterfaceObjectDeclaration
+            IdentifierList
+              Identifier 'clk'
+            Colon
+            SimpleModeIndication
+              Keyword(In)
+              SubtypeIndication
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'std_logic'
+          SemiColon
+          InterfaceObjectDeclaration
+            IdentifierList
+              Identifier 'rst'
+            Colon
+            SimpleModeIndication
+              Keyword(In)
+              SubtypeIndication
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'std_logic'
   EntityDeclarationEpilogue
     Keyword(End)
     Keyword(Entity)

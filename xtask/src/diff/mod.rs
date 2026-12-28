@@ -4,8 +4,8 @@
 //
 // Copyright (c) 2025, Lukas Scheller lukasscheller@icloud.com
 
-//! Compares the unmodified LRM grammar (`vhdl-08.ungram`) with the grammar that
-//! `vhdl_syntax` actually models (`vhdl-08-modified.ungram`).
+//! Compares the unmodified LRM grammar (`vhdl-19.ungram`) with the grammar that
+//! `vhdl_syntax` actually models (`vhdl-19-modified.ungram`).
 //!
 //! Two things the modified grammar carries are not deviations from the standard, and
 //! the comparison erases both so that what remains is a real difference in the

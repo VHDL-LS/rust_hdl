@@ -1,0 +1,20 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+view (foo.bar
+
+== tree ==
+ElementArrayModeViewIndication
+  Keyword(View)
+  LeftPar
+  Name
+    NameDesignatorPrefix
+      Identifier 'foo'
+    SelectedName
+      Dot
+      Identifier 'bar'
+
+== diagnostics ==
+1:14 expected ')'

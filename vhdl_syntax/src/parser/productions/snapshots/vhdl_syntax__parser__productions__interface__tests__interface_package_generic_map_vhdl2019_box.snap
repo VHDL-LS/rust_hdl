@@ -1,0 +1,23 @@
+---
+source: vhdl_syntax/src/parser/productions/interface.rs
+expression: "to_test_text_2019(Parser::interface_declaration,\n&format!(\"package q is new work.g generic map ({map})\"))"
+---
+InterfacePackageDeclaration
+  InterfacePackageDeclarationPreamble
+    Keyword(Package)
+    Identifier 'q'
+    Keyword(Is)
+  Keyword(New)
+  Name
+    NameDesignatorPrefix
+      Identifier 'work'
+    SelectedName
+      Dot
+      Identifier 'g'
+  InterfacePackageGenericMapAspect
+    Keyword(Generic)
+    Keyword(Map)
+    LeftPar
+    InterfacePackageGenericMapAspectBox
+      BOX
+    RightPar

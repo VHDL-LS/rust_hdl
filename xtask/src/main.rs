@@ -63,7 +63,7 @@ fn main() {
     match cli.command {
         Commands::Codegen { check } => {
             let src_dir = workspace_root.join("vhdl_syntax/src");
-            let file = workspace_root.join("xtask/doc/vhdl-08-modified.ungram");
+            let file = workspace_root.join("xtask/doc/vhdl-19-modified.ungram");
             let model = load_model(&file);
             let generators: &[&dyn Generator] = &[
                 &SyntaxNodeGenerator,
@@ -92,8 +92,8 @@ fn main() {
             }
         }
         Commands::DiffGrammar { production, exact } => {
-            let lrm_file = workspace_root.join("xtask/doc/vhdl-08.ungram");
-            let modified_file = workspace_root.join("xtask/doc/vhdl-08-modified.ungram");
+            let lrm_file = workspace_root.join("xtask/doc/vhdl-19.ungram");
+            let modified_file = workspace_root.join("xtask/doc/vhdl-19-modified.ungram");
             let book_dir = workspace_root.join("book/src/lrm-differences");
             let nesting = if exact {
                 diff::Nesting::Exact

@@ -2,7 +2,7 @@
 source: vhdl_syntax/src/parser/productions/sequential_statement.rs
 expression: "stmt_to_test_text(\"\\\nfoo(0) <= bar(1,2) after 2 ns when cond;\n        \")"
 ---
-ConditionalWaveformAssignment
+ConditionalSignalAssignment
   NameTarget
     Name
       NameDesignatorPrefix

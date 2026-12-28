@@ -1,0 +1,40 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+view foo of bar is
+    a: ;
+    b: out;
+end view;
+
+== tree ==
+ModeViewDeclaration
+  ModeViewDeclarationPreamble
+    Keyword(View)
+    Identifier 'foo'
+    Keyword(Of)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'bar'
+    Keyword(Is)
+  ModeViewElementDefinition
+    RecordElementList
+      Identifier 'a'
+    Colon
+    SemiColon
+  ModeViewElementDefinition
+    RecordElementList
+      Identifier 'b'
+    Colon
+    ElementMode
+      Keyword(Out)
+    SemiColon
+  ModeViewDeclarationEpilogue
+    Keyword(End)
+    Keyword(View)
+    SemiColon
+
+== diagnostics ==
+2:7 expected 'in', 'out', 'inout', 'buffer', 'linkage' or 'view'

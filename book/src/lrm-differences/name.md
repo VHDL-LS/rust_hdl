@@ -13,7 +13,7 @@ as a name could yield either
 The LRM deals with these ambiguities by requiring analysis-level information. For example:
 
 ```
-// Transcribed from the LRM directly, not from vhdl-08.ungram
+// Transcribed from the LRM directly, not from vhdl-19.ungram
 ActualDesignator =
   signal_Name
 | variable_Name
@@ -123,7 +123,7 @@ AttributeName =
 -  ('(' Expression ')')?
 ```
 
-The `AttributeDesignator` was broadened to accept the reserved words `range` and `subtype`, which are valid attribute designators even though they are not simple names:
+The `AttributeDesignator` was broadened to accept the reserved words `range`, `subtype`, `record` and `signal`, which are valid attribute designators even though they are not simple names:
 
 ```diff
 AttributeDesignator =
@@ -131,6 +131,8 @@ AttributeDesignator =
 +  '#identifier'
 +| 'range'
 +| 'subtype'
++| 'record'
++| 'signal'
 ```
 
 Since an attribute specification can never spell one of those reserved words, it accepts an identifier directly rather than an `AttributeDesignator`:

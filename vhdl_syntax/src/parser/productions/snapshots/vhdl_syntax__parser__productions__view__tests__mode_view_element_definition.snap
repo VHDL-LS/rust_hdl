@@ -1,0 +1,11 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::mode_view_element_definition, \"foo: in ;\")"
+---
+ModeViewElementDefinition
+  RecordElementList
+    Identifier 'foo'
+  Colon
+  ElementMode
+    Keyword(In)
+  SemiColon

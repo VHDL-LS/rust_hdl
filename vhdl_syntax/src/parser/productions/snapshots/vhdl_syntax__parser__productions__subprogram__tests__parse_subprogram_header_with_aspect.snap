@@ -7,27 +7,30 @@ SubprogramHeader
     Keyword(Generic)
     LeftPar
     InterfaceList
-      InterfaceObjectDeclaration
-        IdentifierList
-          Identifier 'x'
-        Colon
-        SubtypeIndication
-          Name
-            NameDesignatorPrefix
-              Identifier 'natural'
-        InitialValue
-          ColonEq
-          LiteralExpression
-            AbstractLiteral '1'
-      SemiColon
-      InterfaceObjectDeclaration
-        IdentifierList
-          Identifier 'y'
-        Colon
-        SubtypeIndication
-          Name
-            NameDesignatorPrefix
-              Identifier 'real'
+      InterfaceElementList
+        InterfaceObjectDeclaration
+          IdentifierList
+            Identifier 'x'
+          Colon
+          SimpleModeIndication
+            SubtypeIndication
+              Name
+                NameDesignatorPrefix
+                  Identifier 'natural'
+            InitialValue
+              ColonEq
+              LiteralExpression
+                AbstractLiteral '1'
+        SemiColon
+        InterfaceObjectDeclaration
+          IdentifierList
+            Identifier 'y'
+          Colon
+          SimpleModeIndication
+            SubtypeIndication
+              Name
+                NameDesignatorPrefix
+                  Identifier 'real'
     RightPar
   GenericMapAspect
     Keyword(Generic)
@@ -36,9 +39,10 @@ SubprogramHeader
     AssociationList
       AssociationElement
         Formal
-          Name
-            NameDesignatorPrefix
-              Identifier 'x'
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'x'
           RightArrow
         ActualPart
           ActualPartExpression
@@ -47,9 +51,10 @@ SubprogramHeader
       Comma
       AssociationElement
         Formal
-          Name
-            NameDesignatorPrefix
-              Identifier 'y'
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'y'
           RightArrow
         ActualPart
           ActualPartExpression

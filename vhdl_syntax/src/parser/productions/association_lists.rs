@@ -6,6 +6,7 @@
 
 use crate::parser::Parser;
 use crate::syntax::node_kind::NodeKind::{GenericMapAspect, PortMapAspect};
+use crate::syntax::NodeKind::ParameterMapAspect;
 use crate::tokens::Keyword as Kw;
 use crate::tokens::TokenKind::*;
 
@@ -14,6 +15,7 @@ impl Parser {
         let aspect = match kind {
             Kw::Generic => GenericMapAspect,
             Kw::Port => PortMapAspect,
+            Kw::Parameter => ParameterMapAspect,
             _ => unreachable!(),
         };
         self.node(aspect, |p| {
@@ -46,5 +48,9 @@ impl Parser {
 
     pub(crate) fn opt_generic_map_aspect(&mut self) -> bool {
         self.opt_map_aspect(Kw::Generic)
+    }
+
+    pub(crate) fn parameter_map_aspect(&mut self) {
+        self.map_aspect(Kw::Parameter)
     }
 }

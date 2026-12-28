@@ -11,14 +11,16 @@ SubprogramBody
         ParenthesizedInterfaceList
           LeftPar
           InterfaceList
-            InterfaceObjectDeclaration
-              IdentifierList
-                Identifier 'arg'
-              Colon
-              SubtypeIndication
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'natural'
+            InterfaceElementList
+              InterfaceObjectDeclaration
+                IdentifierList
+                  Identifier 'arg'
+                Colon
+                SimpleModeIndication
+                  SubtypeIndication
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'natural'
           RightPar
       Keyword(Return)
       Name

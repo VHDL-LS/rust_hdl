@@ -1,0 +1,15 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::mode_view_element_definition,\n\"foo, bar, baz: linkage;\")"
+---
+ModeViewElementDefinition
+  RecordElementList
+    Identifier 'foo'
+    Comma
+    Identifier 'bar'
+    Comma
+    Identifier 'baz'
+  Colon
+  ElementMode
+    Keyword(Linkage)
+  SemiColon

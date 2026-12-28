@@ -10,14 +10,16 @@ InterfaceSubprogramDeclaration
       ParenthesizedInterfaceList
         LeftPar
         InterfaceList
-          InterfaceObjectDeclaration
-            IdentifierList
-              Identifier 'Actual'
-            Colon
-            SubtypeIndication
-              Name
-                NameDesignatorPrefix
-                  Identifier 'ActualType'
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'Actual'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'ActualType'
         RightPar
     Keyword(Return)
     Name

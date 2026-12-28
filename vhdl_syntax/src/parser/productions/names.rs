@@ -6,6 +6,7 @@
 
 use crate::parser::marker::CompletedMarker;
 use crate::parser::Parser;
+use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
 use crate::tokens::Keyword as Kw;
 use crate::tokens::TokenKind::*;
@@ -42,7 +43,19 @@ fn is_start_of_attribute_name(parser: &mut Parser) -> bool {
 }
 
 impl Parser {
+    /// A name without map aspects. A `generic map` that follows belongs to the
+    /// enclosing production (instantiation, variable declaration, ...).
     pub(crate) fn name(&mut self) -> CompletedMarker {
+        self.name_inner(false)
+    }
+
+    /// A name that may denote a function or procedure call and therefore
+    /// (since VHDL-2019) accepts a generic and parameter map aspect.
+    pub(crate) fn callable_name(&mut self) -> CompletedMarker {
+        self.name_inner(self.standard >= VHDL2019)
+    }
+
+    fn name_inner(&mut self, allow_map_aspects: bool) -> CompletedMarker {
         // (Based on) LRM §8.1
         // The LRM grammar rules for names were transformed to avoid left recursion.
 
@@ -57,7 +70,7 @@ impl Parser {
                 });
             }
 
-            while p.opt_name_tail() {}
+            while p.opt_name_tail(allow_map_aspects) {}
 
             // Ambiguity: `range <>` is the tail of an index subtype definition.
             // This wires through name due to the starting `type_mark`.
@@ -112,7 +125,7 @@ impl Parser {
         ]);
     }
 
-    fn opt_name_tail(&mut self) -> bool {
+    fn opt_name_tail(&mut self, allow_map_aspects: bool) -> bool {
         match self.peek_token() {
             Dot => {
                 self.node(SelectedName, |p| {
@@ -129,6 +142,14 @@ impl Parser {
                 });
                 true
             }
+            Keyword(Kw::Generic) if allow_map_aspects => {
+                self.generic_map_aspect();
+                true
+            }
+            Keyword(Kw::Parameter) if allow_map_aspects => {
+                self.parameter_map_aspect();
+                true
+            }
             _ => {
                 if is_start_of_attribute_name(self) {
                     self.node(AttributeName, |p| {
@@ -136,12 +157,7 @@ impl Parser {
                             p.signature();
                         }
                         p.expect_token(Tick);
-                        // attribute_designator ::= attribute_simple_name
-                        p.expect_one_of_tokens([
-                            Identifier,
-                            Keyword(Kw::Range),
-                            Keyword(Kw::Subtype),
-                        ]);
+                        p.attribute_designator();
                     });
                     true
                 } else {
@@ -149,6 +165,16 @@ impl Parser {
                 }
             }
         }
+    }
+
+    fn attribute_designator(&mut self) {
+        if self.standard >= VHDL2019
+            && self.next_is_one_of([Keyword(Kw::Record), Keyword(Kw::Signal)])
+        {
+            self.skip();
+            return;
+        }
+        self.expect_one_of_tokens([Identifier, Keyword(Kw::Range), Keyword(Kw::Subtype)]);
     }
 
     pub(crate) fn external_name(&mut self) {
@@ -171,7 +197,7 @@ impl Parser {
         );
         self.external_pathname();
         self.expect_token(Colon);
-        self.subtype_indication();
+        self.interface_type_indication();
 
         self.expect_token(GtGt);
         marker.complete(self);
@@ -250,7 +276,11 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::{test_utils::to_test_text, Parser};
+    use crate::parser::{
+        test_utils::{to_test_text, to_test_text_2019},
+        Parser,
+    };
+    use crate::standard::VHDLStandard::VHDL2008;
 
     fn name_to_test_text(code: &str) -> String {
         to_test_text(Parser::name, code)
@@ -372,5 +402,13 @@ mod tests {
     #[test]
     fn attribute_name_with_invalid_keyword_designator() {
         assert_recovery_snapshot!("foo'map", Parser::name);
+    }
+
+    #[test]
+    fn record_and_signal_attributes_require_vhdl_2019() {
+        insta::assert_snapshot!(to_test_text_2019(Parser::name, "integer'range'record"));
+        insta::assert_snapshot!(to_test_text_2019(Parser::name, "directive'signal"));
+        assert_recovery_snapshot!(VHDL2008, "integer'range'record", Parser::name);
+        assert_recovery_snapshot!(VHDL2008, "directive'signal", Parser::name);
     }
 }

@@ -1,0 +1,12 @@
+---
+source: vhdl_syntax/src/parser/productions/expression.rs
+expression: "to_test_text_2019(Parser::expression, \"t'()\")"
+---
+QualifiedExpression
+  Name
+    NameDesignatorPrefix
+      Identifier 't'
+  Tick
+  ParenthesizedExpressionOrAggregate
+    LeftPar
+    RightPar

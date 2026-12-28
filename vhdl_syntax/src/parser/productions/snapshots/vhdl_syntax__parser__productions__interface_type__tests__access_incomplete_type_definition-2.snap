@@ -1,0 +1,11 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::incomplete_type_definition,\n\"access type is private\")"
+---
+AccessIncompleteTypeDefinition
+  Keyword(Access)
+  UnspecifiedTypeIndication
+    Keyword(Type)
+    Keyword(Is)
+    PrivateIncompleteTypeDefinition
+      Keyword(Private)

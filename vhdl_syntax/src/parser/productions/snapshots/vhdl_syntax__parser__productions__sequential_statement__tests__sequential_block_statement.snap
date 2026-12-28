@@ -1,0 +1,51 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text_2019(Parser::sequential_statement,\n\"\\\nname: block is\n  variable v : natural := 0;\nbegin\n  v := 1;\n  block\n  begin\n  end;\nend block name;\")"
+---
+SequentialBlockStatement
+  SequentialBlockPreamble
+    StmtLabel
+      Identifier 'name'
+      Colon
+    Keyword(Block)
+    Keyword(Is)
+  SequentialBlockDeclarativePart
+    VariableDeclaration
+      Keyword(Variable)
+      IdentifierList
+        Identifier 'v'
+      Colon
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'natural'
+      InitialValue
+        ColonEq
+        LiteralExpression
+          AbstractLiteral '0'
+      SemiColon
+  DeclarationStatementSeparator
+    Keyword(Begin)
+  SequentialBlockStatementPart
+    SimpleVariableAssignment
+      NameTarget
+        Name
+          NameDesignatorPrefix
+            Identifier 'v'
+      ColonEq
+      LiteralExpression
+        AbstractLiteral '1'
+      SemiColon
+    SequentialBlockStatement
+      SequentialBlockPreamble
+        Keyword(Block)
+      DeclarationStatementSeparator
+        Keyword(Begin)
+      SequentialBlockEpilogue
+        Keyword(End)
+        SemiColon
+  SequentialBlockEpilogue
+    Keyword(End)
+    Keyword(Block)
+    Identifier 'name'
+    SemiColon

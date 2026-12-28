@@ -1,0 +1,22 @@
+---
+source: vhdl_syntax/src/parser/productions/composite_types.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+type r is record end record;
+
+== tree ==
+FullTypeDeclaration
+  Keyword(Type)
+  Identifier 'r'
+  Keyword(Is)
+  RecordTypeDefinition
+    RecordTypeDefinitionPreamble
+      Keyword(Record)
+    RecordTypeDefinitionEpilogue
+      Keyword(End)
+      Keyword(Record)
+  SemiColon
+
+== diagnostics ==
+1:17 expected RecordElementDeclarations

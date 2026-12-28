@@ -1,0 +1,48 @@
+---
+source: vhdl_syntax/src/parser/productions/interface.rs
+expression: "to_test_text_2019(Parser::association_list,\n\"a when b else c, x => 1 when b else 2\")"
+---
+AssociationList
+  AssociationElement
+    ActualPart
+      ActualPartExpression
+        WhenElseExpression
+          WhenExpression
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'a'
+            Keyword(When)
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'b'
+          ElseExpression
+            Keyword(Else)
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'c'
+  Comma
+  AssociationElement
+    Formal
+      FormalPart
+        Name
+          NameDesignatorPrefix
+            Identifier 'x'
+      RightArrow
+    ActualPart
+      ActualPartExpression
+        WhenElseExpression
+          WhenExpression
+            LiteralExpression
+              AbstractLiteral '1'
+            Keyword(When)
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'b'
+          ElseExpression
+            Keyword(Else)
+            LiteralExpression
+              AbstractLiteral '2'

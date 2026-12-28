@@ -1,0 +1,38 @@
+---
+source: vhdl_syntax/src/parser/productions/types.rs
+expression: "to_test_text_requiring_2019(Parser::type_declaration,\n\"type t is new lib.pkg.u generic map (a => 1);\")"
+---
+FullTypeDeclaration
+  Keyword(Type)
+  Identifier 't'
+  Keyword(Is)
+  ProtectedTypeInstantiationDefinition
+    Keyword(New)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'lib'
+        SelectedName
+          Dot
+          Identifier 'pkg'
+        SelectedName
+          Dot
+          Identifier 'u'
+    GenericMapAspect
+      Keyword(Generic)
+      Keyword(Map)
+      LeftPar
+      AssociationList
+        AssociationElement
+          Formal
+            FormalPart
+              Name
+                NameDesignatorPrefix
+                  Identifier 'a'
+            RightArrow
+          ActualPart
+            ActualPartExpression
+              LiteralExpression
+                AbstractLiteral '1'
+      RightPar
+  SemiColon

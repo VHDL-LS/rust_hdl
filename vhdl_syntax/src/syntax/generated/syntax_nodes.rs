@@ -56,6 +56,53 @@ impl AbsolutePathnameSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct AccessIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for AccessIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::AccessIncompleteTypeDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "access",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Access)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "incomplete_subtype_indication",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SubtypeIndication,
+                    NodeKind::UnspecifiedTypeIndication,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        AccessIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for AccessIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl AccessIncompleteTypeDefinitionSyntax {
+    pub fn access_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Access))
+            .nth(0)
+    }
+    pub fn incomplete_subtype_indication(&self) -> Option<IncompleteSubtypeIndicationSyntax> {
+        self.0
+            .children()
+            .filter_map(IncompleteSubtypeIndicationSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct AccessTypeDefinitionSyntax(pub(crate) SyntaxNode);
 impl AstNode for AccessTypeDefinitionSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -72,6 +119,12 @@ impl AstNode for AccessTypeDefinitionSyntax {
                 repeated: false,
                 name: "subtype_indication",
                 kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "generic_map_aspect",
+                kind: LayoutItemKind::Node(NodeKind::GenericMapAspect),
             },
         ],
     });
@@ -96,6 +149,12 @@ impl AccessTypeDefinitionSyntax {
         self.0
             .children()
             .filter_map(SubtypeIndicationSyntax::cast)
+            .nth(0)
+    }
+    pub fn generic_map_aspect(&self) -> Option<GenericMapAspectSyntax> {
+        self.0
+            .children()
+            .filter_map(GenericMapAspectSyntax::cast)
             .nth(0)
     }
 }
@@ -201,7 +260,7 @@ impl AstNode for ActualPartExpressionSyntax {
         items: &[LayoutItem {
             optional: false,
             repeated: false,
-            name: "expression",
+            name: "conditional_expression",
             kind: LayoutItemKind::NodeChoice(&[
                 NodeKind::LiteralExpression,
                 NodeKind::PhysicalLiteralExpression,
@@ -211,6 +270,7 @@ impl AstNode for ActualPartExpressionSyntax {
                 NodeKind::Allocator,
                 NodeKind::NameExpression,
                 NodeKind::QualifiedExpression,
+                NodeKind::WhenElseExpression,
             ]),
         }],
     });
@@ -225,8 +285,11 @@ impl Deref for ActualPartExpressionSyntax {
     }
 }
 impl ActualPartExpressionSyntax {
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    pub fn conditional_expression(&self) -> Option<ConditionalExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(ConditionalExpressionSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -770,6 +833,7 @@ impl AstNode for ArchitectureDeclarativePartSyntax {
                 NodeKind::FullTypeDeclaration,
                 NodeKind::IncompleteTypeDeclaration,
                 NodeKind::SubtypeDeclaration,
+                NodeKind::ModeViewDeclaration,
                 NodeKind::ConstantDeclaration,
                 NodeKind::SignalDeclaration,
                 NodeKind::VariableDeclaration,
@@ -992,6 +1056,284 @@ impl ArchitectureStatementPartSyntax {
         self.0
             .children()
             .filter_map(ConcurrentStatementSyntax::cast)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ArrayIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for ArrayIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ArrayIncompleteTypeDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "array",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Array)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "array_index_incomplete_type_list",
+                kind: LayoutItemKind::Node(NodeKind::ArrayIndexIncompleteTypeList),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "of",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Of)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "incomplete_subtype_indication",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SubtypeIndication,
+                    NodeKind::UnspecifiedTypeIndication,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ArrayIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for ArrayIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ArrayIncompleteTypeDefinitionSyntax {
+    pub fn array_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Array))
+            .nth(0)
+    }
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn array_index_incomplete_type_list(&self) -> Option<ArrayIndexIncompleteTypeListSyntax> {
+        self.0
+            .children()
+            .filter_map(ArrayIndexIncompleteTypeListSyntax::cast)
+            .nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+    pub fn of_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Of))
+            .nth(0)
+    }
+    pub fn incomplete_subtype_indication(&self) -> Option<IncompleteSubtypeIndicationSyntax> {
+        self.0
+            .children()
+            .filter_map(IncompleteSubtypeIndicationSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ArrayIndexIncompleteTypeSyntax {
+    IndexSubtypeDefinition(IndexSubtypeDefinitionSyntax),
+    Expression(ExpressionSyntax),
+    UnspecifiedTypeIndication(UnspecifiedTypeIndicationSyntax),
+}
+impl AstNode for ArrayIndexIncompleteTypeSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::IndexSubtypeDefinition,
+            NodeKind::LiteralExpression,
+            NodeKind::PhysicalLiteralExpression,
+            NodeKind::UnaryExpression,
+            NodeKind::BinaryExpression,
+            NodeKind::ParenthesizedExpressionOrAggregate,
+            NodeKind::Allocator,
+            NodeKind::NameExpression,
+            NodeKind::QualifiedExpression,
+            NodeKind::UnspecifiedTypeIndication,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if IndexSubtypeDefinitionSyntax::can_cast(&node) {
+            return ArrayIndexIncompleteTypeSyntax::IndexSubtypeDefinition(
+                IndexSubtypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if ExpressionSyntax::can_cast(&node) {
+            return ArrayIndexIncompleteTypeSyntax::Expression(ExpressionSyntax::cast_unchecked(
+                node,
+            ));
+        }
+        if UnspecifiedTypeIndicationSyntax::can_cast(&node) {
+            return ArrayIndexIncompleteTypeSyntax::UnspecifiedTypeIndication(
+                UnspecifiedTypeIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ArrayIndexIncompleteTypeSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ArrayIndexIncompleteTypeSyntax::IndexSubtypeDefinition(inner) => inner.deref(),
+            ArrayIndexIncompleteTypeSyntax::Expression(inner) => inner.deref(),
+            ArrayIndexIncompleteTypeSyntax::UnspecifiedTypeIndication(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ArrayIndexIncompleteTypeListSyntax(pub(crate) SyntaxNode);
+impl AstNode for ArrayIndexIncompleteTypeListSyntax {
+    const META: &'static Layout = &Layout::List(List {
+        kind: NodeKind::ArrayIndexIncompleteTypeList,
+        element: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "array_index_incomplete_types",
+            kind: LayoutItemKind::NodeChoice(&[
+                NodeKind::IndexSubtypeDefinition,
+                NodeKind::LiteralExpression,
+                NodeKind::PhysicalLiteralExpression,
+                NodeKind::UnaryExpression,
+                NodeKind::BinaryExpression,
+                NodeKind::ParenthesizedExpressionOrAggregate,
+                NodeKind::Allocator,
+                NodeKind::NameExpression,
+                NodeKind::QualifiedExpression,
+                NodeKind::UnspecifiedTypeIndication,
+            ]),
+        },
+        separator: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "comma",
+            kind: LayoutItemKind::Token(TokenKind::Comma),
+        },
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ArrayIndexIncompleteTypeListSyntax(node)
+    }
+}
+impl Deref for ArrayIndexIncompleteTypeListSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ArrayIndexIncompleteTypeListSyntax {
+    pub fn array_index_incomplete_types(
+        &self,
+    ) -> impl Iterator<Item = ArrayIndexIncompleteTypeSyntax> + use<'_> {
+        self.0
+            .children()
+            .filter_map(ArrayIndexIncompleteTypeSyntax::cast)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Comma)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ArrayModeViewIndicationSyntax(pub(crate) SyntaxNode);
+impl AstNode for ArrayModeViewIndicationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ArrayModeViewIndication,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "view",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::View)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "name",
+                kind: LayoutItemKind::Node(NodeKind::Name),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "mode_view_subtype",
+                kind: LayoutItemKind::Node(NodeKind::ModeViewSubtype),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ArrayModeViewIndicationSyntax(node)
+    }
+}
+impl Deref for ArrayModeViewIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ArrayModeViewIndicationSyntax {
+    pub fn view_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::View))
+            .nth(0)
+    }
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn name(&self) -> Option<NameSyntax> {
+        self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+    pub fn mode_view_subtype(&self) -> Option<ModeViewSubtypeSyntax> {
+        self.0
+            .children()
+            .filter_map(ModeViewSubtypeSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -1314,6 +1656,8 @@ pub enum AttributeDesignatorSyntax {
     Identifier(SyntaxToken),
     Range(SyntaxToken),
     Subtype(SyntaxToken),
+    Record(SyntaxToken),
+    Signal(SyntaxToken),
 }
 impl AttributeDesignatorSyntax {
     pub fn cast(token: SyntaxToken) -> Option<Self> {
@@ -1321,6 +1665,8 @@ impl AttributeDesignatorSyntax {
             TokenKind::Identifier => Some(AttributeDesignatorSyntax::Identifier(token)),
             TokenKind::Keyword(Kw::Range) => Some(AttributeDesignatorSyntax::Range(token)),
             TokenKind::Keyword(Kw::Subtype) => Some(AttributeDesignatorSyntax::Subtype(token)),
+            TokenKind::Keyword(Kw::Record) => Some(AttributeDesignatorSyntax::Record(token)),
+            TokenKind::Keyword(Kw::Signal) => Some(AttributeDesignatorSyntax::Signal(token)),
             _ => None,
         }
     }
@@ -1329,6 +1675,8 @@ impl AttributeDesignatorSyntax {
             AttributeDesignatorSyntax::Identifier(token) => token.clone(),
             AttributeDesignatorSyntax::Range(token) => token.clone(),
             AttributeDesignatorSyntax::Subtype(token) => token.clone(),
+            AttributeDesignatorSyntax::Record(token) => token.clone(),
+            AttributeDesignatorSyntax::Signal(token) => token.clone(),
         }
     }
 }
@@ -1358,6 +1706,8 @@ impl AstNode for AttributeNameSyntax {
                     TokenKind::Identifier,
                     TokenKind::Keyword(Kw::Range),
                     TokenKind::Keyword(Kw::Subtype),
+                    TokenKind::Keyword(Kw::Record),
+                    TokenKind::Keyword(Kw::Signal),
                 ]),
             },
         ],
@@ -1428,7 +1778,7 @@ impl AstNode for AttributeSpecificationSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "expression",
+                name: "conditional_expression",
                 kind: LayoutItemKind::NodeChoice(&[
                     NodeKind::LiteralExpression,
                     NodeKind::PhysicalLiteralExpression,
@@ -1438,6 +1788,7 @@ impl AstNode for AttributeSpecificationSyntax {
                     NodeKind::Allocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
+                    NodeKind::WhenElseExpression,
                 ]),
             },
             LayoutItem {
@@ -1489,8 +1840,11 @@ impl AttributeSpecificationSyntax {
             .filter(|token| token.kind() == TokenKind::Keyword(Kw::Is))
             .nth(0)
     }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    pub fn conditional_expression(&self) -> Option<ConditionalExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(ConditionalExpressionSyntax::cast)
+            .nth(0)
     }
     pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
         self.0
@@ -2068,6 +2422,7 @@ pub enum BlockDeclarativeItemSyntax {
     PackageInstantiationDeclarationItem(PackageInstantiationDeclarationItemSyntax),
     TypeDeclaration(TypeDeclarationSyntax),
     SubtypeDeclaration(SubtypeDeclarationSyntax),
+    ModeViewDeclaration(ModeViewDeclarationSyntax),
     ConstantDeclaration(ConstantDeclarationSyntax),
     SignalDeclaration(SignalDeclarationSyntax),
     VariableDeclaration(VariableDeclarationSyntax),
@@ -2094,6 +2449,7 @@ impl AstNode for BlockDeclarativeItemSyntax {
             NodeKind::FullTypeDeclaration,
             NodeKind::IncompleteTypeDeclaration,
             NodeKind::SubtypeDeclaration,
+            NodeKind::ModeViewDeclaration,
             NodeKind::ConstantDeclaration,
             NodeKind::SignalDeclaration,
             NodeKind::VariableDeclaration,
@@ -2149,6 +2505,11 @@ impl AstNode for BlockDeclarativeItemSyntax {
         if SubtypeDeclarationSyntax::can_cast(&node) {
             return BlockDeclarativeItemSyntax::SubtypeDeclaration(
                 SubtypeDeclarationSyntax::cast_unchecked(node),
+            );
+        }
+        if ModeViewDeclarationSyntax::can_cast(&node) {
+            return BlockDeclarativeItemSyntax::ModeViewDeclaration(
+                ModeViewDeclarationSyntax::cast_unchecked(node),
             );
         }
         if ConstantDeclarationSyntax::can_cast(&node) {
@@ -2234,6 +2595,7 @@ impl Deref for BlockDeclarativeItemSyntax {
             BlockDeclarativeItemSyntax::PackageInstantiationDeclarationItem(inner) => inner.deref(),
             BlockDeclarativeItemSyntax::TypeDeclaration(inner) => inner.deref(),
             BlockDeclarativeItemSyntax::SubtypeDeclaration(inner) => inner.deref(),
+            BlockDeclarativeItemSyntax::ModeViewDeclaration(inner) => inner.deref(),
             BlockDeclarativeItemSyntax::ConstantDeclaration(inner) => inner.deref(),
             BlockDeclarativeItemSyntax::SignalDeclaration(inner) => inner.deref(),
             BlockDeclarativeItemSyntax::VariableDeclaration(inner) => inner.deref(),
@@ -2269,6 +2631,7 @@ impl AstNode for BlockDeclarativePartSyntax {
                 NodeKind::FullTypeDeclaration,
                 NodeKind::IncompleteTypeDeclaration,
                 NodeKind::SubtypeDeclaration,
+                NodeKind::ModeViewDeclaration,
                 NodeKind::ConstantDeclaration,
                 NodeKind::SignalDeclaration,
                 NodeKind::VariableDeclaration,
@@ -3454,7 +3817,7 @@ impl AstNode for ComponentDeclarationEpilogueSyntax {
                 kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::End)),
             },
             LayoutItem {
-                optional: false,
+                optional: true,
                 repeated: false,
                 name: "component",
                 kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Component)),
@@ -4492,182 +4855,31 @@ impl ConditionClauseSyntax {
     }
 }
 #[derive(Debug, Clone)]
-pub struct ConditionalExpressionsSyntax(pub(crate) SyntaxNode);
-impl AstNode for ConditionalExpressionsSyntax {
-    const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::ConditionalExpressions,
-        items: &[
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "when_expression",
-                kind: LayoutItemKind::Node(NodeKind::WhenExpression),
-            },
-            LayoutItem {
-                optional: true,
-                repeated: true,
-                name: "else_when_expressions",
-                kind: LayoutItemKind::Node(NodeKind::ElseWhenExpression),
-            },
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "else_expression",
-                kind: LayoutItemKind::Node(NodeKind::ElseExpression),
-            },
-        ],
-    });
-    fn cast_unchecked(node: SyntaxNode) -> Self {
-        ConditionalExpressionsSyntax(node)
-    }
+pub enum ConditionalExpressionSyntax {
+    Expression(ExpressionSyntax),
+    WhenElseExpression(WhenElseExpressionSyntax),
 }
-impl Deref for ConditionalExpressionsSyntax {
-    type Target = SyntaxNode;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-impl ConditionalExpressionsSyntax {
-    pub fn when_expression(&self) -> Option<WhenExpressionSyntax> {
-        self.0
-            .children()
-            .filter_map(WhenExpressionSyntax::cast)
-            .nth(0)
-    }
-    pub fn else_when_expressions(
-        &self,
-    ) -> impl Iterator<Item = ElseWhenExpressionSyntax> + use<'_> {
-        self.0.children().filter_map(ElseWhenExpressionSyntax::cast)
-    }
-    pub fn else_expression(&self) -> Option<ElseExpressionSyntax> {
-        self.0
-            .children()
-            .filter_map(ElseExpressionSyntax::cast)
-            .nth(0)
-    }
-}
-#[derive(Debug, Clone)]
-pub struct ConditionalForceAssignmentSyntax(pub(crate) SyntaxNode);
-impl AstNode for ConditionalForceAssignmentSyntax {
-    const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::ConditionalForceAssignment,
-        items: &[
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "stmt_label",
-                kind: LayoutItemKind::Node(NodeKind::StmtLabel),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "target",
-                kind: LayoutItemKind::NodeChoice(&[
-                    NodeKind::NameTarget,
-                    NodeKind::AggregateTarget,
-                ]),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "lte",
-                kind: LayoutItemKind::Token(TokenKind::LTE),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "force",
-                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Force)),
-            },
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "force_mode",
-                kind: LayoutItemKind::TokenChoice(&[
-                    TokenKind::Keyword(Kw::In),
-                    TokenKind::Keyword(Kw::Out),
-                ]),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "conditional_expressions",
-                kind: LayoutItemKind::Node(NodeKind::ConditionalExpressions),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "semi_colon",
-                kind: LayoutItemKind::Token(TokenKind::SemiColon),
-            },
-        ],
-    });
-    fn cast_unchecked(node: SyntaxNode) -> Self {
-        ConditionalForceAssignmentSyntax(node)
-    }
-}
-impl Deref for ConditionalForceAssignmentSyntax {
-    type Target = SyntaxNode;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-impl ConditionalForceAssignmentSyntax {
-    pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
-        self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
-    }
-    pub fn target(&self) -> Option<TargetSyntax> {
-        self.0.children().filter_map(TargetSyntax::cast).nth(0)
-    }
-    pub fn lte_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::LTE)
-            .nth(0)
-    }
-    pub fn force_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Force))
-            .nth(0)
-    }
-    pub fn force_mode(&self) -> Option<ForceModeSyntax> {
-        self.0.tokens().filter_map(ForceModeSyntax::cast).nth(0)
-    }
-    pub fn conditional_expressions(&self) -> Option<ConditionalExpressionsSyntax> {
-        self.0
-            .children()
-            .filter_map(ConditionalExpressionsSyntax::cast)
-            .nth(0)
-    }
-    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::SemiColon)
-            .nth(0)
-    }
-}
-#[derive(Debug, Clone)]
-pub enum ConditionalSignalAssignmentSyntax {
-    ConditionalWaveformAssignment(ConditionalWaveformAssignmentSyntax),
-    ConditionalForceAssignment(ConditionalForceAssignmentSyntax),
-}
-impl AstNode for ConditionalSignalAssignmentSyntax {
+impl AstNode for ConditionalExpressionSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
         options: &[
-            NodeKind::ConditionalWaveformAssignment,
-            NodeKind::ConditionalForceAssignment,
+            NodeKind::LiteralExpression,
+            NodeKind::PhysicalLiteralExpression,
+            NodeKind::UnaryExpression,
+            NodeKind::BinaryExpression,
+            NodeKind::ParenthesizedExpressionOrAggregate,
+            NodeKind::Allocator,
+            NodeKind::NameExpression,
+            NodeKind::QualifiedExpression,
+            NodeKind::WhenElseExpression,
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
-        if ConditionalWaveformAssignmentSyntax::can_cast(&node) {
-            return ConditionalSignalAssignmentSyntax::ConditionalWaveformAssignment(
-                ConditionalWaveformAssignmentSyntax::cast_unchecked(node),
-            );
+        if ExpressionSyntax::can_cast(&node) {
+            return ConditionalExpressionSyntax::Expression(ExpressionSyntax::cast_unchecked(node));
         }
-        if ConditionalForceAssignmentSyntax::can_cast(&node) {
-            return ConditionalSignalAssignmentSyntax::ConditionalForceAssignment(
-                ConditionalForceAssignmentSyntax::cast_unchecked(node),
+        if WhenElseExpressionSyntax::can_cast(&node) {
+            return ConditionalExpressionSyntax::WhenElseExpression(
+                WhenElseExpressionSyntax::cast_unchecked(node),
             );
         }
         unreachable!(
@@ -4676,99 +4888,68 @@ impl AstNode for ConditionalSignalAssignmentSyntax {
         )
     }
 }
-impl Deref for ConditionalSignalAssignmentSyntax {
+impl Deref for ConditionalExpressionSyntax {
     type Target = SyntaxNode;
     fn deref(&self) -> &Self::Target {
         match self {
-            ConditionalSignalAssignmentSyntax::ConditionalWaveformAssignment(inner) => {
-                inner.deref()
-            }
-            ConditionalSignalAssignmentSyntax::ConditionalForceAssignment(inner) => inner.deref(),
+            ConditionalExpressionSyntax::Expression(inner) => inner.deref(),
+            ConditionalExpressionSyntax::WhenElseExpression(inner) => inner.deref(),
         }
     }
 }
 #[derive(Debug, Clone)]
-pub struct ConditionalVariableAssignmentSyntax(pub(crate) SyntaxNode);
-impl AstNode for ConditionalVariableAssignmentSyntax {
-    const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::ConditionalVariableAssignment,
-        items: &[
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "stmt_label",
-                kind: LayoutItemKind::Node(NodeKind::StmtLabel),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "target",
-                kind: LayoutItemKind::NodeChoice(&[
-                    NodeKind::NameTarget,
-                    NodeKind::AggregateTarget,
-                ]),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "colon_eq",
-                kind: LayoutItemKind::Token(TokenKind::ColonEq),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "conditional_expressions",
-                kind: LayoutItemKind::Node(NodeKind::ConditionalExpressions),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "semi_colon",
-                kind: LayoutItemKind::Token(TokenKind::SemiColon),
-            },
+pub enum ConditionalOrUnaffectedExpressionSyntax {
+    ExpressionOrUnaffected(ExpressionOrUnaffectedSyntax),
+    WhenElseOrUnaffectedExpression(WhenElseOrUnaffectedExpressionSyntax),
+}
+impl AstNode for ConditionalOrUnaffectedExpressionSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::LiteralExpression,
+            NodeKind::PhysicalLiteralExpression,
+            NodeKind::UnaryExpression,
+            NodeKind::BinaryExpression,
+            NodeKind::ParenthesizedExpressionOrAggregate,
+            NodeKind::Allocator,
+            NodeKind::NameExpression,
+            NodeKind::QualifiedExpression,
+            NodeKind::UnaffectedExpression,
+            NodeKind::WhenElseOrUnaffectedExpression,
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
-        ConditionalVariableAssignmentSyntax(node)
+        if ExpressionOrUnaffectedSyntax::can_cast(&node) {
+            return ConditionalOrUnaffectedExpressionSyntax::ExpressionOrUnaffected(
+                ExpressionOrUnaffectedSyntax::cast_unchecked(node),
+            );
+        }
+        if WhenElseOrUnaffectedExpressionSyntax::can_cast(&node) {
+            return ConditionalOrUnaffectedExpressionSyntax::WhenElseOrUnaffectedExpression(
+                WhenElseOrUnaffectedExpressionSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
     }
 }
-impl Deref for ConditionalVariableAssignmentSyntax {
+impl Deref for ConditionalOrUnaffectedExpressionSyntax {
     type Target = SyntaxNode;
     fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-impl ConditionalVariableAssignmentSyntax {
-    pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
-        self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
-    }
-    pub fn target(&self) -> Option<TargetSyntax> {
-        self.0.children().filter_map(TargetSyntax::cast).nth(0)
-    }
-    pub fn colon_eq_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::ColonEq)
-            .nth(0)
-    }
-    pub fn conditional_expressions(&self) -> Option<ConditionalExpressionsSyntax> {
-        self.0
-            .children()
-            .filter_map(ConditionalExpressionsSyntax::cast)
-            .nth(0)
-    }
-    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::SemiColon)
-            .nth(0)
+        match self {
+            ConditionalOrUnaffectedExpressionSyntax::ExpressionOrUnaffected(inner) => inner.deref(),
+            ConditionalOrUnaffectedExpressionSyntax::WhenElseOrUnaffectedExpression(inner) => {
+                inner.deref()
+            }
+        }
     }
 }
 #[derive(Debug, Clone)]
-pub struct ConditionalWaveformAssignmentSyntax(pub(crate) SyntaxNode);
-impl AstNode for ConditionalWaveformAssignmentSyntax {
+pub struct ConditionalSignalAssignmentSyntax(pub(crate) SyntaxNode);
+impl AstNode for ConditionalSignalAssignmentSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::ConditionalWaveformAssignment,
+        kind: NodeKind::ConditionalSignalAssignment,
         items: &[
             LayoutItem {
                 optional: true,
@@ -4815,16 +4996,16 @@ impl AstNode for ConditionalWaveformAssignmentSyntax {
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
-        ConditionalWaveformAssignmentSyntax(node)
+        ConditionalSignalAssignmentSyntax(node)
     }
 }
-impl Deref for ConditionalWaveformAssignmentSyntax {
+impl Deref for ConditionalSignalAssignmentSyntax {
     type Target = SyntaxNode;
     fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
-impl ConditionalWaveformAssignmentSyntax {
+impl ConditionalSignalAssignmentSyntax {
     pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
         self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
     }
@@ -6033,6 +6214,127 @@ impl DisconnectionSpecificationSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct DiscreteIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for DiscreteIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::DiscreteIncompleteTypeDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "box",
+                kind: LayoutItemKind::Token(TokenKind::BOX),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        DiscreteIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for DiscreteIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl DiscreteIncompleteTypeDefinitionSyntax {
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn box_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::BOX)
+            .nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ElementArrayModeViewIndicationSyntax(pub(crate) SyntaxNode);
+impl AstNode for ElementArrayModeViewIndicationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ElementArrayModeViewIndication,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "view",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::View)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "name",
+                kind: LayoutItemKind::Node(NodeKind::Name),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ElementArrayModeViewIndicationSyntax(node)
+    }
+}
+impl Deref for ElementArrayModeViewIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ElementArrayModeViewIndicationSyntax {
+    pub fn view_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::View))
+            .nth(0)
+    }
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn name(&self) -> Option<NameSyntax> {
+        self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct ElementAssociationSyntax(pub(crate) SyntaxNode);
 impl AstNode for ElementAssociationSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -6047,7 +6349,7 @@ impl AstNode for ElementAssociationSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "expression",
+                name: "conditional_expression",
                 kind: LayoutItemKind::NodeChoice(&[
                     NodeKind::LiteralExpression,
                     NodeKind::PhysicalLiteralExpression,
@@ -6057,6 +6359,7 @@ impl AstNode for ElementAssociationSyntax {
                     NodeKind::Allocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
+                    NodeKind::WhenElseExpression,
                 ]),
             },
         ],
@@ -6078,8 +6381,11 @@ impl ElementAssociationSyntax {
             .filter_map(ElementChoicesSyntax::cast)
             .nth(0)
     }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    pub fn conditional_expression(&self) -> Option<ConditionalExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(ConditionalExpressionSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -6230,6 +6536,159 @@ impl ElementDeclarationSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct ElementModeSyntax(pub(crate) SyntaxNode);
+impl AstNode for ElementModeSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ElementMode,
+        items: &[LayoutItem {
+            optional: false,
+            repeated: false,
+            name: "mode",
+            kind: LayoutItemKind::TokenChoice(&[
+                TokenKind::Keyword(Kw::In),
+                TokenKind::Keyword(Kw::Out),
+                TokenKind::Keyword(Kw::Inout),
+                TokenKind::Keyword(Kw::Buffer),
+                TokenKind::Keyword(Kw::Linkage),
+            ]),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ElementModeSyntax(node)
+    }
+}
+impl Deref for ElementModeSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ElementModeSyntax {
+    pub fn mode(&self) -> Option<ModeSyntax> {
+        self.0.tokens().filter_map(ModeSyntax::cast).nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ElementModeIndicationSyntax {
+    ElementMode(ElementModeSyntax),
+    ElementModeViewIndication(ElementModeViewIndicationSyntax),
+}
+impl AstNode for ElementModeIndicationSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::ElementMode,
+            NodeKind::ElementRecordModeViewIndication,
+            NodeKind::ElementArrayModeViewIndication,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if ElementModeSyntax::can_cast(&node) {
+            return ElementModeIndicationSyntax::ElementMode(ElementModeSyntax::cast_unchecked(
+                node,
+            ));
+        }
+        if ElementModeViewIndicationSyntax::can_cast(&node) {
+            return ElementModeIndicationSyntax::ElementModeViewIndication(
+                ElementModeViewIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ElementModeIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ElementModeIndicationSyntax::ElementMode(inner) => inner.deref(),
+            ElementModeIndicationSyntax::ElementModeViewIndication(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ElementModeViewIndicationSyntax {
+    ElementRecordModeViewIndication(ElementRecordModeViewIndicationSyntax),
+    ElementArrayModeViewIndication(ElementArrayModeViewIndicationSyntax),
+}
+impl AstNode for ElementModeViewIndicationSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::ElementRecordModeViewIndication,
+            NodeKind::ElementArrayModeViewIndication,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if ElementRecordModeViewIndicationSyntax::can_cast(&node) {
+            return ElementModeViewIndicationSyntax::ElementRecordModeViewIndication(
+                ElementRecordModeViewIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        if ElementArrayModeViewIndicationSyntax::can_cast(&node) {
+            return ElementModeViewIndicationSyntax::ElementArrayModeViewIndication(
+                ElementArrayModeViewIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ElementModeViewIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ElementModeViewIndicationSyntax::ElementRecordModeViewIndication(inner) => {
+                inner.deref()
+            }
+            ElementModeViewIndicationSyntax::ElementArrayModeViewIndication(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ElementRecordModeViewIndicationSyntax(pub(crate) SyntaxNode);
+impl AstNode for ElementRecordModeViewIndicationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ElementRecordModeViewIndication,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "view",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::View)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "name",
+                kind: LayoutItemKind::Node(NodeKind::Name),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ElementRecordModeViewIndicationSyntax(node)
+    }
+}
+impl Deref for ElementRecordModeViewIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ElementRecordModeViewIndicationSyntax {
+    pub fn view_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::View))
+            .nth(0)
+    }
+    pub fn name(&self) -> Option<NameSyntax> {
+        self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub enum ElementResolutionSyntax {
     ArrayElementResolution(ResolutionIndicationSyntax),
     RecordResolutionElementResolution(RecordResolutionElementResolutionSyntax),
@@ -6350,6 +6809,60 @@ impl ElseExpressionSyntax {
     }
     pub fn expression(&self) -> Option<ExpressionSyntax> {
         self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ElseExpressionOrUnaffectedSyntax(pub(crate) SyntaxNode);
+impl AstNode for ElseExpressionOrUnaffectedSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ElseExpressionOrUnaffected,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "else",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Else)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "expression_or_unaffected",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::LiteralExpression,
+                    NodeKind::PhysicalLiteralExpression,
+                    NodeKind::UnaryExpression,
+                    NodeKind::BinaryExpression,
+                    NodeKind::ParenthesizedExpressionOrAggregate,
+                    NodeKind::Allocator,
+                    NodeKind::NameExpression,
+                    NodeKind::QualifiedExpression,
+                    NodeKind::UnaffectedExpression,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ElseExpressionOrUnaffectedSyntax(node)
+    }
+}
+impl Deref for ElseExpressionOrUnaffectedSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ElseExpressionOrUnaffectedSyntax {
+    pub fn else_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Else))
+            .nth(0)
+    }
+    pub fn expression_or_unaffected(&self) -> Option<ExpressionOrUnaffectedSyntax> {
+        self.0
+            .children()
+            .filter_map(ExpressionOrUnaffectedSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -6474,6 +6987,69 @@ impl ElseWhenExpressionSyntax {
     }
     pub fn condition(&self) -> Option<ExpressionSyntax> {
         self.0.children().filter_map(ExpressionSyntax::cast).nth(1)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ElseWhenExpressionOrUnaffectedSyntax(pub(crate) SyntaxNode);
+impl AstNode for ElseWhenExpressionOrUnaffectedSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ElseWhenExpressionOrUnaffected,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "else",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Else)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "expression_or_unaffected",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::LiteralExpression,
+                    NodeKind::PhysicalLiteralExpression,
+                    NodeKind::UnaryExpression,
+                    NodeKind::BinaryExpression,
+                    NodeKind::ParenthesizedExpressionOrAggregate,
+                    NodeKind::Allocator,
+                    NodeKind::NameExpression,
+                    NodeKind::QualifiedExpression,
+                    NodeKind::UnaffectedExpression,
+                ]),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "when_clause",
+                kind: LayoutItemKind::Node(NodeKind::WhenClause),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ElseWhenExpressionOrUnaffectedSyntax(node)
+    }
+}
+impl Deref for ElseWhenExpressionOrUnaffectedSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ElseWhenExpressionOrUnaffectedSyntax {
+    pub fn else_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Else))
+            .nth(0)
+    }
+    pub fn expression_or_unaffected(&self) -> Option<ExpressionOrUnaffectedSyntax> {
+        self.0
+            .children()
+            .filter_map(ExpressionOrUnaffectedSyntax::cast)
+            .nth(0)
+    }
+    pub fn when_clause(&self) -> Option<WhenClauseSyntax> {
+        self.0.children().filter_map(WhenClauseSyntax::cast).nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -6661,6 +7237,7 @@ pub enum EntityClassSyntax {
     File(SyntaxToken),
     Property(SyntaxToken),
     Sequence(SyntaxToken),
+    View(SyntaxToken),
 }
 impl EntityClassSyntax {
     pub fn cast(token: SyntaxToken) -> Option<Self> {
@@ -6684,6 +7261,7 @@ impl EntityClassSyntax {
             TokenKind::Keyword(Kw::File) => Some(EntityClassSyntax::File(token)),
             TokenKind::Keyword(Kw::Property) => Some(EntityClassSyntax::Property(token)),
             TokenKind::Keyword(Kw::Sequence) => Some(EntityClassSyntax::Sequence(token)),
+            TokenKind::Keyword(Kw::View) => Some(EntityClassSyntax::View(token)),
             _ => None,
         }
     }
@@ -6708,6 +7286,7 @@ impl EntityClassSyntax {
             EntityClassSyntax::File(token) => token.clone(),
             EntityClassSyntax::Property(token) => token.clone(),
             EntityClassSyntax::Sequence(token) => token.clone(),
+            EntityClassSyntax::View(token) => token.clone(),
         }
     }
 }
@@ -6741,6 +7320,7 @@ impl AstNode for EntityClassEntrySyntax {
                     TokenKind::Keyword(Kw::File),
                     TokenKind::Keyword(Kw::Property),
                     TokenKind::Keyword(Kw::Sequence),
+                    TokenKind::Keyword(Kw::View),
                 ]),
             },
             LayoutItem {
@@ -7065,6 +7645,7 @@ pub enum EntityDeclarativeItemSyntax {
     PackageInstantiationDeclarationItem(PackageInstantiationDeclarationItemSyntax),
     TypeDeclaration(TypeDeclarationSyntax),
     SubtypeDeclaration(SubtypeDeclarationSyntax),
+    ModeViewDeclaration(ModeViewDeclarationSyntax),
     ConstantDeclaration(ConstantDeclarationSyntax),
     SignalDeclaration(SignalDeclarationSyntax),
     VariableDeclaration(VariableDeclarationSyntax),
@@ -7089,6 +7670,7 @@ impl AstNode for EntityDeclarativeItemSyntax {
             NodeKind::FullTypeDeclaration,
             NodeKind::IncompleteTypeDeclaration,
             NodeKind::SubtypeDeclaration,
+            NodeKind::ModeViewDeclaration,
             NodeKind::ConstantDeclaration,
             NodeKind::SignalDeclaration,
             NodeKind::VariableDeclaration,
@@ -7141,6 +7723,11 @@ impl AstNode for EntityDeclarativeItemSyntax {
         if SubtypeDeclarationSyntax::can_cast(&node) {
             return EntityDeclarativeItemSyntax::SubtypeDeclaration(
                 SubtypeDeclarationSyntax::cast_unchecked(node),
+            );
+        }
+        if ModeViewDeclarationSyntax::can_cast(&node) {
+            return EntityDeclarativeItemSyntax::ModeViewDeclaration(
+                ModeViewDeclarationSyntax::cast_unchecked(node),
             );
         }
         if ConstantDeclarationSyntax::can_cast(&node) {
@@ -7218,6 +7805,7 @@ impl Deref for EntityDeclarativeItemSyntax {
             }
             EntityDeclarativeItemSyntax::TypeDeclaration(inner) => inner.deref(),
             EntityDeclarativeItemSyntax::SubtypeDeclaration(inner) => inner.deref(),
+            EntityDeclarativeItemSyntax::ModeViewDeclaration(inner) => inner.deref(),
             EntityDeclarativeItemSyntax::ConstantDeclaration(inner) => inner.deref(),
             EntityDeclarativeItemSyntax::SignalDeclaration(inner) => inner.deref(),
             EntityDeclarativeItemSyntax::VariableDeclaration(inner) => inner.deref(),
@@ -7251,6 +7839,7 @@ impl AstNode for EntityDeclarativePartSyntax {
                 NodeKind::FullTypeDeclaration,
                 NodeKind::IncompleteTypeDeclaration,
                 NodeKind::SubtypeDeclaration,
+                NodeKind::ModeViewDeclaration,
                 NodeKind::ConstantDeclaration,
                 NodeKind::SignalDeclaration,
                 NodeKind::VariableDeclaration,
@@ -7628,6 +8217,7 @@ impl AstNode for EntitySpecificationSyntax {
                     TokenKind::Keyword(Kw::File),
                     TokenKind::Keyword(Kw::Property),
                     TokenKind::Keyword(Kw::Sequence),
+                    TokenKind::Keyword(Kw::View),
                 ]),
             },
         ],
@@ -8164,6 +8754,51 @@ impl ExpressionListSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub enum ExpressionOrUnaffectedSyntax {
+    Expression(ExpressionSyntax),
+    UnaffectedExpression(UnaffectedExpressionSyntax),
+}
+impl AstNode for ExpressionOrUnaffectedSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::LiteralExpression,
+            NodeKind::PhysicalLiteralExpression,
+            NodeKind::UnaryExpression,
+            NodeKind::BinaryExpression,
+            NodeKind::ParenthesizedExpressionOrAggregate,
+            NodeKind::Allocator,
+            NodeKind::NameExpression,
+            NodeKind::QualifiedExpression,
+            NodeKind::UnaffectedExpression,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if ExpressionSyntax::can_cast(&node) {
+            return ExpressionOrUnaffectedSyntax::Expression(ExpressionSyntax::cast_unchecked(
+                node,
+            ));
+        }
+        if UnaffectedExpressionSyntax::can_cast(&node) {
+            return ExpressionOrUnaffectedSyntax::UnaffectedExpression(
+                UnaffectedExpressionSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ExpressionOrUnaffectedSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ExpressionOrUnaffectedSyntax::Expression(inner) => inner.deref(),
+            ExpressionOrUnaffectedSyntax::UnaffectedExpression(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct ExternalConstantNameSyntax(pub(crate) SyntaxNode);
 impl AstNode for ExternalConstantNameSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -8200,8 +8835,11 @@ impl AstNode for ExternalConstantNameSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "subtype_indication",
-                kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+                name: "interface_type_indication",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SubtypeIndication,
+                    NodeKind::UnspecifiedTypeIndication,
+                ]),
             },
             LayoutItem {
                 optional: false,
@@ -8246,10 +8884,10 @@ impl ExternalConstantNameSyntax {
             .filter(|token| token.kind() == TokenKind::Colon)
             .nth(0)
     }
-    pub fn subtype_indication(&self) -> Option<SubtypeIndicationSyntax> {
+    pub fn interface_type_indication(&self) -> Option<InterfaceTypeIndicationSyntax> {
         self.0
             .children()
-            .filter_map(SubtypeIndicationSyntax::cast)
+            .filter_map(InterfaceTypeIndicationSyntax::cast)
             .nth(0)
     }
     pub fn gt_gt_token(&self) -> Option<SyntaxToken> {
@@ -8388,8 +9026,11 @@ impl AstNode for ExternalSignalNameSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "subtype_indication",
-                kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+                name: "interface_type_indication",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SubtypeIndication,
+                    NodeKind::UnspecifiedTypeIndication,
+                ]),
             },
             LayoutItem {
                 optional: false,
@@ -8434,10 +9075,10 @@ impl ExternalSignalNameSyntax {
             .filter(|token| token.kind() == TokenKind::Colon)
             .nth(0)
     }
-    pub fn subtype_indication(&self) -> Option<SubtypeIndicationSyntax> {
+    pub fn interface_type_indication(&self) -> Option<InterfaceTypeIndicationSyntax> {
         self.0
             .children()
-            .filter_map(SubtypeIndicationSyntax::cast)
+            .filter_map(InterfaceTypeIndicationSyntax::cast)
             .nth(0)
     }
     pub fn gt_gt_token(&self) -> Option<SyntaxToken> {
@@ -8484,8 +9125,11 @@ impl AstNode for ExternalVariableNameSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "subtype_indication",
-                kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+                name: "interface_type_indication",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SubtypeIndication,
+                    NodeKind::UnspecifiedTypeIndication,
+                ]),
             },
             LayoutItem {
                 optional: false,
@@ -8530,10 +9174,10 @@ impl ExternalVariableNameSyntax {
             .filter(|token| token.kind() == TokenKind::Colon)
             .nth(0)
     }
-    pub fn subtype_indication(&self) -> Option<SubtypeIndicationSyntax> {
+    pub fn interface_type_indication(&self) -> Option<InterfaceTypeIndicationSyntax> {
         self.0
             .children()
-            .filter_map(SubtypeIndicationSyntax::cast)
+            .filter_map(InterfaceTypeIndicationSyntax::cast)
             .nth(0)
     }
     pub fn gt_gt_token(&self) -> Option<SyntaxToken> {
@@ -8632,6 +9276,65 @@ impl FileDeclarationSyntax {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct FileIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for FileIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::FileIncompleteTypeDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "file",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::File)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "of",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Of)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "incomplete_type_mark",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::Name,
+                    NodeKind::UnspecifiedTypeIndication,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        FileIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for FileIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl FileIncompleteTypeDefinitionSyntax {
+    pub fn file_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::File))
+            .nth(0)
+    }
+    pub fn of_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Of))
+            .nth(0)
+    }
+    pub fn incomplete_type_mark(&self) -> Option<IncompleteTypeMarkSyntax> {
+        self.0
+            .children()
+            .filter_map(IncompleteTypeMarkSyntax::cast)
             .nth(0)
     }
 }
@@ -8798,6 +9501,68 @@ impl FileTypeDefinitionSyntax {
     }
     pub fn type_mark(&self) -> Option<NameSyntax> {
         self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct FloatingIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for FloatingIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::FloatingIncompleteTypeDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "range",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Range)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "lhs_box",
+                kind: LayoutItemKind::Node(NodeKind::LhsBox),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "dot",
+                kind: LayoutItemKind::Token(TokenKind::Dot),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "rhs_box",
+                kind: LayoutItemKind::Node(NodeKind::RhsBox),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        FloatingIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for FloatingIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl FloatingIncompleteTypeDefinitionSyntax {
+    pub fn range_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Range))
+            .nth(0)
+    }
+    pub fn lhs_box(&self) -> Option<LhsBoxSyntax> {
+        self.0.children().filter_map(LhsBoxSyntax::cast).nth(0)
+    }
+    pub fn dot_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Dot)
+            .nth(0)
+    }
+    pub fn rhs_box(&self) -> Option<RhsBoxSyntax> {
+        self.0.children().filter_map(RhsBoxSyntax::cast).nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -8995,7 +9760,7 @@ impl AstNode for FormalSyntax {
                 optional: false,
                 repeated: false,
                 name: "formal_part",
-                kind: LayoutItemKind::Node(NodeKind::Name),
+                kind: LayoutItemKind::Node(NodeKind::FormalPart),
             },
             LayoutItem {
                 optional: false,
@@ -9016,14 +9781,52 @@ impl Deref for FormalSyntax {
     }
 }
 impl FormalSyntax {
-    pub fn formal_part(&self) -> Option<NameSyntax> {
-        self.0.children().filter_map(NameSyntax::cast).nth(0)
+    pub fn formal_part(&self) -> Option<FormalPartSyntax> {
+        self.0.children().filter_map(FormalPartSyntax::cast).nth(0)
     }
     pub fn right_arrow_token(&self) -> Option<SyntaxToken> {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::RightArrow)
             .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct FormalPartSyntax(pub(crate) SyntaxNode);
+impl AstNode for FormalPartSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::FormalPart,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "name",
+                kind: LayoutItemKind::Node(NodeKind::Name),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "signature",
+                kind: LayoutItemKind::Node(NodeKind::Signature),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        FormalPartSyntax(node)
+    }
+}
+impl Deref for FormalPartSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl FormalPartSyntax {
+    pub fn name(&self) -> Option<NameSyntax> {
+        self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+    pub fn signature(&self) -> Option<SignatureSyntax> {
+        self.0.children().filter_map(SignatureSyntax::cast).nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -9065,6 +9868,7 @@ impl AstNode for FullTypeDeclarationSyntax {
                     NodeKind::FileTypeDefinition,
                     NodeKind::ProtectedTypeDeclaration,
                     NodeKind::ProtectedTypeBody,
+                    NodeKind::ProtectedTypeInstantiationDefinition,
                 ]),
             },
             LayoutItem {
@@ -9166,6 +9970,12 @@ impl AstNode for FunctionSpecificationSyntax {
                 kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Return)),
             },
             LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "return_identifier",
+                kind: LayoutItemKind::Node(NodeKind::ReturnIdentifier),
+            },
+            LayoutItem {
                 optional: false,
                 repeated: false,
                 name: "type_mark",
@@ -9212,6 +10022,12 @@ impl FunctionSpecificationSyntax {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::Keyword(Kw::Return))
+            .nth(0)
+    }
+    pub fn return_identifier(&self) -> Option<ReturnIdentifierSyntax> {
+        self.0
+            .children()
+            .filter_map(ReturnIdentifierSyntax::cast)
             .nth(0)
     }
     pub fn type_mark(&self) -> Option<NameSyntax> {
@@ -10661,6 +11477,44 @@ impl IfStatementPreambleSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub enum IncompleteSubtypeIndicationSyntax {
+    SubtypeIndication(SubtypeIndicationSyntax),
+    UnspecifiedTypeIndication(UnspecifiedTypeIndicationSyntax),
+}
+impl AstNode for IncompleteSubtypeIndicationSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::SubtypeIndication,
+            NodeKind::UnspecifiedTypeIndication,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if SubtypeIndicationSyntax::can_cast(&node) {
+            return IncompleteSubtypeIndicationSyntax::SubtypeIndication(
+                SubtypeIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        if UnspecifiedTypeIndicationSyntax::can_cast(&node) {
+            return IncompleteSubtypeIndicationSyntax::UnspecifiedTypeIndication(
+                UnspecifiedTypeIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for IncompleteSubtypeIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            IncompleteSubtypeIndicationSyntax::SubtypeIndication(inner) => inner.deref(),
+            IncompleteSubtypeIndicationSyntax::UnspecifiedTypeIndication(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct IncompleteTypeDeclarationSyntax(pub(crate) SyntaxNode);
 impl AstNode for IncompleteTypeDeclarationSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -10714,6 +11568,139 @@ impl IncompleteTypeDeclarationSyntax {
             .tokens()
             .filter(|token| token.kind() == TokenKind::SemiColon)
             .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub enum IncompleteTypeDefinitionSyntax {
+    PrivateIncompleteTypeDefinition(PrivateIncompleteTypeDefinitionSyntax),
+    ScalarIncompleteTypeDefinition(ScalarIncompleteTypeDefinitionSyntax),
+    DiscreteIncompleteTypeDefinition(DiscreteIncompleteTypeDefinitionSyntax),
+    IntegerIncompleteTypeDefinition(IntegerIncompleteTypeDefinitionSyntax),
+    PhysicalIncompleteTypeDefinition(PhysicalIncompleteTypeDefinitionSyntax),
+    FloatingIncompleteTypeDefinition(FloatingIncompleteTypeDefinitionSyntax),
+    ArrayIncompleteTypeDefinition(ArrayIncompleteTypeDefinitionSyntax),
+    AccessIncompleteTypeDefinition(AccessIncompleteTypeDefinitionSyntax),
+    FileIncompleteTypeDefinition(FileIncompleteTypeDefinitionSyntax),
+}
+impl AstNode for IncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::PrivateIncompleteTypeDefinition,
+            NodeKind::ScalarIncompleteTypeDefinition,
+            NodeKind::DiscreteIncompleteTypeDefinition,
+            NodeKind::IntegerIncompleteTypeDefinition,
+            NodeKind::PhysicalIncompleteTypeDefinition,
+            NodeKind::FloatingIncompleteTypeDefinition,
+            NodeKind::ArrayIncompleteTypeDefinition,
+            NodeKind::AccessIncompleteTypeDefinition,
+            NodeKind::FileIncompleteTypeDefinition,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if PrivateIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::PrivateIncompleteTypeDefinition(
+                PrivateIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if ScalarIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::ScalarIncompleteTypeDefinition(
+                ScalarIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if DiscreteIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::DiscreteIncompleteTypeDefinition(
+                DiscreteIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if IntegerIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::IntegerIncompleteTypeDefinition(
+                IntegerIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if PhysicalIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::PhysicalIncompleteTypeDefinition(
+                PhysicalIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if FloatingIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::FloatingIncompleteTypeDefinition(
+                FloatingIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if ArrayIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::ArrayIncompleteTypeDefinition(
+                ArrayIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if AccessIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::AccessIncompleteTypeDefinition(
+                AccessIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        if FileIncompleteTypeDefinitionSyntax::can_cast(&node) {
+            return IncompleteTypeDefinitionSyntax::FileIncompleteTypeDefinition(
+                FileIncompleteTypeDefinitionSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for IncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            IncompleteTypeDefinitionSyntax::PrivateIncompleteTypeDefinition(inner) => inner.deref(),
+            IncompleteTypeDefinitionSyntax::ScalarIncompleteTypeDefinition(inner) => inner.deref(),
+            IncompleteTypeDefinitionSyntax::DiscreteIncompleteTypeDefinition(inner) => {
+                inner.deref()
+            }
+            IncompleteTypeDefinitionSyntax::IntegerIncompleteTypeDefinition(inner) => inner.deref(),
+            IncompleteTypeDefinitionSyntax::PhysicalIncompleteTypeDefinition(inner) => {
+                inner.deref()
+            }
+            IncompleteTypeDefinitionSyntax::FloatingIncompleteTypeDefinition(inner) => {
+                inner.deref()
+            }
+            IncompleteTypeDefinitionSyntax::ArrayIncompleteTypeDefinition(inner) => inner.deref(),
+            IncompleteTypeDefinitionSyntax::AccessIncompleteTypeDefinition(inner) => inner.deref(),
+            IncompleteTypeDefinitionSyntax::FileIncompleteTypeDefinition(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub enum IncompleteTypeMarkSyntax {
+    TypeMark(NameSyntax),
+    UnspecifiedTypeIndication(UnspecifiedTypeIndicationSyntax),
+}
+impl AstNode for IncompleteTypeMarkSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[NodeKind::Name, NodeKind::UnspecifiedTypeIndication],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if NameSyntax::can_cast(&node) {
+            return IncompleteTypeMarkSyntax::TypeMark(NameSyntax::cast_unchecked(node));
+        }
+        if UnspecifiedTypeIndicationSyntax::can_cast(&node) {
+            return IncompleteTypeMarkSyntax::UnspecifiedTypeIndication(
+                UnspecifiedTypeIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for IncompleteTypeMarkSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            IncompleteTypeMarkSyntax::TypeMark(inner) => inner.deref(),
+            IncompleteTypeMarkSyntax::UnspecifiedTypeIndication(inner) => inner.deref(),
+        }
     }
 }
 #[derive(Debug, Clone)]
@@ -10926,7 +11913,7 @@ impl AstNode for InitialValueSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "expression",
+                name: "conditional_expression",
                 kind: LayoutItemKind::NodeChoice(&[
                     NodeKind::LiteralExpression,
                     NodeKind::PhysicalLiteralExpression,
@@ -10936,6 +11923,7 @@ impl AstNode for InitialValueSyntax {
                     NodeKind::Allocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
+                    NodeKind::WhenElseExpression,
                 ]),
             },
         ],
@@ -10957,8 +11945,11 @@ impl InitialValueSyntax {
             .filter(|token| token.kind() == TokenKind::ColonEq)
             .nth(0)
     }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    pub fn conditional_expression(&self) -> Option<ConditionalExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(ConditionalExpressionSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -11277,10 +12268,54 @@ impl InstantiationListOthersSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct IntegerIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for IntegerIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::IntegerIncompleteTypeDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "range",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Range)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "box",
+                kind: LayoutItemKind::Token(TokenKind::BOX),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        IntegerIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for IntegerIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl IntegerIncompleteTypeDefinitionSyntax {
+    pub fn range_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Range))
+            .nth(0)
+    }
+    pub fn box_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::BOX)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub enum InterfaceDeclarationSyntax {
     InterfaceObjectDeclaration(InterfaceObjectDeclarationSyntax),
     InterfaceFileDeclaration(InterfaceFileDeclarationSyntax),
-    InterfaceTypeDeclaration(InterfaceIncompleteTypeDeclarationSyntax),
+    InterfaceTypeDeclaration(InterfaceTypeDeclarationSyntax),
     InterfaceSubprogramDeclaration(InterfaceSubprogramDeclarationSyntax),
     InterfacePackageDeclaration(InterfacePackageDeclarationSyntax),
 }
@@ -11289,7 +12324,7 @@ impl AstNode for InterfaceDeclarationSyntax {
         options: &[
             NodeKind::InterfaceObjectDeclaration,
             NodeKind::InterfaceFileDeclaration,
-            NodeKind::InterfaceIncompleteTypeDeclaration,
+            NodeKind::InterfaceTypeDeclaration,
             NodeKind::InterfaceSubprogramDeclaration,
             NodeKind::InterfacePackageDeclaration,
         ],
@@ -11305,9 +12340,9 @@ impl AstNode for InterfaceDeclarationSyntax {
                 InterfaceFileDeclarationSyntax::cast_unchecked(node),
             );
         }
-        if InterfaceIncompleteTypeDeclarationSyntax::can_cast(&node) {
+        if InterfaceTypeDeclarationSyntax::can_cast(&node) {
             return InterfaceDeclarationSyntax::InterfaceTypeDeclaration(
-                InterfaceIncompleteTypeDeclarationSyntax::cast_unchecked(node),
+                InterfaceTypeDeclarationSyntax::cast_unchecked(node),
             );
         }
         if InterfaceSubprogramDeclarationSyntax::can_cast(&node) {
@@ -11336,6 +12371,52 @@ impl Deref for InterfaceDeclarationSyntax {
             InterfaceDeclarationSyntax::InterfaceSubprogramDeclaration(inner) => inner.deref(),
             InterfaceDeclarationSyntax::InterfacePackageDeclaration(inner) => inner.deref(),
         }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct InterfaceElementListSyntax(pub(crate) SyntaxNode);
+impl AstNode for InterfaceElementListSyntax {
+    const META: &'static Layout = &Layout::List(List {
+        kind: NodeKind::InterfaceElementList,
+        element: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "interface_elements",
+            kind: LayoutItemKind::NodeChoice(&[
+                NodeKind::InterfaceObjectDeclaration,
+                NodeKind::InterfaceFileDeclaration,
+                NodeKind::InterfaceTypeDeclaration,
+                NodeKind::InterfaceSubprogramDeclaration,
+                NodeKind::InterfacePackageDeclaration,
+            ]),
+        },
+        separator: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "semi_colon",
+            kind: LayoutItemKind::Token(TokenKind::SemiColon),
+        },
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        InterfaceElementListSyntax(node)
+    }
+}
+impl Deref for InterfaceElementListSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl InterfaceElementListSyntax {
+    pub fn interface_elements(&self) -> impl Iterator<Item = InterfaceDeclarationSyntax> + use<'_> {
+        self.0
+            .children()
+            .filter_map(InterfaceDeclarationSyntax::cast)
+    }
+    pub fn semi_colon_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::SemiColon)
     }
 }
 #[derive(Debug, Clone)]
@@ -11496,72 +12577,24 @@ impl InterfaceFunctionSpecificationSyntax {
     }
 }
 #[derive(Debug, Clone)]
-pub struct InterfaceIncompleteTypeDeclarationSyntax(pub(crate) SyntaxNode);
-impl AstNode for InterfaceIncompleteTypeDeclarationSyntax {
+pub struct InterfaceListSyntax(pub(crate) SyntaxNode);
+impl AstNode for InterfaceListSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::InterfaceIncompleteTypeDeclaration,
+        kind: NodeKind::InterfaceList,
         items: &[
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "type",
-                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Type)),
+                name: "interface_element_list",
+                kind: LayoutItemKind::Node(NodeKind::InterfaceElementList),
             },
             LayoutItem {
-                optional: false,
+                optional: true,
                 repeated: false,
-                name: "identifier",
-                kind: LayoutItemKind::Token(TokenKind::Identifier),
+                name: "semi_colon",
+                kind: LayoutItemKind::Token(TokenKind::SemiColon),
             },
         ],
-    });
-    fn cast_unchecked(node: SyntaxNode) -> Self {
-        InterfaceIncompleteTypeDeclarationSyntax(node)
-    }
-}
-impl Deref for InterfaceIncompleteTypeDeclarationSyntax {
-    type Target = SyntaxNode;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-impl InterfaceIncompleteTypeDeclarationSyntax {
-    pub fn type_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Type))
-            .nth(0)
-    }
-    pub fn identifier_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Identifier)
-            .nth(0)
-    }
-}
-#[derive(Debug, Clone)]
-pub struct InterfaceListSyntax(pub(crate) SyntaxNode);
-impl AstNode for InterfaceListSyntax {
-    const META: &'static Layout = &Layout::List(List {
-        kind: NodeKind::InterfaceList,
-        element: &LayoutItem {
-            optional: true,
-            repeated: true,
-            name: "interface_elements",
-            kind: LayoutItemKind::NodeChoice(&[
-                NodeKind::InterfaceObjectDeclaration,
-                NodeKind::InterfaceFileDeclaration,
-                NodeKind::InterfaceIncompleteTypeDeclaration,
-                NodeKind::InterfaceSubprogramDeclaration,
-                NodeKind::InterfacePackageDeclaration,
-            ]),
-        },
-        separator: &LayoutItem {
-            optional: true,
-            repeated: true,
-            name: "semi_colon",
-            kind: LayoutItemKind::Token(TokenKind::SemiColon),
-        },
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
         InterfaceListSyntax(node)
@@ -11574,15 +12607,17 @@ impl Deref for InterfaceListSyntax {
     }
 }
 impl InterfaceListSyntax {
-    pub fn interface_elements(&self) -> impl Iterator<Item = InterfaceDeclarationSyntax> + use<'_> {
+    pub fn interface_element_list(&self) -> Option<InterfaceElementListSyntax> {
         self.0
             .children()
-            .filter_map(InterfaceDeclarationSyntax::cast)
+            .filter_map(InterfaceElementListSyntax::cast)
+            .nth(0)
     }
-    pub fn semi_colon_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -11637,34 +12672,14 @@ impl AstNode for InterfaceObjectDeclarationSyntax {
                 kind: LayoutItemKind::Token(TokenKind::Colon),
             },
             LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "mode",
-                kind: LayoutItemKind::TokenChoice(&[
-                    TokenKind::Keyword(Kw::In),
-                    TokenKind::Keyword(Kw::Out),
-                    TokenKind::Keyword(Kw::Inout),
-                    TokenKind::Keyword(Kw::Buffer),
-                    TokenKind::Keyword(Kw::Linkage),
-                ]),
-            },
-            LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "subtype_indication",
-                kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
-            },
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "bus",
-                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Bus)),
-            },
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "initial_value",
-                kind: LayoutItemKind::Node(NodeKind::InitialValue),
+                name: "mode_indication",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SimpleModeIndication,
+                    NodeKind::RecordModeViewIndication,
+                    NodeKind::ArrayModeViewIndication,
+                ]),
             },
         ],
     });
@@ -11697,25 +12712,10 @@ impl InterfaceObjectDeclarationSyntax {
             .filter(|token| token.kind() == TokenKind::Colon)
             .nth(0)
     }
-    pub fn mode(&self) -> Option<ModeSyntax> {
-        self.0.tokens().filter_map(ModeSyntax::cast).nth(0)
-    }
-    pub fn subtype_indication(&self) -> Option<SubtypeIndicationSyntax> {
+    pub fn mode_indication(&self) -> Option<ModeIndicationSyntax> {
         self.0
             .children()
-            .filter_map(SubtypeIndicationSyntax::cast)
-            .nth(0)
-    }
-    pub fn bus_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Bus))
-            .nth(0)
-    }
-    pub fn initial_value(&self) -> Option<InitialValueSyntax> {
-        self.0
-            .children()
-            .filter_map(InitialValueSyntax::cast)
+            .filter_map(ModeIndicationSyntax::cast)
             .nth(0)
     }
 }
@@ -12303,6 +13303,154 @@ impl Deref for InterfaceSubprogramSpecificationSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct InterfaceTypeDeclarationSyntax(pub(crate) SyntaxNode);
+impl AstNode for InterfaceTypeDeclarationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::InterfaceTypeDeclaration,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "type",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Type)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "identifier",
+                kind: LayoutItemKind::Token(TokenKind::Identifier),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "interface_type_definition",
+                kind: LayoutItemKind::Node(NodeKind::InterfaceTypeDefinition),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        InterfaceTypeDeclarationSyntax(node)
+    }
+}
+impl Deref for InterfaceTypeDeclarationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl InterfaceTypeDeclarationSyntax {
+    pub fn type_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Type))
+            .nth(0)
+    }
+    pub fn identifier_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Identifier)
+            .nth(0)
+    }
+    pub fn interface_type_definition(&self) -> Option<InterfaceTypeDefinitionSyntax> {
+        self.0
+            .children()
+            .filter_map(InterfaceTypeDefinitionSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct InterfaceTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for InterfaceTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::InterfaceTypeDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "is",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Is)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "incomplete_type_definition",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::PrivateIncompleteTypeDefinition,
+                    NodeKind::ScalarIncompleteTypeDefinition,
+                    NodeKind::DiscreteIncompleteTypeDefinition,
+                    NodeKind::IntegerIncompleteTypeDefinition,
+                    NodeKind::PhysicalIncompleteTypeDefinition,
+                    NodeKind::FloatingIncompleteTypeDefinition,
+                    NodeKind::ArrayIncompleteTypeDefinition,
+                    NodeKind::AccessIncompleteTypeDefinition,
+                    NodeKind::FileIncompleteTypeDefinition,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        InterfaceTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for InterfaceTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl InterfaceTypeDefinitionSyntax {
+    pub fn is_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Is))
+            .nth(0)
+    }
+    pub fn incomplete_type_definition(&self) -> Option<IncompleteTypeDefinitionSyntax> {
+        self.0
+            .children()
+            .filter_map(IncompleteTypeDefinitionSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub enum InterfaceTypeIndicationSyntax {
+    SubtypeIndication(SubtypeIndicationSyntax),
+    UnspecifiedTypeIndication(UnspecifiedTypeIndicationSyntax),
+}
+impl AstNode for InterfaceTypeIndicationSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::SubtypeIndication,
+            NodeKind::UnspecifiedTypeIndication,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if SubtypeIndicationSyntax::can_cast(&node) {
+            return InterfaceTypeIndicationSyntax::SubtypeIndication(
+                SubtypeIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        if UnspecifiedTypeIndicationSyntax::can_cast(&node) {
+            return InterfaceTypeIndicationSyntax::UnspecifiedTypeIndication(
+                UnspecifiedTypeIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for InterfaceTypeIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            InterfaceTypeIndicationSyntax::SubtypeIndication(inner) => inner.deref(),
+            InterfaceTypeIndicationSyntax::UnspecifiedTypeIndication(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub enum IterationSchemeSyntax {
     WhileScheme(WhileSchemeSyntax),
     ForScheme(ForSchemeSyntax),
@@ -12331,6 +13479,36 @@ impl Deref for IterationSchemeSyntax {
             IterationSchemeSyntax::WhileScheme(inner) => inner.deref(),
             IterationSchemeSyntax::ForScheme(inner) => inner.deref(),
         }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct LhsBoxSyntax(pub(crate) SyntaxNode);
+impl AstNode for LhsBoxSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::LhsBox,
+        items: &[LayoutItem {
+            optional: false,
+            repeated: false,
+            name: "box",
+            kind: LayoutItemKind::Token(TokenKind::BOX),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        LhsBoxSyntax(node)
+    }
+}
+impl Deref for LhsBoxSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl LhsBoxSyntax {
+    pub fn box_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::BOX)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -12737,6 +13915,404 @@ impl ModeSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub enum ModeIndicationSyntax {
+    SimpleModeIndication(SimpleModeIndicationSyntax),
+    ModeViewIndication(ModeViewIndicationSyntax),
+}
+impl AstNode for ModeIndicationSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::SimpleModeIndication,
+            NodeKind::RecordModeViewIndication,
+            NodeKind::ArrayModeViewIndication,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if SimpleModeIndicationSyntax::can_cast(&node) {
+            return ModeIndicationSyntax::SimpleModeIndication(
+                SimpleModeIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        if ModeViewIndicationSyntax::can_cast(&node) {
+            return ModeIndicationSyntax::ModeViewIndication(
+                ModeViewIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ModeIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ModeIndicationSyntax::SimpleModeIndication(inner) => inner.deref(),
+            ModeIndicationSyntax::ModeViewIndication(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ModeViewDeclarationSyntax(pub(crate) SyntaxNode);
+impl AstNode for ModeViewDeclarationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ModeViewDeclaration,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "mode_view_declaration_preamble",
+                kind: LayoutItemKind::Node(NodeKind::ModeViewDeclarationPreamble),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: true,
+                name: "mode_view_element_definitions",
+                kind: LayoutItemKind::Node(NodeKind::ModeViewElementDefinition),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "mode_view_declaration_epilogue",
+                kind: LayoutItemKind::Node(NodeKind::ModeViewDeclarationEpilogue),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ModeViewDeclarationSyntax(node)
+    }
+}
+impl Deref for ModeViewDeclarationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ModeViewDeclarationSyntax {
+    pub fn mode_view_declaration_preamble(&self) -> Option<ModeViewDeclarationPreambleSyntax> {
+        self.0
+            .children()
+            .filter_map(ModeViewDeclarationPreambleSyntax::cast)
+            .nth(0)
+    }
+    pub fn mode_view_element_definitions(
+        &self,
+    ) -> impl Iterator<Item = ModeViewElementDefinitionSyntax> + use<'_> {
+        self.0
+            .children()
+            .filter_map(ModeViewElementDefinitionSyntax::cast)
+    }
+    pub fn mode_view_declaration_epilogue(&self) -> Option<ModeViewDeclarationEpilogueSyntax> {
+        self.0
+            .children()
+            .filter_map(ModeViewDeclarationEpilogueSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ModeViewDeclarationEpilogueSyntax(pub(crate) SyntaxNode);
+impl AstNode for ModeViewDeclarationEpilogueSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ModeViewDeclarationEpilogue,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "end",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::End)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "view",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::View)),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "simple_name",
+                kind: LayoutItemKind::Token(TokenKind::Identifier),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "semi_colon",
+                kind: LayoutItemKind::Token(TokenKind::SemiColon),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ModeViewDeclarationEpilogueSyntax(node)
+    }
+}
+impl Deref for ModeViewDeclarationEpilogueSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ModeViewDeclarationEpilogueSyntax {
+    pub fn end_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::End))
+            .nth(0)
+    }
+    pub fn view_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::View))
+            .nth(0)
+    }
+    pub fn simple_name(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Identifier)
+            .nth(0)
+    }
+    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ModeViewDeclarationPreambleSyntax(pub(crate) SyntaxNode);
+impl AstNode for ModeViewDeclarationPreambleSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ModeViewDeclarationPreamble,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "view",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::View)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "identifier",
+                kind: LayoutItemKind::Token(TokenKind::Identifier),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "of",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Of)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "subtype_indication",
+                kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "is",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Is)),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ModeViewDeclarationPreambleSyntax(node)
+    }
+}
+impl Deref for ModeViewDeclarationPreambleSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ModeViewDeclarationPreambleSyntax {
+    pub fn view_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::View))
+            .nth(0)
+    }
+    pub fn identifier_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Identifier)
+            .nth(0)
+    }
+    pub fn of_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Of))
+            .nth(0)
+    }
+    pub fn subtype_indication(&self) -> Option<SubtypeIndicationSyntax> {
+        self.0
+            .children()
+            .filter_map(SubtypeIndicationSyntax::cast)
+            .nth(0)
+    }
+    pub fn is_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Is))
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ModeViewElementDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for ModeViewElementDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ModeViewElementDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "record_element_list",
+                kind: LayoutItemKind::Node(NodeKind::RecordElementList),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "colon",
+                kind: LayoutItemKind::Token(TokenKind::Colon),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "element_mode_indication",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::ElementMode,
+                    NodeKind::ElementRecordModeViewIndication,
+                    NodeKind::ElementArrayModeViewIndication,
+                ]),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "semi_colon",
+                kind: LayoutItemKind::Token(TokenKind::SemiColon),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ModeViewElementDefinitionSyntax(node)
+    }
+}
+impl Deref for ModeViewElementDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ModeViewElementDefinitionSyntax {
+    pub fn record_element_list(&self) -> Option<RecordElementListSyntax> {
+        self.0
+            .children()
+            .filter_map(RecordElementListSyntax::cast)
+            .nth(0)
+    }
+    pub fn colon_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Colon)
+            .nth(0)
+    }
+    pub fn element_mode_indication(&self) -> Option<ElementModeIndicationSyntax> {
+        self.0
+            .children()
+            .filter_map(ElementModeIndicationSyntax::cast)
+            .nth(0)
+    }
+    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ModeViewIndicationSyntax {
+    RecordModeViewIndication(RecordModeViewIndicationSyntax),
+    ArrayModeViewIndication(ArrayModeViewIndicationSyntax),
+}
+impl AstNode for ModeViewIndicationSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::RecordModeViewIndication,
+            NodeKind::ArrayModeViewIndication,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if RecordModeViewIndicationSyntax::can_cast(&node) {
+            return ModeViewIndicationSyntax::RecordModeViewIndication(
+                RecordModeViewIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        if ArrayModeViewIndicationSyntax::can_cast(&node) {
+            return ModeViewIndicationSyntax::ArrayModeViewIndication(
+                ArrayModeViewIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ModeViewIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ModeViewIndicationSyntax::RecordModeViewIndication(inner) => inner.deref(),
+            ModeViewIndicationSyntax::ArrayModeViewIndication(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ModeViewSubtypeSyntax(pub(crate) SyntaxNode);
+impl AstNode for ModeViewSubtypeSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ModeViewSubtype,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "of",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Of)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "subtype_indication",
+                kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ModeViewSubtypeSyntax(node)
+    }
+}
+impl Deref for ModeViewSubtypeSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ModeViewSubtypeSyntax {
+    pub fn of_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Of))
+            .nth(0)
+    }
+    pub fn subtype_indication(&self) -> Option<SubtypeIndicationSyntax> {
+        self.0
+            .children()
+            .filter_map(SubtypeIndicationSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct NameSyntax(pub(crate) SyntaxNode);
 impl AstNode for NameSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -12761,6 +14337,8 @@ impl AstNode for NameSyntax {
                     NodeKind::SelectedName,
                     NodeKind::ParenthesizedName,
                     NodeKind::AttributeName,
+                    NodeKind::GenericMapAspect,
+                    NodeKind::ParameterMapAspect,
                 ]),
             },
             LayoutItem {
@@ -12949,6 +14527,8 @@ pub enum NameTailSyntax {
     SelectedName(SelectedNameSyntax),
     ParenthesizedName(ParenthesizedNameSyntax),
     AttributeName(AttributeNameSyntax),
+    GenericMapAspect(GenericMapAspectSyntax),
+    ParameterMapAspect(ParameterMapAspectSyntax),
 }
 impl AstNode for NameTailSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
@@ -12956,6 +14536,8 @@ impl AstNode for NameTailSyntax {
             NodeKind::SelectedName,
             NodeKind::ParenthesizedName,
             NodeKind::AttributeName,
+            NodeKind::GenericMapAspect,
+            NodeKind::ParameterMapAspect,
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
@@ -12970,6 +14552,14 @@ impl AstNode for NameTailSyntax {
         if AttributeNameSyntax::can_cast(&node) {
             return NameTailSyntax::AttributeName(AttributeNameSyntax::cast_unchecked(node));
         }
+        if GenericMapAspectSyntax::can_cast(&node) {
+            return NameTailSyntax::GenericMapAspect(GenericMapAspectSyntax::cast_unchecked(node));
+        }
+        if ParameterMapAspectSyntax::can_cast(&node) {
+            return NameTailSyntax::ParameterMapAspect(ParameterMapAspectSyntax::cast_unchecked(
+                node,
+            ));
+        }
         unreachable!(
             "cast_unchecked called with unexpected node kind {:?}",
             node.kind()
@@ -12983,6 +14573,8 @@ impl Deref for NameTailSyntax {
             NameTailSyntax::SelectedName(inner) => inner.deref(),
             NameTailSyntax::ParenthesizedName(inner) => inner.deref(),
             NameTailSyntax::AttributeName(inner) => inner.deref(),
+            NameTailSyntax::GenericMapAspect(inner) => inner.deref(),
+            NameTailSyntax::ParameterMapAspect(inner) => inner.deref(),
         }
     }
 }
@@ -13738,6 +15330,7 @@ pub enum PackageDeclarativeItemSyntax {
     PackageInstantiationDeclarationItem(PackageInstantiationDeclarationItemSyntax),
     TypeDeclaration(TypeDeclarationSyntax),
     SubtypeDeclaration(SubtypeDeclarationSyntax),
+    ModeViewDeclaration(ModeViewDeclarationSyntax),
     ConstantDeclaration(ConstantDeclarationSyntax),
     SignalDeclaration(SignalDeclarationSyntax),
     VariableDeclaration(VariableDeclarationSyntax),
@@ -13761,6 +15354,7 @@ impl AstNode for PackageDeclarativeItemSyntax {
             NodeKind::FullTypeDeclaration,
             NodeKind::IncompleteTypeDeclaration,
             NodeKind::SubtypeDeclaration,
+            NodeKind::ModeViewDeclaration,
             NodeKind::ConstantDeclaration,
             NodeKind::SignalDeclaration,
             NodeKind::VariableDeclaration,
@@ -13804,6 +15398,11 @@ impl AstNode for PackageDeclarativeItemSyntax {
         if SubtypeDeclarationSyntax::can_cast(&node) {
             return PackageDeclarativeItemSyntax::SubtypeDeclaration(
                 SubtypeDeclarationSyntax::cast_unchecked(node),
+            );
+        }
+        if ModeViewDeclarationSyntax::can_cast(&node) {
+            return PackageDeclarativeItemSyntax::ModeViewDeclaration(
+                ModeViewDeclarationSyntax::cast_unchecked(node),
             );
         }
         if ConstantDeclarationSyntax::can_cast(&node) {
@@ -13886,6 +15485,7 @@ impl Deref for PackageDeclarativeItemSyntax {
             }
             PackageDeclarativeItemSyntax::TypeDeclaration(inner) => inner.deref(),
             PackageDeclarativeItemSyntax::SubtypeDeclaration(inner) => inner.deref(),
+            PackageDeclarativeItemSyntax::ModeViewDeclaration(inner) => inner.deref(),
             PackageDeclarativeItemSyntax::ConstantDeclaration(inner) => inner.deref(),
             PackageDeclarativeItemSyntax::SignalDeclaration(inner) => inner.deref(),
             PackageDeclarativeItemSyntax::VariableDeclaration(inner) => inner.deref(),
@@ -13918,6 +15518,7 @@ impl AstNode for PackageDeclarativePartSyntax {
                 NodeKind::FullTypeDeclaration,
                 NodeKind::IncompleteTypeDeclaration,
                 NodeKind::SubtypeDeclaration,
+                NodeKind::ModeViewDeclaration,
                 NodeKind::ConstantDeclaration,
                 NodeKind::SignalDeclaration,
                 NodeKind::VariableDeclaration,
@@ -14440,6 +16041,86 @@ impl ParameterListSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct ParameterMapAspectSyntax(pub(crate) SyntaxNode);
+impl AstNode for ParameterMapAspectSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ParameterMapAspect,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "parameter",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Parameter)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "map",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Map)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "association_list",
+                kind: LayoutItemKind::Node(NodeKind::AssociationList),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ParameterMapAspectSyntax(node)
+    }
+}
+impl Deref for ParameterMapAspectSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ParameterMapAspectSyntax {
+    pub fn parameter_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Parameter))
+            .nth(0)
+    }
+    pub fn map_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Map))
+            .nth(0)
+    }
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn association_list(&self) -> Option<AssociationListSyntax> {
+        self.0
+            .children()
+            .filter_map(AssociationListSyntax::cast)
+            .nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct ParameterSpecificationSyntax(pub(crate) SyntaxNode);
 impl AstNode for ParameterSpecificationSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -14696,7 +16377,7 @@ impl AstNode for ParenthesizedExpressionOrAggregateSyntax {
                 kind: LayoutItemKind::Token(TokenKind::LeftPar),
             },
             LayoutItem {
-                optional: false,
+                optional: true,
                 repeated: false,
                 name: "element_association_list",
                 kind: LayoutItemKind::Node(NodeKind::ElementAssociationList),
@@ -14993,6 +16674,50 @@ impl PathnameElementSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct PhysicalIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for PhysicalIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::PhysicalIncompleteTypeDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "units",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Units)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "box",
+                kind: LayoutItemKind::Token(TokenKind::BOX),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        PhysicalIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for PhysicalIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl PhysicalIncompleteTypeDefinitionSyntax {
+    pub fn units_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Units))
+            .nth(0)
+    }
+    pub fn box_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::BOX)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct PhysicalLiteralSyntax(pub(crate) SyntaxNode);
 impl AstNode for PhysicalLiteralSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -15174,6 +16899,68 @@ impl PhysicalTypeDefinitionEpilogueSyntax {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::Identifier)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct PlainReturnStatementSyntax(pub(crate) SyntaxNode);
+impl AstNode for PlainReturnStatementSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::PlainReturnStatement,
+        items: &[
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "stmt_label",
+                kind: LayoutItemKind::Node(NodeKind::StmtLabel),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "return",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Return)),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "when_clause",
+                kind: LayoutItemKind::Node(NodeKind::WhenClause),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "semi_colon",
+                kind: LayoutItemKind::Token(TokenKind::SemiColon),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        PlainReturnStatementSyntax(node)
+    }
+}
+impl Deref for PlainReturnStatementSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl PlainReturnStatementSyntax {
+    pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
+        self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
+    }
+    pub fn return_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Return))
+            .nth(0)
+    }
+    pub fn when_clause(&self) -> Option<WhenClauseSyntax> {
+        self.0.children().filter_map(WhenClauseSyntax::cast).nth(0)
+    }
+    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::SemiColon)
             .nth(0)
     }
 }
@@ -15590,6 +17377,80 @@ impl PrimaryUnitPackageDeclarationSyntax {
         self.0
             .children()
             .filter_map(PackageDeclarationSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct PrivateIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for PrivateIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::PrivateIncompleteTypeDefinition,
+        items: &[LayoutItem {
+            optional: false,
+            repeated: false,
+            name: "private",
+            kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Private)),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        PrivateIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for PrivateIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl PrivateIncompleteTypeDefinitionSyntax {
+    pub fn private_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Private))
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct PrivateVariableDeclarationSyntax(pub(crate) SyntaxNode);
+impl AstNode for PrivateVariableDeclarationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::PrivateVariableDeclaration,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "private",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Private)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "variable_declaration",
+                kind: LayoutItemKind::Node(NodeKind::VariableDeclaration),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        PrivateVariableDeclarationSyntax(node)
+    }
+}
+impl Deref for PrivateVariableDeclarationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl PrivateVariableDeclarationSyntax {
+    pub fn private_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Private))
+            .nth(0)
+    }
+    pub fn variable_declaration(&self) -> Option<VariableDeclarationSyntax> {
+        self.0
+            .children()
+            .filter_map(VariableDeclarationSyntax::cast)
             .nth(0)
     }
 }
@@ -16214,12 +18075,10 @@ impl AstNode for ProcessStatementPartSyntax {
                 NodeKind::SimpleWaveformAssignment,
                 NodeKind::SimpleForceAssignment,
                 NodeKind::SimpleReleaseAssignment,
-                NodeKind::ConditionalWaveformAssignment,
-                NodeKind::ConditionalForceAssignment,
+                NodeKind::ConditionalSignalAssignment,
                 NodeKind::SelectedWaveformAssignment,
                 NodeKind::SelectedForceAssignment,
                 NodeKind::SimpleVariableAssignment,
-                NodeKind::ConditionalVariableAssignment,
                 NodeKind::SelectedVariableAssignment,
                 NodeKind::ProcedureCallStatement,
                 NodeKind::IfStatement,
@@ -16227,8 +18086,10 @@ impl AstNode for ProcessStatementPartSyntax {
                 NodeKind::LoopStatement,
                 NodeKind::NextStatement,
                 NodeKind::ExitStatement,
-                NodeKind::ReturnStatement,
+                NodeKind::PlainReturnStatement,
+                NodeKind::ValueReturnStatement,
                 NodeKind::NullStatement,
+                NodeKind::SequentialBlockStatement,
             ]),
         }],
     });
@@ -16681,6 +18542,12 @@ impl AstNode for ProtectedTypeDeclarationSyntax {
             LayoutItem {
                 optional: true,
                 repeated: false,
+                name: "protected_type_header",
+                kind: LayoutItemKind::Node(NodeKind::ProtectedTypeHeader),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
                 name: "protected_type_declarative_part",
                 kind: LayoutItemKind::Node(NodeKind::ProtectedTypeDeclarativePart),
             },
@@ -16707,6 +18574,12 @@ impl ProtectedTypeDeclarationSyntax {
         self.0
             .children()
             .filter_map(ProtectedPreambleSyntax::cast)
+            .nth(0)
+    }
+    pub fn protected_type_header(&self) -> Option<ProtectedTypeHeaderSyntax> {
+        self.0
+            .children()
+            .filter_map(ProtectedTypeHeaderSyntax::cast)
             .nth(0)
     }
     pub fn protected_type_declarative_part(&self) -> Option<ProtectedTypeDeclarativePartSyntax> {
@@ -16786,6 +18659,8 @@ pub enum ProtectedTypeDeclarativeItemSyntax {
     SubprogramInstantiationDeclaration(SubprogramInstantiationDeclarationSyntax),
     AttributeSpecification(AttributeSpecificationSyntax),
     UseClauseDeclaration(UseClauseDeclarationSyntax),
+    PrivateVariableDeclaration(PrivateVariableDeclarationSyntax),
+    AliasDeclaration(AliasDeclarationSyntax),
 }
 impl AstNode for ProtectedTypeDeclarativeItemSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
@@ -16794,6 +18669,8 @@ impl AstNode for ProtectedTypeDeclarativeItemSyntax {
             NodeKind::SubprogramInstantiationDeclaration,
             NodeKind::AttributeSpecification,
             NodeKind::UseClauseDeclaration,
+            NodeKind::PrivateVariableDeclaration,
+            NodeKind::AliasDeclaration,
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
@@ -16817,6 +18694,16 @@ impl AstNode for ProtectedTypeDeclarativeItemSyntax {
                 UseClauseDeclarationSyntax::cast_unchecked(node),
             );
         }
+        if PrivateVariableDeclarationSyntax::can_cast(&node) {
+            return ProtectedTypeDeclarativeItemSyntax::PrivateVariableDeclaration(
+                PrivateVariableDeclarationSyntax::cast_unchecked(node),
+            );
+        }
+        if AliasDeclarationSyntax::can_cast(&node) {
+            return ProtectedTypeDeclarativeItemSyntax::AliasDeclaration(
+                AliasDeclarationSyntax::cast_unchecked(node),
+            );
+        }
         unreachable!(
             "cast_unchecked called with unexpected node kind {:?}",
             node.kind()
@@ -16833,6 +18720,8 @@ impl Deref for ProtectedTypeDeclarativeItemSyntax {
             }
             ProtectedTypeDeclarativeItemSyntax::AttributeSpecification(inner) => inner.deref(),
             ProtectedTypeDeclarativeItemSyntax::UseClauseDeclaration(inner) => inner.deref(),
+            ProtectedTypeDeclarativeItemSyntax::PrivateVariableDeclaration(inner) => inner.deref(),
+            ProtectedTypeDeclarativeItemSyntax::AliasDeclaration(inner) => inner.deref(),
         }
     }
 }
@@ -16850,6 +18739,8 @@ impl AstNode for ProtectedTypeDeclarativePartSyntax {
                 NodeKind::SubprogramInstantiationDeclaration,
                 NodeKind::AttributeSpecification,
                 NodeKind::UseClauseDeclaration,
+                NodeKind::PrivateVariableDeclaration,
+                NodeKind::AliasDeclaration,
             ]),
         }],
     });
@@ -16908,6 +18799,103 @@ impl Deref for ProtectedTypeDefinitionSyntax {
             ProtectedTypeDefinitionSyntax::ProtectedTypeDeclaration(inner) => inner.deref(),
             ProtectedTypeDefinitionSyntax::ProtectedTypeBody(inner) => inner.deref(),
         }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ProtectedTypeHeaderSyntax(pub(crate) SyntaxNode);
+impl AstNode for ProtectedTypeHeaderSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ProtectedTypeHeader,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "generic_clause",
+                kind: LayoutItemKind::Node(NodeKind::GenericClause),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "generic_map",
+                kind: LayoutItemKind::Node(NodeKind::GenericMap),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ProtectedTypeHeaderSyntax(node)
+    }
+}
+impl Deref for ProtectedTypeHeaderSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ProtectedTypeHeaderSyntax {
+    pub fn generic_clause(&self) -> Option<GenericClauseSyntax> {
+        self.0
+            .children()
+            .filter_map(GenericClauseSyntax::cast)
+            .nth(0)
+    }
+    pub fn generic_map(&self) -> Option<GenericMapSyntax> {
+        self.0.children().filter_map(GenericMapSyntax::cast).nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ProtectedTypeInstantiationDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for ProtectedTypeInstantiationDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ProtectedTypeInstantiationDefinition,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "new",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::New)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "subtype_indication",
+                kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "generic_map_aspect",
+                kind: LayoutItemKind::Node(NodeKind::GenericMapAspect),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ProtectedTypeInstantiationDefinitionSyntax(node)
+    }
+}
+impl Deref for ProtectedTypeInstantiationDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ProtectedTypeInstantiationDefinitionSyntax {
+    pub fn new_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::New))
+            .nth(0)
+    }
+    pub fn subtype_indication(&self) -> Option<SubtypeIndicationSyntax> {
+        self.0
+            .children()
+            .filter_map(SubtypeIndicationSyntax::cast)
+            .nth(0)
+    }
+    pub fn generic_map_aspect(&self) -> Option<GenericMapAspectSyntax> {
+        self.0
+            .children()
+            .filter_map(GenericMapAspectSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -17063,6 +19051,46 @@ impl RecordElementDeclarationsSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct RecordElementListSyntax(pub(crate) SyntaxNode);
+impl AstNode for RecordElementListSyntax {
+    const META: &'static Layout = &Layout::List(List {
+        kind: NodeKind::RecordElementList,
+        element: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "simple_names",
+            kind: LayoutItemKind::Token(TokenKind::Identifier),
+        },
+        separator: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "comma",
+            kind: LayoutItemKind::Token(TokenKind::Comma),
+        },
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        RecordElementListSyntax(node)
+    }
+}
+impl Deref for RecordElementListSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl RecordElementListSyntax {
+    pub fn simple_names(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Identifier)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Comma)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct RecordElementResolutionSyntax(pub(crate) SyntaxNode);
 impl AstNode for RecordElementResolutionSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -17106,6 +19134,59 @@ impl RecordElementResolutionSyntax {
         self.0
             .children()
             .filter_map(ResolutionIndicationSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct RecordModeViewIndicationSyntax(pub(crate) SyntaxNode);
+impl AstNode for RecordModeViewIndicationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::RecordModeViewIndication,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "view",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::View)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "name",
+                kind: LayoutItemKind::Node(NodeKind::Name),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "mode_view_subtype",
+                kind: LayoutItemKind::Node(NodeKind::ModeViewSubtype),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        RecordModeViewIndicationSyntax(node)
+    }
+}
+impl Deref for RecordModeViewIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl RecordModeViewIndicationSyntax {
+    pub fn view_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::View))
+            .nth(0)
+    }
+    pub fn name(&self) -> Option<NameSyntax> {
+        self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+    pub fn mode_view_subtype(&self) -> Option<ModeViewSubtypeSyntax> {
+        self.0
+            .children()
+            .filter_map(ModeViewSubtypeSyntax::cast)
             .nth(0)
     }
 }
@@ -17194,7 +19275,7 @@ impl AstNode for RecordTypeDefinitionSyntax {
                 kind: LayoutItemKind::Node(NodeKind::RecordTypeDefinitionPreamble),
             },
             LayoutItem {
-                optional: false,
+                optional: true,
                 repeated: false,
                 name: "record_element_declarations",
                 kind: LayoutItemKind::Node(NodeKind::RecordElementDeclarations),
@@ -17586,74 +19667,85 @@ impl Deref for ResolutionIndicationSyntax {
     }
 }
 #[derive(Debug, Clone)]
-pub struct ReturnStatementSyntax(pub(crate) SyntaxNode);
-impl AstNode for ReturnStatementSyntax {
+pub struct ReturnIdentifierSyntax(pub(crate) SyntaxNode);
+impl AstNode for ReturnIdentifierSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::ReturnStatement,
+        kind: NodeKind::ReturnIdentifier,
         items: &[
             LayoutItem {
-                optional: true,
+                optional: false,
                 repeated: false,
-                name: "stmt_label",
-                kind: LayoutItemKind::Node(NodeKind::StmtLabel),
+                name: "identifier",
+                kind: LayoutItemKind::Token(TokenKind::Identifier),
             },
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "return",
-                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Return)),
-            },
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "expression",
-                kind: LayoutItemKind::NodeChoice(&[
-                    NodeKind::LiteralExpression,
-                    NodeKind::PhysicalLiteralExpression,
-                    NodeKind::UnaryExpression,
-                    NodeKind::BinaryExpression,
-                    NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
-                    NodeKind::NameExpression,
-                    NodeKind::QualifiedExpression,
-                ]),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "semi_colon",
-                kind: LayoutItemKind::Token(TokenKind::SemiColon),
+                name: "of",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Of)),
             },
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
-        ReturnStatementSyntax(node)
+        ReturnIdentifierSyntax(node)
     }
 }
-impl Deref for ReturnStatementSyntax {
+impl Deref for ReturnIdentifierSyntax {
     type Target = SyntaxNode;
     fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
-impl ReturnStatementSyntax {
-    pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
-        self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
-    }
-    pub fn return_token(&self) -> Option<SyntaxToken> {
+impl ReturnIdentifierSyntax {
+    pub fn identifier_token(&self) -> Option<SyntaxToken> {
         self.0
             .tokens()
-            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Return))
+            .filter(|token| token.kind() == TokenKind::Identifier)
             .nth(0)
     }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
-    }
-    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
+    pub fn of_token(&self) -> Option<SyntaxToken> {
         self.0
             .tokens()
-            .filter(|token| token.kind() == TokenKind::SemiColon)
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Of))
             .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ReturnStatementSyntax {
+    PlainReturnStatement(PlainReturnStatementSyntax),
+    ValueReturnStatement(ValueReturnStatementSyntax),
+}
+impl AstNode for ReturnStatementSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::PlainReturnStatement,
+            NodeKind::ValueReturnStatement,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if PlainReturnStatementSyntax::can_cast(&node) {
+            return ReturnStatementSyntax::PlainReturnStatement(
+                PlainReturnStatementSyntax::cast_unchecked(node),
+            );
+        }
+        if ValueReturnStatementSyntax::can_cast(&node) {
+            return ReturnStatementSyntax::ValueReturnStatement(
+                ValueReturnStatementSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ReturnStatementSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ReturnStatementSyntax::PlainReturnStatement(inner) => inner.deref(),
+            ReturnStatementSyntax::ValueReturnStatement(inner) => inner.deref(),
+        }
     }
 }
 #[derive(Debug, Clone)]
@@ -17695,6 +19787,66 @@ impl ReturnTypeSyntax {
     }
     pub fn type_mark(&self) -> Option<NameSyntax> {
         self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct RhsBoxSyntax(pub(crate) SyntaxNode);
+impl AstNode for RhsBoxSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::RhsBox,
+        items: &[LayoutItem {
+            optional: false,
+            repeated: false,
+            name: "box",
+            kind: LayoutItemKind::Token(TokenKind::BOX),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        RhsBoxSyntax(node)
+    }
+}
+impl Deref for RhsBoxSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl RhsBoxSyntax {
+    pub fn box_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::BOX)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ScalarIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
+impl AstNode for ScalarIncompleteTypeDefinitionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ScalarIncompleteTypeDefinition,
+        items: &[LayoutItem {
+            optional: false,
+            repeated: false,
+            name: "box",
+            kind: LayoutItemKind::Token(TokenKind::BOX),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ScalarIncompleteTypeDefinitionSyntax(node)
+    }
+}
+impl Deref for ScalarIncompleteTypeDefinitionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ScalarIncompleteTypeDefinitionSyntax {
+    pub fn box_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::BOX)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -18634,12 +20786,10 @@ impl AstNode for SequenceOfStatementsSyntax {
                 NodeKind::SimpleWaveformAssignment,
                 NodeKind::SimpleForceAssignment,
                 NodeKind::SimpleReleaseAssignment,
-                NodeKind::ConditionalWaveformAssignment,
-                NodeKind::ConditionalForceAssignment,
+                NodeKind::ConditionalSignalAssignment,
                 NodeKind::SelectedWaveformAssignment,
                 NodeKind::SelectedForceAssignment,
                 NodeKind::SimpleVariableAssignment,
-                NodeKind::ConditionalVariableAssignment,
                 NodeKind::SelectedVariableAssignment,
                 NodeKind::ProcedureCallStatement,
                 NodeKind::IfStatement,
@@ -18647,8 +20797,10 @@ impl AstNode for SequenceOfStatementsSyntax {
                 NodeKind::LoopStatement,
                 NodeKind::NextStatement,
                 NodeKind::ExitStatement,
-                NodeKind::ReturnStatement,
+                NodeKind::PlainReturnStatement,
+                NodeKind::ValueReturnStatement,
                 NodeKind::NullStatement,
+                NodeKind::SequentialBlockStatement,
             ]),
         }],
     });
@@ -18672,6 +20824,312 @@ impl SequenceOfStatementsSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct SequentialBlockDeclarativePartSyntax(pub(crate) SyntaxNode);
+impl AstNode for SequentialBlockDeclarativePartSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::SequentialBlockDeclarativePart,
+        items: &[LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "process_declarative_items",
+            kind: LayoutItemKind::NodeChoice(&[
+                NodeKind::SubprogramDeclaration,
+                NodeKind::SubprogramBody,
+                NodeKind::SubprogramInstantiationDeclaration,
+                NodeKind::PackageDeclarationItem,
+                NodeKind::PackageBodyDeclaration,
+                NodeKind::PackageInstantiationDeclarationItem,
+                NodeKind::FullTypeDeclaration,
+                NodeKind::IncompleteTypeDeclaration,
+                NodeKind::SubtypeDeclaration,
+                NodeKind::ConstantDeclaration,
+                NodeKind::VariableDeclaration,
+                NodeKind::FileDeclaration,
+                NodeKind::AliasDeclaration,
+                NodeKind::AttributeDeclaration,
+                NodeKind::AttributeSpecification,
+                NodeKind::UseClauseDeclaration,
+                NodeKind::GroupTemplateDeclaration,
+                NodeKind::GroupDeclaration,
+            ]),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        SequentialBlockDeclarativePartSyntax(node)
+    }
+}
+impl Deref for SequentialBlockDeclarativePartSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl SequentialBlockDeclarativePartSyntax {
+    pub fn process_declarative_items(
+        &self,
+    ) -> impl Iterator<Item = ProcessDeclarativeItemSyntax> + use<'_> {
+        self.0
+            .children()
+            .filter_map(ProcessDeclarativeItemSyntax::cast)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct SequentialBlockEpilogueSyntax(pub(crate) SyntaxNode);
+impl AstNode for SequentialBlockEpilogueSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::SequentialBlockEpilogue,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "end",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::End)),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "block",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Block)),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "label",
+                kind: LayoutItemKind::Token(TokenKind::Identifier),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "semi_colon",
+                kind: LayoutItemKind::Token(TokenKind::SemiColon),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        SequentialBlockEpilogueSyntax(node)
+    }
+}
+impl Deref for SequentialBlockEpilogueSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl SequentialBlockEpilogueSyntax {
+    pub fn end_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::End))
+            .nth(0)
+    }
+    pub fn block_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Block))
+            .nth(0)
+    }
+    pub fn label(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Identifier)
+            .nth(0)
+    }
+    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct SequentialBlockPreambleSyntax(pub(crate) SyntaxNode);
+impl AstNode for SequentialBlockPreambleSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::SequentialBlockPreamble,
+        items: &[
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "stmt_label",
+                kind: LayoutItemKind::Node(NodeKind::StmtLabel),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "block",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Block)),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "is",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Is)),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        SequentialBlockPreambleSyntax(node)
+    }
+}
+impl Deref for SequentialBlockPreambleSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl SequentialBlockPreambleSyntax {
+    pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
+        self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
+    }
+    pub fn block_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Block))
+            .nth(0)
+    }
+    pub fn is_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Is))
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct SequentialBlockStatementSyntax(pub(crate) SyntaxNode);
+impl AstNode for SequentialBlockStatementSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::SequentialBlockStatement,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "sequential_block_preamble",
+                kind: LayoutItemKind::Node(NodeKind::SequentialBlockPreamble),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "sequential_block_declarative_part",
+                kind: LayoutItemKind::Node(NodeKind::SequentialBlockDeclarativePart),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "declaration_statement_separator",
+                kind: LayoutItemKind::Node(NodeKind::DeclarationStatementSeparator),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "sequential_block_statement_part",
+                kind: LayoutItemKind::Node(NodeKind::SequentialBlockStatementPart),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "sequential_block_epilogue",
+                kind: LayoutItemKind::Node(NodeKind::SequentialBlockEpilogue),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        SequentialBlockStatementSyntax(node)
+    }
+}
+impl Deref for SequentialBlockStatementSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl SequentialBlockStatementSyntax {
+    pub fn sequential_block_preamble(&self) -> Option<SequentialBlockPreambleSyntax> {
+        self.0
+            .children()
+            .filter_map(SequentialBlockPreambleSyntax::cast)
+            .nth(0)
+    }
+    pub fn sequential_block_declarative_part(
+        &self,
+    ) -> Option<SequentialBlockDeclarativePartSyntax> {
+        self.0
+            .children()
+            .filter_map(SequentialBlockDeclarativePartSyntax::cast)
+            .nth(0)
+    }
+    pub fn declaration_statement_separator(&self) -> Option<DeclarationStatementSeparatorSyntax> {
+        self.0
+            .children()
+            .filter_map(DeclarationStatementSeparatorSyntax::cast)
+            .nth(0)
+    }
+    pub fn sequential_block_statement_part(&self) -> Option<SequentialBlockStatementPartSyntax> {
+        self.0
+            .children()
+            .filter_map(SequentialBlockStatementPartSyntax::cast)
+            .nth(0)
+    }
+    pub fn sequential_block_epilogue(&self) -> Option<SequentialBlockEpilogueSyntax> {
+        self.0
+            .children()
+            .filter_map(SequentialBlockEpilogueSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct SequentialBlockStatementPartSyntax(pub(crate) SyntaxNode);
+impl AstNode for SequentialBlockStatementPartSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::SequentialBlockStatementPart,
+        items: &[LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "sequential_statements",
+            kind: LayoutItemKind::NodeChoice(&[
+                NodeKind::WaitStatement,
+                NodeKind::AssertionStatement,
+                NodeKind::ReportStatement,
+                NodeKind::SimpleWaveformAssignment,
+                NodeKind::SimpleForceAssignment,
+                NodeKind::SimpleReleaseAssignment,
+                NodeKind::ConditionalSignalAssignment,
+                NodeKind::SelectedWaveformAssignment,
+                NodeKind::SelectedForceAssignment,
+                NodeKind::SimpleVariableAssignment,
+                NodeKind::SelectedVariableAssignment,
+                NodeKind::ProcedureCallStatement,
+                NodeKind::IfStatement,
+                NodeKind::CaseStatement,
+                NodeKind::LoopStatement,
+                NodeKind::NextStatement,
+                NodeKind::ExitStatement,
+                NodeKind::PlainReturnStatement,
+                NodeKind::ValueReturnStatement,
+                NodeKind::NullStatement,
+                NodeKind::SequentialBlockStatement,
+            ]),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        SequentialBlockStatementPartSyntax(node)
+    }
+}
+impl Deref for SequentialBlockStatementPartSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl SequentialBlockStatementPartSyntax {
+    pub fn sequential_statements(
+        &self,
+    ) -> impl Iterator<Item = SequentialStatementSyntax> + use<'_> {
+        self.0
+            .children()
+            .filter_map(SequentialStatementSyntax::cast)
+    }
+}
+#[derive(Debug, Clone)]
 pub enum SequentialStatementSyntax {
     WaitStatement(WaitStatementSyntax),
     AssertionStatement(AssertionStatementSyntax),
@@ -18686,6 +21144,7 @@ pub enum SequentialStatementSyntax {
     ExitStatement(ExitStatementSyntax),
     ReturnStatement(ReturnStatementSyntax),
     NullStatement(NullStatementSyntax),
+    SequentialBlockStatement(SequentialBlockStatementSyntax),
 }
 impl AstNode for SequentialStatementSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
@@ -18696,12 +21155,10 @@ impl AstNode for SequentialStatementSyntax {
             NodeKind::SimpleWaveformAssignment,
             NodeKind::SimpleForceAssignment,
             NodeKind::SimpleReleaseAssignment,
-            NodeKind::ConditionalWaveformAssignment,
-            NodeKind::ConditionalForceAssignment,
+            NodeKind::ConditionalSignalAssignment,
             NodeKind::SelectedWaveformAssignment,
             NodeKind::SelectedForceAssignment,
             NodeKind::SimpleVariableAssignment,
-            NodeKind::ConditionalVariableAssignment,
             NodeKind::SelectedVariableAssignment,
             NodeKind::ProcedureCallStatement,
             NodeKind::IfStatement,
@@ -18709,8 +21166,10 @@ impl AstNode for SequentialStatementSyntax {
             NodeKind::LoopStatement,
             NodeKind::NextStatement,
             NodeKind::ExitStatement,
-            NodeKind::ReturnStatement,
+            NodeKind::PlainReturnStatement,
+            NodeKind::ValueReturnStatement,
             NodeKind::NullStatement,
+            NodeKind::SequentialBlockStatement,
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
@@ -18777,6 +21236,11 @@ impl AstNode for SequentialStatementSyntax {
                 node,
             ));
         }
+        if SequentialBlockStatementSyntax::can_cast(&node) {
+            return SequentialStatementSyntax::SequentialBlockStatement(
+                SequentialBlockStatementSyntax::cast_unchecked(node),
+            );
+        }
         unreachable!(
             "cast_unchecked called with unexpected node kind {:?}",
             node.kind()
@@ -18800,6 +21264,7 @@ impl Deref for SequentialStatementSyntax {
             SequentialStatementSyntax::ExitStatement(inner) => inner.deref(),
             SequentialStatementSyntax::ReturnStatement(inner) => inner.deref(),
             SequentialStatementSyntax::NullStatement(inner) => inner.deref(),
+            SequentialStatementSyntax::SequentialBlockStatement(inner) => inner.deref(),
         }
     }
 }
@@ -18865,8 +21330,7 @@ impl AstNode for SignalAssignmentStatementSyntax {
             NodeKind::SimpleWaveformAssignment,
             NodeKind::SimpleForceAssignment,
             NodeKind::SimpleReleaseAssignment,
-            NodeKind::ConditionalWaveformAssignment,
-            NodeKind::ConditionalForceAssignment,
+            NodeKind::ConditionalSignalAssignment,
             NodeKind::SelectedWaveformAssignment,
             NodeKind::SelectedForceAssignment,
         ],
@@ -19345,7 +21809,7 @@ impl AstNode for SimpleForceAssignmentSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "expression",
+                name: "conditional_or_unaffected_expression",
                 kind: LayoutItemKind::NodeChoice(&[
                     NodeKind::LiteralExpression,
                     NodeKind::PhysicalLiteralExpression,
@@ -19355,6 +21819,8 @@ impl AstNode for SimpleForceAssignmentSyntax {
                     NodeKind::Allocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
+                    NodeKind::UnaffectedExpression,
+                    NodeKind::WhenElseOrUnaffectedExpression,
                 ]),
             },
             LayoutItem {
@@ -19397,13 +21863,92 @@ impl SimpleForceAssignmentSyntax {
     pub fn force_mode(&self) -> Option<ForceModeSyntax> {
         self.0.tokens().filter_map(ForceModeSyntax::cast).nth(0)
     }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    pub fn conditional_or_unaffected_expression(
+        &self,
+    ) -> Option<ConditionalOrUnaffectedExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(ConditionalOrUnaffectedExpressionSyntax::cast)
+            .nth(0)
     }
     pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct SimpleModeIndicationSyntax(pub(crate) SyntaxNode);
+impl AstNode for SimpleModeIndicationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::SimpleModeIndication,
+        items: &[
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "mode",
+                kind: LayoutItemKind::TokenChoice(&[
+                    TokenKind::Keyword(Kw::In),
+                    TokenKind::Keyword(Kw::Out),
+                    TokenKind::Keyword(Kw::Inout),
+                    TokenKind::Keyword(Kw::Buffer),
+                    TokenKind::Keyword(Kw::Linkage),
+                ]),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "interface_type_indication",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SubtypeIndication,
+                    NodeKind::UnspecifiedTypeIndication,
+                ]),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "bus",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Bus)),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "initial_value",
+                kind: LayoutItemKind::Node(NodeKind::InitialValue),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        SimpleModeIndicationSyntax(node)
+    }
+}
+impl Deref for SimpleModeIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl SimpleModeIndicationSyntax {
+    pub fn mode(&self) -> Option<ModeSyntax> {
+        self.0.tokens().filter_map(ModeSyntax::cast).nth(0)
+    }
+    pub fn interface_type_indication(&self) -> Option<InterfaceTypeIndicationSyntax> {
+        self.0
+            .children()
+            .filter_map(InterfaceTypeIndicationSyntax::cast)
+            .nth(0)
+    }
+    pub fn bus_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Bus))
+            .nth(0)
+    }
+    pub fn initial_value(&self) -> Option<InitialValueSyntax> {
+        self.0
+            .children()
+            .filter_map(InitialValueSyntax::cast)
             .nth(0)
     }
 }
@@ -19572,7 +22117,7 @@ impl AstNode for SimpleVariableAssignmentSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "expression",
+                name: "conditional_or_unaffected_expression",
                 kind: LayoutItemKind::NodeChoice(&[
                     NodeKind::LiteralExpression,
                     NodeKind::PhysicalLiteralExpression,
@@ -19582,6 +22127,8 @@ impl AstNode for SimpleVariableAssignmentSyntax {
                     NodeKind::Allocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
+                    NodeKind::UnaffectedExpression,
+                    NodeKind::WhenElseOrUnaffectedExpression,
                 ]),
             },
             LayoutItem {
@@ -19615,8 +22162,13 @@ impl SimpleVariableAssignmentSyntax {
             .filter(|token| token.kind() == TokenKind::ColonEq)
             .nth(0)
     }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    pub fn conditional_or_unaffected_expression(
+        &self,
+    ) -> Option<ConditionalOrUnaffectedExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(ConditionalOrUnaffectedExpressionSyntax::cast)
+            .nth(0)
     }
     pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
         self.0
@@ -20454,8 +23006,11 @@ impl AstNode for SubprogramInstantiationDeclarationPreambleSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "identifier",
-                kind: LayoutItemKind::Token(TokenKind::Identifier),
+                name: "designator",
+                kind: LayoutItemKind::TokenChoice(&[
+                    TokenKind::Identifier,
+                    TokenKind::StringLiteral,
+                ]),
             },
             LayoutItem {
                 optional: false,
@@ -20500,11 +23055,8 @@ impl SubprogramInstantiationDeclarationPreambleSyntax {
             .filter_map(SubprogramKindSyntax::cast)
             .nth(0)
     }
-    pub fn identifier_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Identifier)
-            .nth(0)
+    pub fn designator(&self) -> Option<DesignatorSyntax> {
+        self.0.tokens().filter_map(DesignatorSyntax::cast).nth(0)
     }
     pub fn is_token(&self) -> Option<SyntaxToken> {
         self.0
@@ -20599,12 +23151,10 @@ impl AstNode for SubprogramStatementPartSyntax {
                 NodeKind::SimpleWaveformAssignment,
                 NodeKind::SimpleForceAssignment,
                 NodeKind::SimpleReleaseAssignment,
-                NodeKind::ConditionalWaveformAssignment,
-                NodeKind::ConditionalForceAssignment,
+                NodeKind::ConditionalSignalAssignment,
                 NodeKind::SelectedWaveformAssignment,
                 NodeKind::SelectedForceAssignment,
                 NodeKind::SimpleVariableAssignment,
-                NodeKind::ConditionalVariableAssignment,
                 NodeKind::SelectedVariableAssignment,
                 NodeKind::ProcedureCallStatement,
                 NodeKind::IfStatement,
@@ -20612,8 +23162,10 @@ impl AstNode for SubprogramStatementPartSyntax {
                 NodeKind::LoopStatement,
                 NodeKind::NextStatement,
                 NodeKind::ExitStatement,
-                NodeKind::ReturnStatement,
+                NodeKind::PlainReturnStatement,
+                NodeKind::ValueReturnStatement,
                 NodeKind::NullStatement,
+                NodeKind::SequentialBlockStatement,
             ]),
         }],
     });
@@ -20942,6 +23494,7 @@ pub enum TypeDefinitionSyntax {
     AccessTypeDefinition(AccessTypeDefinitionSyntax),
     FileTypeDefinition(FileTypeDefinitionSyntax),
     ProtectedTypeDefinition(ProtectedTypeDefinitionSyntax),
+    ProtectedTypeInstantiationDefinition(ProtectedTypeInstantiationDefinitionSyntax),
 }
 impl AstNode for TypeDefinitionSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
@@ -20956,6 +23509,7 @@ impl AstNode for TypeDefinitionSyntax {
             NodeKind::FileTypeDefinition,
             NodeKind::ProtectedTypeDeclaration,
             NodeKind::ProtectedTypeBody,
+            NodeKind::ProtectedTypeInstantiationDefinition,
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
@@ -20984,6 +23538,11 @@ impl AstNode for TypeDefinitionSyntax {
                 ProtectedTypeDefinitionSyntax::cast_unchecked(node),
             );
         }
+        if ProtectedTypeInstantiationDefinitionSyntax::can_cast(&node) {
+            return TypeDefinitionSyntax::ProtectedTypeInstantiationDefinition(
+                ProtectedTypeInstantiationDefinitionSyntax::cast_unchecked(node),
+            );
+        }
         unreachable!(
             "cast_unchecked called with unexpected node kind {:?}",
             node.kind()
@@ -20999,6 +23558,7 @@ impl Deref for TypeDefinitionSyntax {
             TypeDefinitionSyntax::AccessTypeDefinition(inner) => inner.deref(),
             TypeDefinitionSyntax::FileTypeDefinition(inner) => inner.deref(),
             TypeDefinitionSyntax::ProtectedTypeDefinition(inner) => inner.deref(),
+            TypeDefinitionSyntax::ProtectedTypeInstantiationDefinition(inner) => inner.deref(),
         }
     }
 }
@@ -21038,6 +23598,36 @@ impl TypeMarkListSyntax {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::Comma)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct UnaffectedExpressionSyntax(pub(crate) SyntaxNode);
+impl AstNode for UnaffectedExpressionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::UnaffectedExpression,
+        items: &[LayoutItem {
+            optional: false,
+            repeated: false,
+            name: "unaffected",
+            kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Unaffected)),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        UnaffectedExpressionSyntax(node)
+    }
+}
+impl Deref for UnaffectedExpressionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl UnaffectedExpressionSyntax {
+    pub fn unaffected_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Unaffected))
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -21326,6 +23916,72 @@ impl UnitDeclarationsSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct UnspecifiedTypeIndicationSyntax(pub(crate) SyntaxNode);
+impl AstNode for UnspecifiedTypeIndicationSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::UnspecifiedTypeIndication,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "type",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Type)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "is",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Is)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "incomplete_type_definition",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::PrivateIncompleteTypeDefinition,
+                    NodeKind::ScalarIncompleteTypeDefinition,
+                    NodeKind::DiscreteIncompleteTypeDefinition,
+                    NodeKind::IntegerIncompleteTypeDefinition,
+                    NodeKind::PhysicalIncompleteTypeDefinition,
+                    NodeKind::FloatingIncompleteTypeDefinition,
+                    NodeKind::ArrayIncompleteTypeDefinition,
+                    NodeKind::AccessIncompleteTypeDefinition,
+                    NodeKind::FileIncompleteTypeDefinition,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        UnspecifiedTypeIndicationSyntax(node)
+    }
+}
+impl Deref for UnspecifiedTypeIndicationSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl UnspecifiedTypeIndicationSyntax {
+    pub fn type_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Type))
+            .nth(0)
+    }
+    pub fn is_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Is))
+            .nth(0)
+    }
+    pub fn incomplete_type_definition(&self) -> Option<IncompleteTypeDefinitionSyntax> {
+        self.0
+            .children()
+            .filter_map(IncompleteTypeDefinitionSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct UpLevelSyntax(pub(crate) SyntaxNode);
 impl AstNode for UpLevelSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -21477,16 +24133,92 @@ impl UseClauseDeclarationSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct ValueReturnStatementSyntax(pub(crate) SyntaxNode);
+impl AstNode for ValueReturnStatementSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ValueReturnStatement,
+        items: &[
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "stmt_label",
+                kind: LayoutItemKind::Node(NodeKind::StmtLabel),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "return",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Return)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "conditional_or_unaffected_expression",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::LiteralExpression,
+                    NodeKind::PhysicalLiteralExpression,
+                    NodeKind::UnaryExpression,
+                    NodeKind::BinaryExpression,
+                    NodeKind::ParenthesizedExpressionOrAggregate,
+                    NodeKind::Allocator,
+                    NodeKind::NameExpression,
+                    NodeKind::QualifiedExpression,
+                    NodeKind::UnaffectedExpression,
+                    NodeKind::WhenElseOrUnaffectedExpression,
+                ]),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "semi_colon",
+                kind: LayoutItemKind::Token(TokenKind::SemiColon),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ValueReturnStatementSyntax(node)
+    }
+}
+impl Deref for ValueReturnStatementSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ValueReturnStatementSyntax {
+    pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
+        self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
+    }
+    pub fn return_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Return))
+            .nth(0)
+    }
+    pub fn conditional_or_unaffected_expression(
+        &self,
+    ) -> Option<ConditionalOrUnaffectedExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(ConditionalOrUnaffectedExpressionSyntax::cast)
+            .nth(0)
+    }
+    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub enum VariableAssignmentStatementSyntax {
     SimpleVariableAssignment(SimpleVariableAssignmentSyntax),
-    ConditionalVariableAssignment(ConditionalVariableAssignmentSyntax),
     SelectedVariableAssignment(SelectedVariableAssignmentSyntax),
 }
 impl AstNode for VariableAssignmentStatementSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
         options: &[
             NodeKind::SimpleVariableAssignment,
-            NodeKind::ConditionalVariableAssignment,
             NodeKind::SelectedVariableAssignment,
         ],
     });
@@ -21494,11 +24226,6 @@ impl AstNode for VariableAssignmentStatementSyntax {
         if SimpleVariableAssignmentSyntax::can_cast(&node) {
             return VariableAssignmentStatementSyntax::SimpleVariableAssignment(
                 SimpleVariableAssignmentSyntax::cast_unchecked(node),
-            );
-        }
-        if ConditionalVariableAssignmentSyntax::can_cast(&node) {
-            return VariableAssignmentStatementSyntax::ConditionalVariableAssignment(
-                ConditionalVariableAssignmentSyntax::cast_unchecked(node),
             );
         }
         if SelectedVariableAssignmentSyntax::can_cast(&node) {
@@ -21517,9 +24244,6 @@ impl Deref for VariableAssignmentStatementSyntax {
     fn deref(&self) -> &Self::Target {
         match self {
             VariableAssignmentStatementSyntax::SimpleVariableAssignment(inner) => inner.deref(),
-            VariableAssignmentStatementSyntax::ConditionalVariableAssignment(inner) => {
-                inner.deref()
-            }
             VariableAssignmentStatementSyntax::SelectedVariableAssignment(inner) => inner.deref(),
         }
     }
@@ -21559,6 +24283,12 @@ impl AstNode for VariableDeclarationSyntax {
                 repeated: false,
                 name: "subtype_indication",
                 kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "generic_map_aspect",
+                kind: LayoutItemKind::Node(NodeKind::GenericMapAspect),
             },
             LayoutItem {
                 optional: true,
@@ -21613,6 +24343,12 @@ impl VariableDeclarationSyntax {
         self.0
             .children()
             .filter_map(SubtypeIndicationSyntax::cast)
+            .nth(0)
+    }
+    pub fn generic_map_aspect(&self) -> Option<GenericMapAspectSyntax> {
+        self.0
+            .children()
+            .filter_map(GenericMapAspectSyntax::cast)
             .nth(0)
     }
     pub fn initial_value(&self) -> Option<InitialValueSyntax> {
@@ -22026,6 +24762,118 @@ impl WhenClauseSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct WhenElseExpressionSyntax(pub(crate) SyntaxNode);
+impl AstNode for WhenElseExpressionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::WhenElseExpression,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "when_expression",
+                kind: LayoutItemKind::Node(NodeKind::WhenExpression),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: true,
+                name: "else_when_expressions",
+                kind: LayoutItemKind::Node(NodeKind::ElseWhenExpression),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "else_expression",
+                kind: LayoutItemKind::Node(NodeKind::ElseExpression),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        WhenElseExpressionSyntax(node)
+    }
+}
+impl Deref for WhenElseExpressionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl WhenElseExpressionSyntax {
+    pub fn when_expression(&self) -> Option<WhenExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(WhenExpressionSyntax::cast)
+            .nth(0)
+    }
+    pub fn else_when_expressions(
+        &self,
+    ) -> impl Iterator<Item = ElseWhenExpressionSyntax> + use<'_> {
+        self.0.children().filter_map(ElseWhenExpressionSyntax::cast)
+    }
+    pub fn else_expression(&self) -> Option<ElseExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(ElseExpressionSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct WhenElseOrUnaffectedExpressionSyntax(pub(crate) SyntaxNode);
+impl AstNode for WhenElseOrUnaffectedExpressionSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::WhenElseOrUnaffectedExpression,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "when_expression_or_unaffected",
+                kind: LayoutItemKind::Node(NodeKind::WhenExpressionOrUnaffected),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: true,
+                name: "else_when_expression_or_unaffecteds",
+                kind: LayoutItemKind::Node(NodeKind::ElseWhenExpressionOrUnaffected),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "else_expression_or_unaffected",
+                kind: LayoutItemKind::Node(NodeKind::ElseExpressionOrUnaffected),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        WhenElseOrUnaffectedExpressionSyntax(node)
+    }
+}
+impl Deref for WhenElseOrUnaffectedExpressionSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl WhenElseOrUnaffectedExpressionSyntax {
+    pub fn when_expression_or_unaffected(&self) -> Option<WhenExpressionOrUnaffectedSyntax> {
+        self.0
+            .children()
+            .filter_map(WhenExpressionOrUnaffectedSyntax::cast)
+            .nth(0)
+    }
+    pub fn else_when_expression_or_unaffecteds(
+        &self,
+    ) -> impl Iterator<Item = ElseWhenExpressionOrUnaffectedSyntax> + use<'_> {
+        self.0
+            .children()
+            .filter_map(ElseWhenExpressionOrUnaffectedSyntax::cast)
+    }
+    pub fn else_expression_or_unaffected(&self) -> Option<ElseExpressionOrUnaffectedSyntax> {
+        self.0
+            .children()
+            .filter_map(ElseExpressionOrUnaffectedSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct WhenExpressionSyntax(pub(crate) SyntaxNode);
 impl AstNode for WhenExpressionSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -22091,6 +24939,57 @@ impl WhenExpressionSyntax {
     }
     pub fn condition(&self) -> Option<ExpressionSyntax> {
         self.0.children().filter_map(ExpressionSyntax::cast).nth(1)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct WhenExpressionOrUnaffectedSyntax(pub(crate) SyntaxNode);
+impl AstNode for WhenExpressionOrUnaffectedSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::WhenExpressionOrUnaffected,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "expression_or_unaffected",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::LiteralExpression,
+                    NodeKind::PhysicalLiteralExpression,
+                    NodeKind::UnaryExpression,
+                    NodeKind::BinaryExpression,
+                    NodeKind::ParenthesizedExpressionOrAggregate,
+                    NodeKind::Allocator,
+                    NodeKind::NameExpression,
+                    NodeKind::QualifiedExpression,
+                    NodeKind::UnaffectedExpression,
+                ]),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "when_clause",
+                kind: LayoutItemKind::Node(NodeKind::WhenClause),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        WhenExpressionOrUnaffectedSyntax(node)
+    }
+}
+impl Deref for WhenExpressionOrUnaffectedSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl WhenExpressionOrUnaffectedSyntax {
+    pub fn expression_or_unaffected(&self) -> Option<ExpressionOrUnaffectedSyntax> {
+        self.0
+            .children()
+            .filter_map(ExpressionOrUnaffectedSyntax::cast)
+            .nth(0)
+    }
+    pub fn when_clause(&self) -> Option<WhenClauseSyntax> {
+        self.0.children().filter_map(WhenClauseSyntax::cast).nth(0)
     }
 }
 #[derive(Debug, Clone)]

@@ -1,0 +1,32 @@
+---
+source: vhdl_syntax/src/parser/productions/object_declaration.rs
+expression: "to_test_text_2019(Parser::variable_declaration,\n\"shared variable v : t generic map (a => 1);\")"
+---
+VariableDeclaration
+  Keyword(Shared)
+  Keyword(Variable)
+  IdentifierList
+    Identifier 'v'
+  Colon
+  SubtypeIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 't'
+  GenericMapAspect
+    Keyword(Generic)
+    Keyword(Map)
+    LeftPar
+    AssociationList
+      AssociationElement
+        Formal
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'a'
+          RightArrow
+        ActualPart
+          ActualPartExpression
+            LiteralExpression
+              AbstractLiteral '1'
+    RightPar
+  SemiColon

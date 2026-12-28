@@ -34,7 +34,9 @@ fn emit_redundant_parens(
     ctx: &mut super::AstRuleCtx,
     name: &str,
 ) {
-    let assoc_list = condition.element_association_list();
+    let Some(assoc_list) = condition.element_association_list() else {
+        return;
+    };
     let mut associations = assoc_list.element_associations();
     let Some(association) = associations.next() else {
         return;

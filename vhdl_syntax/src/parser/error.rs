@@ -343,11 +343,11 @@ mod tests {
                 SyntaxErrKind::Expected(Child::Node(Box::new([
                     NodeKind::IfStatement,
                     NodeKind::LoopStatement,
-                    NodeKind::ReturnStatement
+                    NodeKind::PlainReturnStatement
                 ])))
             )
             .to_string(),
-            "1..1 expected IfStatement, LoopStatement or ReturnStatement"
+            "1..1 expected IfStatement, LoopStatement or PlainReturnStatement"
         );
 
         assert_eq!(

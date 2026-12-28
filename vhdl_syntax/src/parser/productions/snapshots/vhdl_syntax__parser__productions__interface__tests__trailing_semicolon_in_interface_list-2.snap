@@ -1,0 +1,29 @@
+---
+source: vhdl_syntax/src/parser/productions/interface.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+port (a : in bit;);
+
+== tree ==
+PortClause
+  Keyword(Port)
+  LeftPar
+  InterfaceList
+    InterfaceElementList
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'a'
+        Colon
+        SimpleModeIndication
+          Keyword(In)
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'bit'
+      SemiColon
+  RightPar
+  SemiColon
+
+== diagnostics ==
+1:18 expected 'signal', 'constant', 'variable', Identifier, 'file', 'type', 'function', 'procedure', 'impure', 'pure' or 'package'

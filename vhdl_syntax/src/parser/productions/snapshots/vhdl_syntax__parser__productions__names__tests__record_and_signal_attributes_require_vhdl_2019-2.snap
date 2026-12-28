@@ -1,0 +1,10 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "to_test_text_2019(Parser::name, \"directive'signal\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'directive'
+  AttributeName
+    Tick
+    Keyword(Signal)

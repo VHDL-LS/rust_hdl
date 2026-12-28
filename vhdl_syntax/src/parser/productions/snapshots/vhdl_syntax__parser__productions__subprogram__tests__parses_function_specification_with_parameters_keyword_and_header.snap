@@ -11,28 +11,32 @@ SubprogramDeclaration
         Keyword(Generic)
         LeftPar
         InterfaceList
-          InterfaceObjectDeclaration
-            IdentifierList
-              Identifier 'abc_def'
-            Colon
-            SubtypeIndication
-              Name
-                NameDesignatorPrefix
-                  Identifier 'natural'
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'abc_def'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'natural'
         RightPar
     ParameterList
       Keyword(Parameter)
       ParenthesizedInterfaceList
         LeftPar
         InterfaceList
-          InterfaceObjectDeclaration
-            IdentifierList
-              Identifier 'foo'
-            Colon
-            SubtypeIndication
-              Name
-                NameDesignatorPrefix
-                  Identifier 'natural'
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'foo'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'natural'
         RightPar
     Keyword(Return)
     Name

@@ -1,0 +1,45 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::package,\n\"\\\npackage pkg is\n    view foo of bar is\n        baz: in;\n    end view;\n    constant a : natural;\nend package;\")"
+---
+PackageDeclaration
+  PackagePreamble
+    Keyword(Package)
+    Identifier 'pkg'
+    Keyword(Is)
+  PackageDeclarativePart
+    ModeViewDeclaration
+      ModeViewDeclarationPreamble
+        Keyword(View)
+        Identifier 'foo'
+        Keyword(Of)
+        SubtypeIndication
+          Name
+            NameDesignatorPrefix
+              Identifier 'bar'
+        Keyword(Is)
+      ModeViewElementDefinition
+        RecordElementList
+          Identifier 'baz'
+        Colon
+        ElementMode
+          Keyword(In)
+        SemiColon
+      ModeViewDeclarationEpilogue
+        Keyword(End)
+        Keyword(View)
+        SemiColon
+    ConstantDeclaration
+      Keyword(Constant)
+      IdentifierList
+        Identifier 'a'
+      Colon
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'natural'
+      SemiColon
+  PackageEpilogue
+    Keyword(End)
+    Keyword(Package)
+    SemiColon

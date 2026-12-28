@@ -12,26 +12,29 @@ SubprogramBody
           Keyword(Generic)
           LeftPar
           InterfaceList
-            InterfaceIncompleteTypeDeclaration
-              Keyword(Type)
-              Identifier 'T'
+            InterfaceElementList
+              InterfaceTypeDeclaration
+                Keyword(Type)
+                Identifier 'T'
           RightPar
       ParameterList
         Keyword(Parameter)
         ParenthesizedInterfaceList
           LeftPar
           InterfaceList
-            InterfaceObjectDeclaration
-              IdentifierList
-                Identifier 'a'
-                Comma
-                Identifier 'b'
-              Colon
-              Keyword(Inout)
-              SubtypeIndication
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'T'
+            InterfaceElementList
+              InterfaceObjectDeclaration
+                IdentifierList
+                  Identifier 'a'
+                  Comma
+                  Identifier 'b'
+                Colon
+                SimpleModeIndication
+                  Keyword(Inout)
+                  SubtypeIndication
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'T'
           RightPar
     Keyword(Is)
   SubprogramDeclarativePart

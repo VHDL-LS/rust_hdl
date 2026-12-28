@@ -14,14 +14,16 @@ SubprogramDeclaration
       ParenthesizedInterfaceList
         LeftPar
         InterfaceList
-          InterfaceObjectDeclaration
-            IdentifierList
-              Identifier 'a'
-            Colon
-            SubtypeIndication
-              Name
-                NameDesignatorPrefix
-                  Identifier 'integer'
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'a'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'integer'
         RightPar
   SemiColon
 

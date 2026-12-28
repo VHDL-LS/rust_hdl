@@ -1,0 +1,35 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text_requiring_2019(Parser::sequential_statement,\n\"return a when b else unaffected when c else d;\")"
+---
+ValueReturnStatement
+  Keyword(Return)
+  WhenElseOrUnaffectedExpression
+    WhenExpressionOrUnaffected
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'a'
+      WhenClause
+        Keyword(When)
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'b'
+    ElseWhenExpressionOrUnaffected
+      Keyword(Else)
+      UnaffectedExpression
+        Keyword(Unaffected)
+      WhenClause
+        Keyword(When)
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'c'
+    ElseExpressionOrUnaffected
+      Keyword(Else)
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'd'
+  SemiColon

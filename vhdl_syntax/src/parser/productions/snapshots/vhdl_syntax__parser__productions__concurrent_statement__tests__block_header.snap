@@ -15,18 +15,20 @@ BlockStatement
         Keyword(Generic)
         LeftPar
         InterfaceList
-          InterfaceObjectDeclaration
-            IdentifierList
-              Identifier 'gen'
-            Colon
-            SubtypeIndication
-              Name
-                NameDesignatorPrefix
-                  Identifier 'integer'
-            InitialValue
-              ColonEq
-              LiteralExpression
-                AbstractLiteral '1'
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'gen'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'integer'
+                InitialValue
+                  ColonEq
+                  LiteralExpression
+                    AbstractLiteral '1'
         RightPar
         SemiColon
       GenericMap
@@ -37,9 +39,10 @@ BlockStatement
           AssociationList
             AssociationElement
               Formal
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'gen'
+                FormalPart
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'gen'
                 RightArrow
               ActualPart
                 ActualPartExpression
@@ -52,18 +55,20 @@ BlockStatement
         Keyword(Port)
         LeftPar
         InterfaceList
-          InterfaceObjectDeclaration
-            IdentifierList
-              Identifier 'prt'
-            Colon
-            SubtypeIndication
-              Name
-                NameDesignatorPrefix
-                  Identifier 'integer'
-            InitialValue
-              ColonEq
-              LiteralExpression
-                AbstractLiteral '1'
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'prt'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'integer'
+                InitialValue
+                  ColonEq
+                  LiteralExpression
+                    AbstractLiteral '1'
         RightPar
         SemiColon
       PortMap
@@ -74,9 +79,10 @@ BlockStatement
           AssociationList
             AssociationElement
               Formal
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'prt'
+                FormalPart
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'prt'
                 RightArrow
               ActualPart
                 ActualPartExpression

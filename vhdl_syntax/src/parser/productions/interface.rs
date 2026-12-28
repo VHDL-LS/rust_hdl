@@ -6,6 +6,7 @@
 
 use crate::parser::marker::Precede;
 use crate::parser::Parser;
+use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
 use crate::syntax::NodeKind;
 use crate::tokens::Keyword as Kw;
@@ -57,7 +58,20 @@ impl Parser {
     }
 
     pub(crate) fn interface_list(&mut self) {
-        self.separated_list(InterfaceList, Parser::interface_declaration, SemiColon);
+        self.node(InterfaceList, |p| {
+            let at_trailing_semicolon = |p: &Parser| {
+                p.standard >= VHDL2019 && p.next_is(SemiColon) && p.next_nth_is(RightPar, 1)
+            };
+            p.node(InterfaceElementList, |p| {
+                p.interface_declaration();
+                while !at_trailing_semicolon(p) && p.opt_token(SemiColon) {
+                    p.interface_declaration();
+                }
+            });
+            if at_trailing_semicolon(p) {
+                p.skip();
+            }
+        });
     }
 
     pub(crate) fn interface_declaration(&mut self) {
@@ -80,13 +94,6 @@ impl Parser {
             p.identifier_list();
             p.expect_token(Colon);
             p.subtype_indication();
-        });
-    }
-
-    pub(crate) fn interface_type_declaration(&mut self) {
-        self.node(InterfaceIncompleteTypeDeclaration, |p| {
-            p.expect_kw(Kw::Type);
-            p.identifier();
         });
     }
 
@@ -190,13 +197,27 @@ impl Parser {
             ]);
             p.identifier_list();
             p.expect_token(Colon);
+            p.mode_indication();
+        });
+    }
+
+    fn mode_indication(&mut self) {
+        if self.next_is(Keyword(Kw::View)) {
+            self.mode_view_indication();
+        } else {
+            self.simple_mode_indication();
+        }
+    }
+
+    fn simple_mode_indication(&mut self) {
+        self.node(SimpleModeIndication, |p| {
             p.opt_mode();
-            p.subtype_indication();
+            p.interface_type_indication();
             p.opt_token(Keyword(Kw::Bus));
             if p.next_is(ColonEq) {
                 p.node(InitialValue, |p| {
                     p.skip(); // ColonEq
-                    p.expression();
+                    p.conditional_expression();
                 });
             }
         });
@@ -242,7 +263,12 @@ impl Parser {
 
     pub(crate) fn formal_part(&mut self) {
         // Note: `self.name()` will already consume any trailing parenthesized names!
-        self.name();
+        self.node(FormalPart, |p| {
+            p.name();
+            if p.standard >= VHDL2019 && p.next_is(LeftSquare) {
+                p.signature();
+            };
+        });
     }
 
     pub(crate) fn actual_part(&mut self) {
@@ -283,7 +309,7 @@ impl Parser {
                     });
                 } else {
                     p.node(ActualPartExpression, |p| {
-                        p.expression();
+                        p.conditional_expression();
                     });
                 }
             } else if matches!(
@@ -294,7 +320,7 @@ impl Parser {
                 // second name follows, the first was a `resolution_function_name`
                 // and we promote to subtype_indication retroactively. Otherwise
                 // the name is the leading primary of an expression.
-                let name = p.name();
+                let name = p.callable_name();
                 if matches!(
                     p.peek_token(),
                     Identifier | StringLiteral | CharacterLiteral | LtLt
@@ -307,11 +333,12 @@ impl Parser {
                 } else {
                     let primary = p.continue_primary_after_name(name);
                     let expression = p.expression_from_primary(primary);
+                    let expression = p.continue_conditional_expression(Some(expression));
                     expression.precede(p, ActualPartExpression).complete(p);
                 }
             } else {
                 p.node(ActualPartExpression, |p| {
-                    p.expression();
+                    p.conditional_expression();
                 });
             }
         });
@@ -320,8 +347,9 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::test_utils::to_test_text;
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
     use crate::parser::Parser;
+    use crate::standard::VHDLStandard::VHDL2008;
 
     #[test]
     fn association_list() {
@@ -616,5 +644,51 @@ package foo is new lib.pkg
             "clk : in std_logic rst : in std_logic",
             Parser::interface_list
         );
+    }
+
+    #[test]
+    fn interface_package_generic_map_vhdl2019() {
+        for (name, map) in [("box", "<>"), ("default", "default"), ("named", "t => bit")] {
+            insta::assert_snapshot!(
+                format!("interface_package_generic_map_vhdl2019_{name}"),
+                to_test_text_2019(
+                    Parser::interface_declaration,
+                    &format!("package q is new work.g generic map ({map})")
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn trailing_semicolon_in_interface_list() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::port_clause,
+            "port (a : in bit; b : in bit;);"
+        ));
+        assert_recovery_snapshot!(VHDL2008, "port (a : in bit;);", Parser::port_clause);
+    }
+
+    #[test]
+    fn conditional_expression_in_actual_part() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::association_list,
+            "a when b else c, x => 1 when b else 2"
+        ));
+    }
+
+    #[test]
+    fn formal_part_with_signature() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::association_list,
+            "foo[bit return bit] => bar"
+        ));
+    }
+
+    #[test]
+    fn conditional_expression_as_interface_default() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::port_clause,
+            "port (a : in bit := b when c else d);"
+        ));
     }
 }

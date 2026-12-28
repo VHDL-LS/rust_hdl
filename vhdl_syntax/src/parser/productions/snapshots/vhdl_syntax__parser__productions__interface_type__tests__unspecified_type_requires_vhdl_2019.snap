@@ -1,0 +1,22 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+port (a : type is <>; b : bit);
+
+== tree ==
+PortClause
+  Keyword(Port)
+  LeftPar
+  InterfaceList
+    InterfaceElementList
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'a'
+        Colon
+
+== diagnostics ==
+1:10 expected SimpleModeIndication
+1:10 expected ')'
+1:10 expected ';'

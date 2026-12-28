@@ -12,44 +12,49 @@ EntityDeclaration
       Keyword(Generic)
       LeftPar
       InterfaceList
-        InterfaceObjectDeclaration
-          Keyword(Constant)
-          IdentifierList
-            Identifier 'a'
-          Colon
-          Keyword(In)
-          SubtypeIndication
-            Name
-              NameDesignatorPrefix
-                Identifier 'bit'
+        InterfaceElementList
+          InterfaceObjectDeclaration
+            Keyword(Constant)
+            IdentifierList
+              Identifier 'a'
+            Colon
+            SimpleModeIndication
+              Keyword(In)
+              SubtypeIndication
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'bit'
       RightPar
       SemiColon
     PortClause
       Keyword(Port)
       LeftPar
       InterfaceList
-        InterfaceObjectDeclaration
-          IdentifierList
-            Identifier 'b'
-            Comma
-            Identifier 'c'
-          Colon
-          Keyword(Out)
-          SubtypeIndication
-            Name
-              NameDesignatorPrefix
-                Identifier 'std_logic'
-        SemiColon
-        InterfaceObjectDeclaration
-          Keyword(Signal)
-          IdentifierList
-            Identifier 'd'
-          Colon
-          Keyword(Linkage)
-          SubtypeIndication
-            Name
-              NameDesignatorPrefix
-                Identifier 'boolean'
+        InterfaceElementList
+          InterfaceObjectDeclaration
+            IdentifierList
+              Identifier 'b'
+              Comma
+              Identifier 'c'
+            Colon
+            SimpleModeIndication
+              Keyword(Out)
+              SubtypeIndication
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'std_logic'
+          SemiColon
+          InterfaceObjectDeclaration
+            Keyword(Signal)
+            IdentifierList
+              Identifier 'd'
+            Colon
+            SimpleModeIndication
+              Keyword(Linkage)
+              SubtypeIndication
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'boolean'
       RightPar
       SemiColon
   EntityStatements

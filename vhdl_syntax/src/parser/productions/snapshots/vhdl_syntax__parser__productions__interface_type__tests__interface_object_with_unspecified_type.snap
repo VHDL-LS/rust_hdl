@@ -1,0 +1,22 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::interface_declaration,\n\"signal a, b : in type is <> := 0\")"
+---
+InterfaceObjectDeclaration
+  Keyword(Signal)
+  IdentifierList
+    Identifier 'a'
+    Comma
+    Identifier 'b'
+  Colon
+  SimpleModeIndication
+    Keyword(In)
+    UnspecifiedTypeIndication
+      Keyword(Type)
+      Keyword(Is)
+      ScalarIncompleteTypeDefinition
+        BOX
+    InitialValue
+      ColonEq
+      LiteralExpression
+        AbstractLiteral '0'

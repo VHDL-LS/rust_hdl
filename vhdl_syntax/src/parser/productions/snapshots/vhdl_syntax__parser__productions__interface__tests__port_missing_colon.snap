@@ -10,14 +10,16 @@ PortClause
   Keyword(Port)
   LeftPar
   InterfaceList
-    InterfaceObjectDeclaration
-      IdentifierList
-        Identifier 'clk'
-      Keyword(In)
-      SubtypeIndication
-        Name
-          NameDesignatorPrefix
-            Identifier 'std_logic'
+    InterfaceElementList
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'clk'
+        SimpleModeIndication
+          Keyword(In)
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'std_logic'
   RightPar
   SemiColon
 

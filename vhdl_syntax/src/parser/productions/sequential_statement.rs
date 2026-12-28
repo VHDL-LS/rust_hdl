@@ -7,10 +7,11 @@
 use crate::parser::marker::{CompletedMarker, Precede};
 use crate::parser::util::{choice_options, StallGuard};
 use crate::parser::Parser;
+use crate::standard::VHDLStandard;
 use crate::syntax::meta::Layout;
 use crate::syntax::node_kind::NodeKind;
 use crate::syntax::node_kind::NodeKind::*;
-use crate::syntax::{AstNode, SequentialStatementSyntax};
+use crate::syntax::{AstNode, ProcessDeclarativeItemSyntax, SequentialStatementSyntax};
 use crate::tokens::token_kind::Keyword as Kw;
 use crate::tokens::TokenKind::{self, *};
 
@@ -70,10 +71,7 @@ impl Parser {
             p.expect_kw(Kw::Next);
             p.opt_identifier();
             if p.next_is(Keyword(Kw::When)) {
-                p.node(WhenClause, |p| {
-                    p.skip(); // Kw::When
-                    p.expression();
-                });
+                p.when_clause();
             }
             p.expect_token(SemiColon);
         })
@@ -85,24 +83,34 @@ impl Parser {
             p.expect_kw(Kw::Exit);
             p.opt_identifier();
             if p.next_is(Keyword(Kw::When)) {
-                p.node(WhenClause, |p| {
-                    p.skip(); // Kw::When
-                    p.expression();
-                });
+                p.when_clause();
             }
             p.expect_token(SemiColon);
         })
     }
 
     pub(crate) fn return_statement(&mut self) -> CompletedMarker {
-        self.node(ReturnStatement, |p| {
-            p.opt_label();
-            p.expect_kw(Kw::Return);
-            if !p.next_is(SemiColon) {
-                p.expression();
+        let unknown = self.start_unknown();
+        self.opt_label();
+        self.expect_kw(Kw::Return);
+        let at_least_2019 = self.standard() >= VHDLStandard::VHDL2019;
+        let marker = if self.next_is(SemiColon) {
+            unknown.resolve(self, PlainReturnStatement)
+        } else if at_least_2019 && self.next_is(Keyword(Kw::When)) {
+            let marker = unknown.resolve(self, PlainReturnStatement);
+            self.when_clause();
+            marker
+        } else {
+            let marker = unknown.resolve(self, ValueReturnStatement);
+            if at_least_2019 {
+                self.conditional_or_unaffected_expression();
+            } else {
+                self.expression();
             }
-            p.expect_token(SemiColon);
-        })
+            marker
+        };
+        self.expect_token(SemiColon);
+        marker.complete(self)
     }
 
     pub(crate) fn null_statement(&mut self) -> CompletedMarker {
@@ -221,7 +229,7 @@ impl Parser {
                     p.expect_token(RightArrow);
                 });
             }
-            p.expression();
+            p.conditional_expression();
         });
     }
 
@@ -244,6 +252,39 @@ impl Parser {
     pub(crate) fn loop_statement_epilogue(&mut self) {
         self.node(LoopStatementEpilogue, |p| {
             p.expect_tokens([Keyword(Kw::End), Keyword(Kw::Loop)]);
+            p.opt_identifier();
+            p.expect_token(SemiColon);
+        });
+    }
+
+    pub(crate) fn sequential_block_statement(&mut self) -> CompletedMarker {
+        self.node(SequentialBlockStatement, |p| {
+            p.sequential_block_preamble();
+            p.declarations(
+                SequentialBlockDeclarativePart,
+                ProcessDeclarativeItemSyntax::META,
+            );
+            p.declaration_statement_separator();
+            p.sequential_statements(
+                SequentialBlockStatementPart,
+                SequentialStatementSyntax::META,
+            );
+            p.sequential_block_epilogue();
+        })
+    }
+
+    fn sequential_block_preamble(&mut self) {
+        self.node(SequentialBlockPreamble, |p| {
+            p.opt_label();
+            p.expect_kw(Kw::Block);
+            p.opt_token(Keyword(Kw::Is));
+        });
+    }
+
+    fn sequential_block_epilogue(&mut self) {
+        self.node(SequentialBlockEpilogue, |p| {
+            p.expect_kw(Kw::End);
+            p.opt_token(Keyword(Kw::Block));
             p.opt_identifier();
             p.expect_token(SemiColon);
         });
@@ -320,6 +361,9 @@ impl Parser {
             Keyword(Kw::Exit) => Some(self.exit_statement()),
             Keyword(Kw::Return) => Some(self.return_statement()),
             Keyword(Kw::Null) => Some(self.null_statement()),
+            Keyword(Kw::Block) if self.standard() >= VHDLStandard::VHDL2019 => {
+                Some(self.sequential_block_statement())
+            }
             Keyword(Kw::With) => {
                 let unknown = self.start_unknown();
                 self.opt_label();
@@ -370,56 +414,25 @@ impl Parser {
                         p.aggregate();
                     });
                 } else {
-                    let name = self.name();
+                    let name = self.callable_name();
                     if self.next_is_one_of([ColonEq, LTE]) {
                         name.precede(self, NameTarget).complete(self);
                     }
                 }
                 let marker = match self.peek_token() {
                     ColonEq => {
+                        let marker = unknown.resolve(self, SimpleVariableAssignment);
                         self.skip();
-                        let expression = self.expression();
-                        if self.next_is(Keyword(Kw::When)) {
-                            let marker = unknown.resolve(self, ConditionalVariableAssignment);
-                            let when = expression.precede(self, WhenExpression);
-                            self.skip();
-                            self.expression();
-                            let when_expression = when.complete(self);
-                            let expressions = when_expression.precede(self, ConditionalExpressions);
-                            self.conditional_else(
-                                Parser::expression,
-                                ElseWhenExpression,
-                                ElseExpression,
-                            );
-                            expressions.complete(self);
-                            marker
-                        } else {
-                            unknown.resolve(self, SimpleVariableAssignment)
-                        }
+                        self.conditional_or_unaffected_expression();
+                        marker
                     }
                     LTE => {
                         if self.next_nth_is(Keyword(Kw::Force), 1) {
+                            let marker = unknown.resolve(self, SimpleForceAssignment);
                             self.skip_n(2);
                             self.opt_force_mode();
-                            let expression = self.expression();
-                            if self.next_is(Keyword(Kw::When)) {
-                                let marker = unknown.resolve(self, ConditionalForceAssignment);
-                                let when = expression.precede(self, WhenExpression);
-                                self.skip();
-                                self.expression();
-                                let when_expression = when.complete(self);
-                                let expressions =
-                                    when_expression.precede(self, ConditionalExpressions);
-                                self.conditional_else(
-                                    Parser::expression,
-                                    ElseWhenExpression,
-                                    ElseExpression,
-                                );
-                                expressions.complete(self);
-                                marker
-                            } else {
-                                unknown.resolve(self, SimpleForceAssignment)
-                            }
+                            self.conditional_or_unaffected_expression();
+                            marker
                         } else if self.next_nth_is(Keyword(Kw::Release), 1) {
                             let marker = unknown.resolve(self, SimpleReleaseAssignment);
                             self.skip_n(2);
@@ -430,7 +443,7 @@ impl Parser {
                             self.opt_delay_mechanism();
                             let waveform = self.waveform();
                             if self.next_is(Keyword(Kw::When)) {
-                                let marker = unknown.resolve(self, ConditionalWaveformAssignment);
+                                let marker = unknown.resolve(self, ConditionalSignalAssignment);
                                 let when = waveform.precede(self, WhenWaveform);
                                 self.skip();
                                 self.expression();
@@ -461,7 +474,7 @@ impl Parser {
             _ => {
                 // consume label for error recovery
                 self.opt_label();
-                self.expect_tokens_recover([
+                let mut expected = vec![
                     Keyword(Kw::Wait),
                     Keyword(Kw::Assert),
                     Keyword(Kw::Report),
@@ -478,10 +491,47 @@ impl Parser {
                     Identifier,
                     LeftPar,
                     LtLt,
-                ]);
+                ];
+                if self.standard() >= VHDLStandard::VHDL2019 {
+                    expected.push(Keyword(Kw::Block));
+                }
+                self.expect_tokens_recover(expected);
                 None
             }
         }
+    }
+
+    fn when_clause(&mut self) {
+        self.node(WhenClause, |p| {
+            p.expect_kw(Kw::When);
+            p.condition();
+        });
+    }
+
+    fn conditional_or_unaffected_expression(&mut self) {
+        let expression = self.expression_or_unaffected();
+        if !self.next_is(Keyword(Kw::When)) {
+            return;
+        }
+        let when = expression.precede(self, WhenExpressionOrUnaffected);
+        self.when_clause();
+        let expressions = when
+            .complete(self)
+            .precede(self, WhenElseOrUnaffectedExpression);
+        while self.next_is(Keyword(Kw::Else)) {
+            let unknown = self.start_unknown();
+            self.skip();
+            self.expression_or_unaffected();
+            if self.next_is(Keyword(Kw::When)) {
+                let marker = unknown.resolve(self, ElseWhenExpressionOrUnaffected);
+                self.when_clause();
+                marker.complete(self);
+            } else {
+                unknown.complete(self, ElseExpressionOrUnaffected);
+                break;
+            }
+        }
+        expressions.complete(self);
     }
 
     pub(crate) fn conditional_else<T>(
@@ -509,8 +559,9 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::test_utils::to_test_text;
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
     use crate::parser::Parser;
+    use crate::standard::VHDLStandard::VHDL2019;
 
     #[test]
     fn simple_wait_statement() {
@@ -1051,5 +1102,98 @@ end;
         ",
             Parser::subprogram_body
         );
+    }
+
+    #[test]
+    fn sequential_block_statement() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "\
+name: block is
+  variable v : natural := 0;
+begin
+  v := 1;
+  block
+  begin
+  end;
+end block name;"
+        ));
+    }
+
+    #[test]
+    fn conditional_plain_return() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "return when a;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "foo: return when a;"
+        ));
+    }
+
+    #[test]
+    fn conditional_value_return() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "return a when b;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "return a when b else c;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "return a when b else unaffected when c else d;"
+        ));
+    }
+
+    #[test]
+    fn unaffected_expression() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "foo := unaffected when a else b;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "foo := a when b else unaffected;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "foo <= force unaffected when a else b;"
+        ));
+    }
+
+    #[test]
+    fn procedure_call_with_map_aspects() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "foo generic map (a => 1);"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "foo parameter map (b => c);"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "foo generic map (a => 1) parameter map (b);"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "foo generic map (a => 1)(b);"
+        ));
+    }
+
+    #[test]
+    fn sequential_block_requires_vhdl_2019() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequence_of_statements,
+            "block begin end block;"
+        ));
+    }
+
+    #[test]
+    fn expected_statements_vhdl2019() {
+        assert_recovery_snapshot!(VHDL2019, "foo:", Parser::sequence_of_statements);
     }
 }

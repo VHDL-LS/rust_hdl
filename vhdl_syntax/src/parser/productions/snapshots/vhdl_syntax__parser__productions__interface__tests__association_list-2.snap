@@ -5,9 +5,10 @@ expression: "to_test_text(Parser::association_list, \"p1 => 1, std_ulogic(p2)=> 
 AssociationList
   AssociationElement
     Formal
-      Name
-        NameDesignatorPrefix
-          Identifier 'p1'
+      FormalPart
+        Name
+          NameDesignatorPrefix
+            Identifier 'p1'
       RightArrow
     ActualPart
       ActualPartExpression
@@ -16,20 +17,21 @@ AssociationList
   Comma
   AssociationElement
     Formal
-      Name
-        NameDesignatorPrefix
-          Identifier 'std_ulogic'
-        ParenthesizedName
-          LeftPar
-          AssociationList
-            AssociationElement
-              ActualPart
-                ActualPartExpression
-                  NameExpression
-                    Name
-                      NameDesignatorPrefix
-                        Identifier 'p2'
-          RightPar
+      FormalPart
+        Name
+          NameDesignatorPrefix
+            Identifier 'std_ulogic'
+          ParenthesizedName
+            LeftPar
+            AssociationList
+              AssociationElement
+                ActualPart
+                  ActualPartExpression
+                    NameExpression
+                      Name
+                        NameDesignatorPrefix
+                          Identifier 'p2'
+            RightPar
       RightArrow
     ActualPart
       ActualPartExpression

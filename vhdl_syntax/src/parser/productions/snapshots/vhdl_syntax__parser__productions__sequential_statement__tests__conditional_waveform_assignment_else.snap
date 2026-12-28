@@ -2,7 +2,7 @@
 source: vhdl_syntax/src/parser/productions/sequential_statement.rs
 expression: "stmt_to_test_text(\"\\\ndata_processing_state <= processing when processing_data else idle;\")"
 ---
-ConditionalWaveformAssignment
+ConditionalSignalAssignment
   NameTarget
     Name
       NameDesignatorPrefix

@@ -1,6 +1,8 @@
 use vhdl_syntax::{
     syntax::{
-        valid_nodes::ValidInterfaceDeclaration, validate::valid_node::Valid, PortClauseSyntax,
+        valid_nodes::{ValidInterfaceDeclaration, ValidModeIndication},
+        validate::valid_node::Valid,
+        PortClauseSyntax,
     },
     tokens::Keyword,
 };
@@ -41,33 +43,44 @@ impl AstRule for ExplicitPortMode {
     const CODE: ErrorCode = ErrorCode::new(Category::Idiom, 2);
 
     fn check(&self, node: &Valid<Self::Node>, ctx: &mut super::AstRuleCtx<'_>) {
-        for item in node.port_list().interface_elements() {
+        for item in node
+            .port_list()
+            .interface_element_list()
+            .interface_elements()
+        {
             if let ValidInterfaceDeclaration::InterfaceObjectDeclaration(object_declaration) =
                 item.alternative()
             {
-                if object_declaration.mode().is_none() {
-                    let singular = object_declaration
-                        .identifier_list()
-                        .identifier_token()
-                        .count()
-                        == 1;
-
-                    let edits = ctx.edits();
-
-                    ctx.push(
-                        object_declaration.identifier_list().text_range(),
-                        "missing port mode",
-                    )
-                    .with_note(if singular {
-                        "a port without a mode is an input"
-                    } else {
-                        "ports without a mode are inputs"
-                    })
-                    .with_fix(Fix::display_only_edits(
-                        "spell out 'in' if that is intended",
-                        vec![edits.insert_after(&object_declaration.colon_token(), Keyword::In)],
-                    ));
+                let mode = object_declaration.mode_indication();
+                match mode.alternative() {
+                    ValidModeIndication::SimpleModeIndication(mode_indication) => {
+                        if mode_indication.mode().is_some() {
+                            continue;
+                        }
+                    }
+                    ValidModeIndication::ModeViewIndication(_) => continue,
                 }
+                let singular = object_declaration
+                    .identifier_list()
+                    .identifier_token()
+                    .count()
+                    == 1;
+
+                let edits = ctx.edits();
+
+                ctx.push(
+                    object_declaration.identifier_list().text_range(),
+                    "missing port mode",
+                )
+                .with_note(if singular {
+                    "a port without a mode is an input"
+                } else {
+                    "ports without a mode are inputs"
+                })
+                .with_fix(Fix::display_only_edits(
+                    "spell out 'in' if that is intended",
+                    vec![edits.insert_after(&object_declaration.colon_token(), Keyword::In)],
+                ));
             }
         }
     }

@@ -1,0 +1,18 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::incomplete_type_definition,\n\"array (index_type) of element_type\")"
+---
+ArrayIncompleteTypeDefinition
+  Keyword(Array)
+  LeftPar
+  ArrayIndexIncompleteTypeList
+    NameExpression
+      Name
+        NameDesignatorPrefix
+          Identifier 'index_type'
+  RightPar
+  Keyword(Of)
+  SubtypeIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'element_type'

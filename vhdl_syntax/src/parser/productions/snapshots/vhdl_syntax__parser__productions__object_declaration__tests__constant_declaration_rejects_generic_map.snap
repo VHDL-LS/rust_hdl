@@ -1,0 +1,23 @@
+---
+source: vhdl_syntax/src/parser/productions/object_declaration.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+constant v : t generic map (a => 1) := 3;
+
+== tree ==
+ConstantDeclaration
+  Keyword(Constant)
+  IdentifierList
+    Identifier 'v'
+  Colon
+  SubtypeIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 't'
+  Keyword(Generic)
+  Keyword(Map)
+
+== diagnostics ==
+1:16..1:23 unexpected 'generic'
+1:24..1:27 unexpected 'map'

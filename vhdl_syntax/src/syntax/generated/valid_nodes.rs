@@ -14,6 +14,18 @@ impl Valid<AbsolutePathnameSyntax> {
         Valid::new_unchecked(self.inner().partial_pathname().expect("node must be valid"))
     }
 }
+impl Valid<AccessIncompleteTypeDefinitionSyntax> {
+    pub fn access_token(&self) -> SyntaxToken {
+        self.inner().access_token().expect("node must be valid")
+    }
+    pub fn incomplete_subtype_indication(&self) -> Valid<IncompleteSubtypeIndicationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .incomplete_subtype_indication()
+                .expect("node must be valid"),
+        )
+    }
+}
 impl Valid<AccessTypeDefinitionSyntax> {
     pub fn access_token(&self) -> SyntaxToken {
         self.inner().access_token().expect("node must be valid")
@@ -24,6 +36,9 @@ impl Valid<AccessTypeDefinitionSyntax> {
                 .subtype_indication()
                 .expect("node must be valid"),
         )
+    }
+    pub fn generic_map_aspect(&self) -> Option<Valid<GenericMapAspectSyntax>> {
+        self.inner().generic_map_aspect().map(Valid::new_unchecked)
     }
 }
 impl Valid<ActualPartSyntax> {
@@ -58,8 +73,12 @@ impl Valid<ActualPartBodySyntax> {
     }
 }
 impl Valid<ActualPartExpressionSyntax> {
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn conditional_expression(&self) -> Valid<ConditionalExpressionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .conditional_expression()
+                .expect("node must be valid"),
+        )
     }
 }
 impl Valid<ActualPartOpenSyntax> {
@@ -238,6 +257,88 @@ impl Valid<ArchitectureStatementPartSyntax> {
             .map(Valid::new_unchecked)
     }
 }
+impl Valid<ArrayIncompleteTypeDefinitionSyntax> {
+    pub fn array_token(&self) -> SyntaxToken {
+        self.inner().array_token().expect("node must be valid")
+    }
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn array_index_incomplete_type_list(&self) -> Valid<ArrayIndexIncompleteTypeListSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .array_index_incomplete_type_list()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+    pub fn of_token(&self) -> SyntaxToken {
+        self.inner().of_token().expect("node must be valid")
+    }
+    pub fn incomplete_subtype_indication(&self) -> Valid<IncompleteSubtypeIndicationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .incomplete_subtype_indication()
+                .expect("node must be valid"),
+        )
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidArrayIndexIncompleteType {
+    IndexSubtypeDefinition(Valid<IndexSubtypeDefinitionSyntax>),
+    Expression(Valid<ExpressionSyntax>),
+    UnspecifiedTypeIndication(Valid<UnspecifiedTypeIndicationSyntax>),
+}
+impl Valid<ArrayIndexIncompleteTypeSyntax> {
+    pub fn alternative(&self) -> ValidArrayIndexIncompleteType {
+        match self.inner() {
+            ArrayIndexIncompleteTypeSyntax::IndexSubtypeDefinition(inner) => {
+                ValidArrayIndexIncompleteType::IndexSubtypeDefinition(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            ArrayIndexIncompleteTypeSyntax::Expression(inner) => {
+                ValidArrayIndexIncompleteType::Expression(Valid::new_unchecked(inner.clone()))
+            }
+            ArrayIndexIncompleteTypeSyntax::UnspecifiedTypeIndication(inner) => {
+                ValidArrayIndexIncompleteType::UnspecifiedTypeIndication(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+        }
+    }
+}
+impl Valid<ArrayIndexIncompleteTypeListSyntax> {
+    pub fn array_index_incomplete_types(
+        &self,
+    ) -> impl Iterator<Item = Valid<ArrayIndexIncompleteTypeSyntax>> + use<'_> {
+        self.inner()
+            .array_index_incomplete_types()
+            .map(Valid::new_unchecked)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.inner().comma_token()
+    }
+}
+impl Valid<ArrayModeViewIndicationSyntax> {
+    pub fn view_token(&self) -> SyntaxToken {
+        self.inner().view_token().expect("node must be valid")
+    }
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn name(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+    pub fn mode_view_subtype(&self) -> Option<Valid<ModeViewSubtypeSyntax>> {
+        self.inner().mode_view_subtype().map(Valid::new_unchecked)
+    }
+}
 #[derive(Debug, Clone)]
 pub enum ValidArrayTypeDefinition {
     UnboundedArrayDefinition(Valid<UnboundedArrayDefinitionSyntax>),
@@ -354,8 +455,12 @@ impl Valid<AttributeSpecificationSyntax> {
     pub fn is_token(&self) -> SyntaxToken {
         self.inner().is_token().expect("node must be valid")
     }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn conditional_expression(&self) -> Valid<ConditionalExpressionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .conditional_expression()
+                .expect("node must be valid"),
+        )
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
@@ -465,6 +570,7 @@ pub enum ValidBlockDeclarativeItem {
     PackageInstantiationDeclarationItem(Valid<PackageInstantiationDeclarationItemSyntax>),
     TypeDeclaration(Valid<TypeDeclarationSyntax>),
     SubtypeDeclaration(Valid<SubtypeDeclarationSyntax>),
+    ModeViewDeclaration(Valid<ModeViewDeclarationSyntax>),
     ConstantDeclaration(Valid<ConstantDeclarationSyntax>),
     SignalDeclaration(Valid<SignalDeclarationSyntax>),
     VariableDeclaration(Valid<VariableDeclarationSyntax>),
@@ -515,6 +621,9 @@ impl Valid<BlockDeclarativeItemSyntax> {
             }
             BlockDeclarativeItemSyntax::SubtypeDeclaration(inner) => {
                 ValidBlockDeclarativeItem::SubtypeDeclaration(Valid::new_unchecked(inner.clone()))
+            }
+            BlockDeclarativeItemSyntax::ModeViewDeclaration(inner) => {
+                ValidBlockDeclarativeItem::ModeViewDeclaration(Valid::new_unchecked(inner.clone()))
             }
             BlockDeclarativeItemSyntax::ConstantDeclaration(inner) => {
                 ValidBlockDeclarativeItem::ConstantDeclaration(Valid::new_unchecked(inner.clone()))
@@ -897,8 +1006,8 @@ impl Valid<ComponentDeclarationEpilogueSyntax> {
     pub fn end_token(&self) -> SyntaxToken {
         self.inner().end_token().expect("node must be valid")
     }
-    pub fn component_token(&self) -> SyntaxToken {
-        self.inner().component_token().expect("node must be valid")
+    pub fn component_token(&self) -> Option<SyntaxToken> {
+        self.inner().component_token()
     }
     pub fn simple_name(&self) -> Option<SyntaxToken> {
         self.inner().simple_name()
@@ -1209,91 +1318,45 @@ impl Valid<ConditionClauseSyntax> {
         Valid::new_unchecked(self.inner().condition().expect("node must be valid"))
     }
 }
-impl Valid<ConditionalExpressionsSyntax> {
-    pub fn when_expression(&self) -> Valid<WhenExpressionSyntax> {
-        Valid::new_unchecked(self.inner().when_expression().expect("node must be valid"))
-    }
-    pub fn else_when_expressions(
-        &self,
-    ) -> impl Iterator<Item = Valid<ElseWhenExpressionSyntax>> + use<'_> {
-        self.inner()
-            .else_when_expressions()
-            .map(Valid::new_unchecked)
-    }
-    pub fn else_expression(&self) -> Option<Valid<ElseExpressionSyntax>> {
-        self.inner().else_expression().map(Valid::new_unchecked)
-    }
-}
-impl Valid<ConditionalForceAssignmentSyntax> {
-    pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
-        self.inner().stmt_label().map(Valid::new_unchecked)
-    }
-    pub fn target(&self) -> Valid<TargetSyntax> {
-        Valid::new_unchecked(self.inner().target().expect("node must be valid"))
-    }
-    pub fn lte_token(&self) -> SyntaxToken {
-        self.inner().lte_token().expect("node must be valid")
-    }
-    pub fn force_token(&self) -> SyntaxToken {
-        self.inner().force_token().expect("node must be valid")
-    }
-    pub fn force_mode(&self) -> Option<ForceModeSyntax> {
-        self.inner().force_mode()
-    }
-    pub fn conditional_expressions(&self) -> Valid<ConditionalExpressionsSyntax> {
-        Valid::new_unchecked(
-            self.inner()
-                .conditional_expressions()
-                .expect("node must be valid"),
-        )
-    }
-    pub fn semi_colon_token(&self) -> SyntaxToken {
-        self.inner().semi_colon_token().expect("node must be valid")
-    }
-}
 #[derive(Debug, Clone)]
-pub enum ValidConditionalSignalAssignment {
-    ConditionalWaveformAssignment(Valid<ConditionalWaveformAssignmentSyntax>),
-    ConditionalForceAssignment(Valid<ConditionalForceAssignmentSyntax>),
+pub enum ValidConditionalExpression {
+    Expression(Valid<ExpressionSyntax>),
+    WhenElseExpression(Valid<WhenElseExpressionSyntax>),
 }
-impl Valid<ConditionalSignalAssignmentSyntax> {
-    pub fn alternative(&self) -> ValidConditionalSignalAssignment {
+impl Valid<ConditionalExpressionSyntax> {
+    pub fn alternative(&self) -> ValidConditionalExpression {
         match self.inner() {
-            ConditionalSignalAssignmentSyntax::ConditionalWaveformAssignment(inner) => {
-                ValidConditionalSignalAssignment::ConditionalWaveformAssignment(
-                    Valid::new_unchecked(inner.clone()),
-                )
+            ConditionalExpressionSyntax::Expression(inner) => {
+                ValidConditionalExpression::Expression(Valid::new_unchecked(inner.clone()))
             }
-            ConditionalSignalAssignmentSyntax::ConditionalForceAssignment(inner) => {
-                ValidConditionalSignalAssignment::ConditionalForceAssignment(Valid::new_unchecked(
-                    inner.clone(),
-                ))
+            ConditionalExpressionSyntax::WhenElseExpression(inner) => {
+                ValidConditionalExpression::WhenElseExpression(Valid::new_unchecked(inner.clone()))
             }
         }
     }
 }
-impl Valid<ConditionalVariableAssignmentSyntax> {
-    pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
-        self.inner().stmt_label().map(Valid::new_unchecked)
-    }
-    pub fn target(&self) -> Valid<TargetSyntax> {
-        Valid::new_unchecked(self.inner().target().expect("node must be valid"))
-    }
-    pub fn colon_eq_token(&self) -> SyntaxToken {
-        self.inner().colon_eq_token().expect("node must be valid")
-    }
-    pub fn conditional_expressions(&self) -> Valid<ConditionalExpressionsSyntax> {
-        Valid::new_unchecked(
-            self.inner()
-                .conditional_expressions()
-                .expect("node must be valid"),
-        )
-    }
-    pub fn semi_colon_token(&self) -> SyntaxToken {
-        self.inner().semi_colon_token().expect("node must be valid")
+#[derive(Debug, Clone)]
+pub enum ValidConditionalOrUnaffectedExpression {
+    ExpressionOrUnaffected(Valid<ExpressionOrUnaffectedSyntax>),
+    WhenElseOrUnaffectedExpression(Valid<WhenElseOrUnaffectedExpressionSyntax>),
+}
+impl Valid<ConditionalOrUnaffectedExpressionSyntax> {
+    pub fn alternative(&self) -> ValidConditionalOrUnaffectedExpression {
+        match self.inner() {
+            ConditionalOrUnaffectedExpressionSyntax::ExpressionOrUnaffected(inner) => {
+                ValidConditionalOrUnaffectedExpression::ExpressionOrUnaffected(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+            ConditionalOrUnaffectedExpressionSyntax::WhenElseOrUnaffectedExpression(inner) => {
+                ValidConditionalOrUnaffectedExpression::WhenElseOrUnaffectedExpression(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+        }
     }
 }
-impl Valid<ConditionalWaveformAssignmentSyntax> {
+impl Valid<ConditionalSignalAssignmentSyntax> {
     pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
         self.inner().stmt_label().map(Valid::new_unchecked)
     }
@@ -1660,12 +1723,41 @@ impl Valid<DisconnectionSpecificationSyntax> {
         self.inner().semi_colon_token().expect("node must be valid")
     }
 }
+impl Valid<DiscreteIncompleteTypeDefinitionSyntax> {
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn box_token(&self) -> SyntaxToken {
+        self.inner().box_token().expect("node must be valid")
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+}
+impl Valid<ElementArrayModeViewIndicationSyntax> {
+    pub fn view_token(&self) -> SyntaxToken {
+        self.inner().view_token().expect("node must be valid")
+    }
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn name(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+}
 impl Valid<ElementAssociationSyntax> {
     pub fn element_choices(&self) -> Option<Valid<ElementChoicesSyntax>> {
         self.inner().element_choices().map(Valid::new_unchecked)
     }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn conditional_expression(&self) -> Valid<ConditionalExpressionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .conditional_expression()
+                .expect("node must be valid"),
+        )
     }
 }
 impl Valid<ElementAssociationListSyntax> {
@@ -1708,6 +1800,59 @@ impl Valid<ElementDeclarationSyntax> {
         self.inner().semi_colon_token().expect("node must be valid")
     }
 }
+impl Valid<ElementModeSyntax> {
+    pub fn mode(&self) -> ModeSyntax {
+        self.inner().mode().expect("node must be valid")
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidElementModeIndication {
+    ElementMode(Valid<ElementModeSyntax>),
+    ElementModeViewIndication(Valid<ElementModeViewIndicationSyntax>),
+}
+impl Valid<ElementModeIndicationSyntax> {
+    pub fn alternative(&self) -> ValidElementModeIndication {
+        match self.inner() {
+            ElementModeIndicationSyntax::ElementMode(inner) => {
+                ValidElementModeIndication::ElementMode(Valid::new_unchecked(inner.clone()))
+            }
+            ElementModeIndicationSyntax::ElementModeViewIndication(inner) => {
+                ValidElementModeIndication::ElementModeViewIndication(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidElementModeViewIndication {
+    ElementRecordModeViewIndication(Valid<ElementRecordModeViewIndicationSyntax>),
+    ElementArrayModeViewIndication(Valid<ElementArrayModeViewIndicationSyntax>),
+}
+impl Valid<ElementModeViewIndicationSyntax> {
+    pub fn alternative(&self) -> ValidElementModeViewIndication {
+        match self.inner() {
+            ElementModeViewIndicationSyntax::ElementRecordModeViewIndication(inner) => {
+                ValidElementModeViewIndication::ElementRecordModeViewIndication(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+            ElementModeViewIndicationSyntax::ElementArrayModeViewIndication(inner) => {
+                ValidElementModeViewIndication::ElementArrayModeViewIndication(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+        }
+    }
+}
+impl Valid<ElementRecordModeViewIndicationSyntax> {
+    pub fn view_token(&self) -> SyntaxToken {
+        self.inner().view_token().expect("node must be valid")
+    }
+    pub fn name(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    }
+}
 #[derive(Debug, Clone)]
 pub enum ValidElementResolution {
     ArrayElementResolution(Valid<ResolutionIndicationSyntax>),
@@ -1744,6 +1889,18 @@ impl Valid<ElseExpressionSyntax> {
         Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
     }
 }
+impl Valid<ElseExpressionOrUnaffectedSyntax> {
+    pub fn else_token(&self) -> SyntaxToken {
+        self.inner().else_token().expect("node must be valid")
+    }
+    pub fn expression_or_unaffected(&self) -> Valid<ExpressionOrUnaffectedSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .expression_or_unaffected()
+                .expect("node must be valid"),
+        )
+    }
+}
 impl Valid<ElseWaveformSyntax> {
     pub fn else_token(&self) -> SyntaxToken {
         self.inner().else_token().expect("node must be valid")
@@ -1764,6 +1921,21 @@ impl Valid<ElseWhenExpressionSyntax> {
     }
     pub fn condition(&self) -> Valid<ExpressionSyntax> {
         Valid::new_unchecked(self.inner().condition().expect("node must be valid"))
+    }
+}
+impl Valid<ElseWhenExpressionOrUnaffectedSyntax> {
+    pub fn else_token(&self) -> SyntaxToken {
+        self.inner().else_token().expect("node must be valid")
+    }
+    pub fn expression_or_unaffected(&self) -> Valid<ExpressionOrUnaffectedSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .expression_or_unaffected()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn when_clause(&self) -> Valid<WhenClauseSyntax> {
+        Valid::new_unchecked(self.inner().when_clause().expect("node must be valid"))
     }
 }
 impl Valid<ElseWhenWaveformSyntax> {
@@ -1899,6 +2071,7 @@ pub enum ValidEntityDeclarativeItem {
     PackageInstantiationDeclarationItem(Valid<PackageInstantiationDeclarationItemSyntax>),
     TypeDeclaration(Valid<TypeDeclarationSyntax>),
     SubtypeDeclaration(Valid<SubtypeDeclarationSyntax>),
+    ModeViewDeclaration(Valid<ModeViewDeclarationSyntax>),
     ConstantDeclaration(Valid<ConstantDeclarationSyntax>),
     SignalDeclaration(Valid<SignalDeclarationSyntax>),
     VariableDeclaration(Valid<VariableDeclarationSyntax>),
@@ -1947,6 +2120,9 @@ impl Valid<EntityDeclarativeItemSyntax> {
             }
             EntityDeclarativeItemSyntax::SubtypeDeclaration(inner) => {
                 ValidEntityDeclarativeItem::SubtypeDeclaration(Valid::new_unchecked(inner.clone()))
+            }
+            EntityDeclarativeItemSyntax::ModeViewDeclaration(inner) => {
+                ValidEntityDeclarativeItem::ModeViewDeclaration(Valid::new_unchecked(inner.clone()))
             }
             EntityDeclarativeItemSyntax::ConstantDeclaration(inner) => {
                 ValidEntityDeclarativeItem::ConstantDeclaration(Valid::new_unchecked(inner.clone()))
@@ -2224,6 +2400,25 @@ impl Valid<ExpressionListSyntax> {
         self.inner().comma_token()
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidExpressionOrUnaffected {
+    Expression(Valid<ExpressionSyntax>),
+    UnaffectedExpression(Valid<UnaffectedExpressionSyntax>),
+}
+impl Valid<ExpressionOrUnaffectedSyntax> {
+    pub fn alternative(&self) -> ValidExpressionOrUnaffected {
+        match self.inner() {
+            ExpressionOrUnaffectedSyntax::Expression(inner) => {
+                ValidExpressionOrUnaffected::Expression(Valid::new_unchecked(inner.clone()))
+            }
+            ExpressionOrUnaffectedSyntax::UnaffectedExpression(inner) => {
+                ValidExpressionOrUnaffected::UnaffectedExpression(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+        }
+    }
+}
 impl Valid<ExternalConstantNameSyntax> {
     pub fn lt_lt_token(&self) -> SyntaxToken {
         self.inner().lt_lt_token().expect("node must be valid")
@@ -2241,10 +2436,10 @@ impl Valid<ExternalConstantNameSyntax> {
     pub fn colon_token(&self) -> SyntaxToken {
         self.inner().colon_token().expect("node must be valid")
     }
-    pub fn subtype_indication(&self) -> Valid<SubtypeIndicationSyntax> {
+    pub fn interface_type_indication(&self) -> Valid<InterfaceTypeIndicationSyntax> {
         Valid::new_unchecked(
             self.inner()
-                .subtype_indication()
+                .interface_type_indication()
                 .expect("node must be valid"),
         )
     }
@@ -2311,10 +2506,10 @@ impl Valid<ExternalSignalNameSyntax> {
     pub fn colon_token(&self) -> SyntaxToken {
         self.inner().colon_token().expect("node must be valid")
     }
-    pub fn subtype_indication(&self) -> Valid<SubtypeIndicationSyntax> {
+    pub fn interface_type_indication(&self) -> Valid<InterfaceTypeIndicationSyntax> {
         Valid::new_unchecked(
             self.inner()
-                .subtype_indication()
+                .interface_type_indication()
                 .expect("node must be valid"),
         )
     }
@@ -2339,10 +2534,10 @@ impl Valid<ExternalVariableNameSyntax> {
     pub fn colon_token(&self) -> SyntaxToken {
         self.inner().colon_token().expect("node must be valid")
     }
-    pub fn subtype_indication(&self) -> Valid<SubtypeIndicationSyntax> {
+    pub fn interface_type_indication(&self) -> Valid<InterfaceTypeIndicationSyntax> {
         Valid::new_unchecked(
             self.inner()
-                .subtype_indication()
+                .interface_type_indication()
                 .expect("node must be valid"),
         )
     }
@@ -2374,6 +2569,21 @@ impl Valid<FileDeclarationSyntax> {
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+impl Valid<FileIncompleteTypeDefinitionSyntax> {
+    pub fn file_token(&self) -> SyntaxToken {
+        self.inner().file_token().expect("node must be valid")
+    }
+    pub fn of_token(&self) -> SyntaxToken {
+        self.inner().of_token().expect("node must be valid")
+    }
+    pub fn incomplete_type_mark(&self) -> Valid<IncompleteTypeMarkSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .incomplete_type_mark()
+                .expect("node must be valid"),
+        )
     }
 }
 impl Valid<FileOpenInformationSyntax> {
@@ -2408,6 +2618,20 @@ impl Valid<FileTypeDefinitionSyntax> {
     }
     pub fn type_mark(&self) -> Valid<NameSyntax> {
         Valid::new_unchecked(self.inner().type_mark().expect("node must be valid"))
+    }
+}
+impl Valid<FloatingIncompleteTypeDefinitionSyntax> {
+    pub fn range_token(&self) -> SyntaxToken {
+        self.inner().range_token().expect("node must be valid")
+    }
+    pub fn lhs_box(&self) -> Valid<LhsBoxSyntax> {
+        Valid::new_unchecked(self.inner().lhs_box().expect("node must be valid"))
+    }
+    pub fn dot_token(&self) -> SyntaxToken {
+        self.inner().dot_token().expect("node must be valid")
+    }
+    pub fn rhs_box(&self) -> Valid<RhsBoxSyntax> {
+        Valid::new_unchecked(self.inner().rhs_box().expect("node must be valid"))
     }
 }
 impl Valid<ForGeneratePreambleSyntax> {
@@ -2462,13 +2686,21 @@ impl Valid<ForSchemeSyntax> {
     }
 }
 impl Valid<FormalSyntax> {
-    pub fn formal_part(&self) -> Valid<NameSyntax> {
+    pub fn formal_part(&self) -> Valid<FormalPartSyntax> {
         Valid::new_unchecked(self.inner().formal_part().expect("node must be valid"))
     }
     pub fn right_arrow_token(&self) -> SyntaxToken {
         self.inner()
             .right_arrow_token()
             .expect("node must be valid")
+    }
+}
+impl Valid<FormalPartSyntax> {
+    pub fn name(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    }
+    pub fn signature(&self) -> Option<Valid<SignatureSyntax>> {
+        self.inner().signature().map(Valid::new_unchecked)
     }
 }
 impl Valid<FullTypeDeclarationSyntax> {
@@ -2506,6 +2738,9 @@ impl Valid<FunctionSpecificationSyntax> {
     }
     pub fn return_token(&self) -> SyntaxToken {
         self.inner().return_token().expect("node must be valid")
+    }
+    pub fn return_identifier(&self) -> Option<Valid<ReturnIdentifierSyntax>> {
+        self.inner().return_identifier().map(Valid::new_unchecked)
     }
     pub fn type_mark(&self) -> Valid<NameSyntax> {
         Valid::new_unchecked(self.inner().type_mark().expect("node must be valid"))
@@ -2867,6 +3102,27 @@ impl Valid<IfStatementPreambleSyntax> {
         self.inner().then_token().expect("node must be valid")
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidIncompleteSubtypeIndication {
+    SubtypeIndication(Valid<SubtypeIndicationSyntax>),
+    UnspecifiedTypeIndication(Valid<UnspecifiedTypeIndicationSyntax>),
+}
+impl Valid<IncompleteSubtypeIndicationSyntax> {
+    pub fn alternative(&self) -> ValidIncompleteSubtypeIndication {
+        match self.inner() {
+            IncompleteSubtypeIndicationSyntax::SubtypeIndication(inner) => {
+                ValidIncompleteSubtypeIndication::SubtypeIndication(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            IncompleteSubtypeIndicationSyntax::UnspecifiedTypeIndication(inner) => {
+                ValidIncompleteSubtypeIndication::UnspecifiedTypeIndication(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+        }
+    }
+}
 impl Valid<IncompleteTypeDeclarationSyntax> {
     pub fn type_token(&self) -> SyntaxToken {
         self.inner().type_token().expect("node must be valid")
@@ -2876,6 +3132,88 @@ impl Valid<IncompleteTypeDeclarationSyntax> {
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidIncompleteTypeDefinition {
+    PrivateIncompleteTypeDefinition(Valid<PrivateIncompleteTypeDefinitionSyntax>),
+    ScalarIncompleteTypeDefinition(Valid<ScalarIncompleteTypeDefinitionSyntax>),
+    DiscreteIncompleteTypeDefinition(Valid<DiscreteIncompleteTypeDefinitionSyntax>),
+    IntegerIncompleteTypeDefinition(Valid<IntegerIncompleteTypeDefinitionSyntax>),
+    PhysicalIncompleteTypeDefinition(Valid<PhysicalIncompleteTypeDefinitionSyntax>),
+    FloatingIncompleteTypeDefinition(Valid<FloatingIncompleteTypeDefinitionSyntax>),
+    ArrayIncompleteTypeDefinition(Valid<ArrayIncompleteTypeDefinitionSyntax>),
+    AccessIncompleteTypeDefinition(Valid<AccessIncompleteTypeDefinitionSyntax>),
+    FileIncompleteTypeDefinition(Valid<FileIncompleteTypeDefinitionSyntax>),
+}
+impl Valid<IncompleteTypeDefinitionSyntax> {
+    pub fn alternative(&self) -> ValidIncompleteTypeDefinition {
+        match self.inner() {
+            IncompleteTypeDefinitionSyntax::PrivateIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::PrivateIncompleteTypeDefinition(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+            IncompleteTypeDefinitionSyntax::ScalarIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::ScalarIncompleteTypeDefinition(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            IncompleteTypeDefinitionSyntax::DiscreteIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::DiscreteIncompleteTypeDefinition(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+            IncompleteTypeDefinitionSyntax::IntegerIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::IntegerIncompleteTypeDefinition(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+            IncompleteTypeDefinitionSyntax::PhysicalIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::PhysicalIncompleteTypeDefinition(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+            IncompleteTypeDefinitionSyntax::FloatingIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::FloatingIncompleteTypeDefinition(
+                    Valid::new_unchecked(inner.clone()),
+                )
+            }
+            IncompleteTypeDefinitionSyntax::ArrayIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::ArrayIncompleteTypeDefinition(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            IncompleteTypeDefinitionSyntax::AccessIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::AccessIncompleteTypeDefinition(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            IncompleteTypeDefinitionSyntax::FileIncompleteTypeDefinition(inner) => {
+                ValidIncompleteTypeDefinition::FileIncompleteTypeDefinition(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidIncompleteTypeMark {
+    TypeMark(Valid<NameSyntax>),
+    UnspecifiedTypeIndication(Valid<UnspecifiedTypeIndicationSyntax>),
+}
+impl Valid<IncompleteTypeMarkSyntax> {
+    pub fn alternative(&self) -> ValidIncompleteTypeMark {
+        match self.inner() {
+            IncompleteTypeMarkSyntax::TypeMark(inner) => {
+                ValidIncompleteTypeMark::TypeMark(Valid::new_unchecked(inner.clone()))
+            }
+            IncompleteTypeMarkSyntax::UnspecifiedTypeIndication(inner) => {
+                ValidIncompleteTypeMark::UnspecifiedTypeIndication(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+        }
     }
 }
 impl Valid<IndexConstraintSyntax> {
@@ -2924,8 +3262,12 @@ impl Valid<InitialValueSyntax> {
     pub fn colon_eq_token(&self) -> SyntaxToken {
         self.inner().colon_eq_token().expect("node must be valid")
     }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn conditional_expression(&self) -> Valid<ConditionalExpressionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .conditional_expression()
+                .expect("node must be valid"),
+        )
     }
 }
 impl Valid<InstantiatedComponentSyntax> {
@@ -3016,11 +3358,19 @@ impl Valid<InstantiationListOthersSyntax> {
         self.inner().others_token().expect("node must be valid")
     }
 }
+impl Valid<IntegerIncompleteTypeDefinitionSyntax> {
+    pub fn range_token(&self) -> SyntaxToken {
+        self.inner().range_token().expect("node must be valid")
+    }
+    pub fn box_token(&self) -> SyntaxToken {
+        self.inner().box_token().expect("node must be valid")
+    }
+}
 #[derive(Debug, Clone)]
 pub enum ValidInterfaceDeclaration {
     InterfaceObjectDeclaration(Valid<InterfaceObjectDeclarationSyntax>),
     InterfaceFileDeclaration(Valid<InterfaceFileDeclarationSyntax>),
-    InterfaceTypeDeclaration(Valid<InterfaceIncompleteTypeDeclarationSyntax>),
+    InterfaceTypeDeclaration(Valid<InterfaceTypeDeclarationSyntax>),
     InterfaceSubprogramDeclaration(Valid<InterfaceSubprogramDeclarationSyntax>),
     InterfacePackageDeclaration(Valid<InterfacePackageDeclarationSyntax>),
 }
@@ -3053,6 +3403,16 @@ impl Valid<InterfaceDeclarationSyntax> {
                 ))
             }
         }
+    }
+}
+impl Valid<InterfaceElementListSyntax> {
+    pub fn interface_elements(
+        &self,
+    ) -> impl Iterator<Item = Valid<InterfaceDeclarationSyntax>> + use<'_> {
+        self.inner().interface_elements().map(Valid::new_unchecked)
+    }
+    pub fn semi_colon_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.inner().semi_colon_token()
     }
 }
 impl Valid<InterfaceFileDeclarationSyntax> {
@@ -3093,21 +3453,15 @@ impl Valid<InterfaceFunctionSpecificationSyntax> {
         Valid::new_unchecked(self.inner().type_mark().expect("node must be valid"))
     }
 }
-impl Valid<InterfaceIncompleteTypeDeclarationSyntax> {
-    pub fn type_token(&self) -> SyntaxToken {
-        self.inner().type_token().expect("node must be valid")
-    }
-    pub fn identifier_token(&self) -> SyntaxToken {
-        self.inner().identifier_token().expect("node must be valid")
-    }
-}
 impl Valid<InterfaceListSyntax> {
-    pub fn interface_elements(
-        &self,
-    ) -> impl Iterator<Item = Valid<InterfaceDeclarationSyntax>> + use<'_> {
-        self.inner().interface_elements().map(Valid::new_unchecked)
+    pub fn interface_element_list(&self) -> Valid<InterfaceElementListSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .interface_element_list()
+                .expect("node must be valid"),
+        )
     }
-    pub fn semi_colon_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
         self.inner().semi_colon_token()
     }
 }
@@ -3121,21 +3475,8 @@ impl Valid<InterfaceObjectDeclarationSyntax> {
     pub fn colon_token(&self) -> SyntaxToken {
         self.inner().colon_token().expect("node must be valid")
     }
-    pub fn mode(&self) -> Option<ModeSyntax> {
-        self.inner().mode()
-    }
-    pub fn subtype_indication(&self) -> Valid<SubtypeIndicationSyntax> {
-        Valid::new_unchecked(
-            self.inner()
-                .subtype_indication()
-                .expect("node must be valid"),
-        )
-    }
-    pub fn bus_token(&self) -> Option<SyntaxToken> {
-        self.inner().bus_token()
-    }
-    pub fn initial_value(&self) -> Option<Valid<InitialValueSyntax>> {
-        self.inner().initial_value().map(Valid::new_unchecked)
+    pub fn mode_indication(&self) -> Valid<ModeIndicationSyntax> {
+        Valid::new_unchecked(self.inner().mode_indication().expect("node must be valid"))
     }
 }
 impl Valid<InterfacePackageDeclarationSyntax> {
@@ -3303,6 +3644,50 @@ impl Valid<InterfaceSubprogramSpecificationSyntax> {
         }
     }
 }
+impl Valid<InterfaceTypeDeclarationSyntax> {
+    pub fn type_token(&self) -> SyntaxToken {
+        self.inner().type_token().expect("node must be valid")
+    }
+    pub fn identifier_token(&self) -> SyntaxToken {
+        self.inner().identifier_token().expect("node must be valid")
+    }
+    pub fn interface_type_definition(&self) -> Option<Valid<InterfaceTypeDefinitionSyntax>> {
+        self.inner()
+            .interface_type_definition()
+            .map(Valid::new_unchecked)
+    }
+}
+impl Valid<InterfaceTypeDefinitionSyntax> {
+    pub fn is_token(&self) -> SyntaxToken {
+        self.inner().is_token().expect("node must be valid")
+    }
+    pub fn incomplete_type_definition(&self) -> Valid<IncompleteTypeDefinitionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .incomplete_type_definition()
+                .expect("node must be valid"),
+        )
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidInterfaceTypeIndication {
+    SubtypeIndication(Valid<SubtypeIndicationSyntax>),
+    UnspecifiedTypeIndication(Valid<UnspecifiedTypeIndicationSyntax>),
+}
+impl Valid<InterfaceTypeIndicationSyntax> {
+    pub fn alternative(&self) -> ValidInterfaceTypeIndication {
+        match self.inner() {
+            InterfaceTypeIndicationSyntax::SubtypeIndication(inner) => {
+                ValidInterfaceTypeIndication::SubtypeIndication(Valid::new_unchecked(inner.clone()))
+            }
+            InterfaceTypeIndicationSyntax::UnspecifiedTypeIndication(inner) => {
+                ValidInterfaceTypeIndication::UnspecifiedTypeIndication(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+        }
+    }
+}
 #[derive(Debug, Clone)]
 pub enum ValidIterationScheme {
     WhileScheme(Valid<WhileSchemeSyntax>),
@@ -3318,6 +3703,11 @@ impl Valid<IterationSchemeSyntax> {
                 ValidIterationScheme::ForScheme(Valid::new_unchecked(inner.clone()))
             }
         }
+    }
+}
+impl Valid<LhsBoxSyntax> {
+    pub fn box_token(&self) -> SyntaxToken {
+        self.inner().box_token().expect("node must be valid")
     }
 }
 impl Valid<LibraryClauseSyntax> {
@@ -3411,6 +3801,136 @@ impl Valid<LoopStatementPreambleSyntax> {
         self.inner().loop_token().expect("node must be valid")
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidModeIndication {
+    SimpleModeIndication(Valid<SimpleModeIndicationSyntax>),
+    ModeViewIndication(Valid<ModeViewIndicationSyntax>),
+}
+impl Valid<ModeIndicationSyntax> {
+    pub fn alternative(&self) -> ValidModeIndication {
+        match self.inner() {
+            ModeIndicationSyntax::SimpleModeIndication(inner) => {
+                ValidModeIndication::SimpleModeIndication(Valid::new_unchecked(inner.clone()))
+            }
+            ModeIndicationSyntax::ModeViewIndication(inner) => {
+                ValidModeIndication::ModeViewIndication(Valid::new_unchecked(inner.clone()))
+            }
+        }
+    }
+}
+impl Valid<ModeViewDeclarationSyntax> {
+    pub fn mode_view_declaration_preamble(&self) -> Valid<ModeViewDeclarationPreambleSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .mode_view_declaration_preamble()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn mode_view_element_definitions(
+        &self,
+    ) -> impl Iterator<Item = Valid<ModeViewElementDefinitionSyntax>> + use<'_> {
+        self.inner()
+            .mode_view_element_definitions()
+            .map(Valid::new_unchecked)
+    }
+    pub fn mode_view_declaration_epilogue(&self) -> Valid<ModeViewDeclarationEpilogueSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .mode_view_declaration_epilogue()
+                .expect("node must be valid"),
+        )
+    }
+}
+impl Valid<ModeViewDeclarationEpilogueSyntax> {
+    pub fn end_token(&self) -> SyntaxToken {
+        self.inner().end_token().expect("node must be valid")
+    }
+    pub fn view_token(&self) -> SyntaxToken {
+        self.inner().view_token().expect("node must be valid")
+    }
+    pub fn simple_name(&self) -> Option<SyntaxToken> {
+        self.inner().simple_name()
+    }
+    pub fn semi_colon_token(&self) -> SyntaxToken {
+        self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+impl Valid<ModeViewDeclarationPreambleSyntax> {
+    pub fn view_token(&self) -> SyntaxToken {
+        self.inner().view_token().expect("node must be valid")
+    }
+    pub fn identifier_token(&self) -> SyntaxToken {
+        self.inner().identifier_token().expect("node must be valid")
+    }
+    pub fn of_token(&self) -> SyntaxToken {
+        self.inner().of_token().expect("node must be valid")
+    }
+    pub fn subtype_indication(&self) -> Valid<SubtypeIndicationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .subtype_indication()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn is_token(&self) -> SyntaxToken {
+        self.inner().is_token().expect("node must be valid")
+    }
+}
+impl Valid<ModeViewElementDefinitionSyntax> {
+    pub fn record_element_list(&self) -> Valid<RecordElementListSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .record_element_list()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn colon_token(&self) -> SyntaxToken {
+        self.inner().colon_token().expect("node must be valid")
+    }
+    pub fn element_mode_indication(&self) -> Valid<ElementModeIndicationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .element_mode_indication()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn semi_colon_token(&self) -> SyntaxToken {
+        self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidModeViewIndication {
+    RecordModeViewIndication(Valid<RecordModeViewIndicationSyntax>),
+    ArrayModeViewIndication(Valid<ArrayModeViewIndicationSyntax>),
+}
+impl Valid<ModeViewIndicationSyntax> {
+    pub fn alternative(&self) -> ValidModeViewIndication {
+        match self.inner() {
+            ModeViewIndicationSyntax::RecordModeViewIndication(inner) => {
+                ValidModeViewIndication::RecordModeViewIndication(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            ModeViewIndicationSyntax::ArrayModeViewIndication(inner) => {
+                ValidModeViewIndication::ArrayModeViewIndication(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+        }
+    }
+}
+impl Valid<ModeViewSubtypeSyntax> {
+    pub fn of_token(&self) -> SyntaxToken {
+        self.inner().of_token().expect("node must be valid")
+    }
+    pub fn subtype_indication(&self) -> Valid<SubtypeIndicationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .subtype_indication()
+                .expect("node must be valid"),
+        )
+    }
+}
 impl Valid<NameSyntax> {
     pub fn prefix(&self) -> Valid<PrefixSyntax> {
         Valid::new_unchecked(self.inner().prefix().expect("node must be valid"))
@@ -3450,6 +3970,8 @@ pub enum ValidNameTail {
     SelectedName(Valid<SelectedNameSyntax>),
     ParenthesizedName(Valid<ParenthesizedNameSyntax>),
     AttributeName(Valid<AttributeNameSyntax>),
+    GenericMapAspect(Valid<GenericMapAspectSyntax>),
+    ParameterMapAspect(Valid<ParameterMapAspectSyntax>),
 }
 impl Valid<NameTailSyntax> {
     pub fn alternative(&self) -> ValidNameTail {
@@ -3462,6 +3984,12 @@ impl Valid<NameTailSyntax> {
             }
             NameTailSyntax::AttributeName(inner) => {
                 ValidNameTail::AttributeName(Valid::new_unchecked(inner.clone()))
+            }
+            NameTailSyntax::GenericMapAspect(inner) => {
+                ValidNameTail::GenericMapAspect(Valid::new_unchecked(inner.clone()))
+            }
+            NameTailSyntax::ParameterMapAspect(inner) => {
+                ValidNameTail::ParameterMapAspect(Valid::new_unchecked(inner.clone()))
             }
         }
     }
@@ -3714,6 +4242,7 @@ pub enum ValidPackageDeclarativeItem {
     PackageInstantiationDeclarationItem(Valid<PackageInstantiationDeclarationItemSyntax>),
     TypeDeclaration(Valid<TypeDeclarationSyntax>),
     SubtypeDeclaration(Valid<SubtypeDeclarationSyntax>),
+    ModeViewDeclaration(Valid<ModeViewDeclarationSyntax>),
     ConstantDeclaration(Valid<ConstantDeclarationSyntax>),
     SignalDeclaration(Valid<SignalDeclarationSyntax>),
     VariableDeclaration(Valid<VariableDeclarationSyntax>),
@@ -3755,6 +4284,11 @@ impl Valid<PackageDeclarativeItemSyntax> {
             }
             PackageDeclarativeItemSyntax::SubtypeDeclaration(inner) => {
                 ValidPackageDeclarativeItem::SubtypeDeclaration(Valid::new_unchecked(inner.clone()))
+            }
+            PackageDeclarativeItemSyntax::ModeViewDeclaration(inner) => {
+                ValidPackageDeclarativeItem::ModeViewDeclaration(Valid::new_unchecked(
+                    inner.clone(),
+                ))
             }
             PackageDeclarativeItemSyntax::ConstantDeclaration(inner) => {
                 ValidPackageDeclarativeItem::ConstantDeclaration(Valid::new_unchecked(
@@ -3935,6 +4469,23 @@ impl Valid<ParameterListSyntax> {
         )
     }
 }
+impl Valid<ParameterMapAspectSyntax> {
+    pub fn parameter_token(&self) -> SyntaxToken {
+        self.inner().parameter_token().expect("node must be valid")
+    }
+    pub fn map_token(&self) -> SyntaxToken {
+        self.inner().map_token().expect("node must be valid")
+    }
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn association_list(&self) -> Valid<AssociationListSyntax> {
+        Valid::new_unchecked(self.inner().association_list().expect("node must be valid"))
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+}
 impl Valid<ParameterSpecificationSyntax> {
     pub fn identifier_token(&self) -> SyntaxToken {
         self.inner().identifier_token().expect("node must be valid")
@@ -3989,12 +4540,10 @@ impl Valid<ParenthesizedExpressionOrAggregateSyntax> {
     pub fn left_par_token(&self) -> SyntaxToken {
         self.inner().left_par_token().expect("node must be valid")
     }
-    pub fn element_association_list(&self) -> Valid<ElementAssociationListSyntax> {
-        Valid::new_unchecked(
-            self.inner()
-                .element_association_list()
-                .expect("node must be valid"),
-        )
+    pub fn element_association_list(&self) -> Option<Valid<ElementAssociationListSyntax>> {
+        self.inner()
+            .element_association_list()
+            .map(Valid::new_unchecked)
     }
     pub fn right_par_token(&self) -> SyntaxToken {
         self.inner().right_par_token().expect("node must be valid")
@@ -4061,6 +4610,14 @@ impl Valid<PathnameElementSyntax> {
             .map(Valid::new_unchecked)
     }
 }
+impl Valid<PhysicalIncompleteTypeDefinitionSyntax> {
+    pub fn units_token(&self) -> SyntaxToken {
+        self.inner().units_token().expect("node must be valid")
+    }
+    pub fn box_token(&self) -> SyntaxToken {
+        self.inner().box_token().expect("node must be valid")
+    }
+}
 impl Valid<PhysicalLiteralSyntax> {
     pub fn abstract_literal_token(&self) -> Option<SyntaxToken> {
         self.inner().abstract_literal_token()
@@ -4102,6 +4659,20 @@ impl Valid<PhysicalTypeDefinitionEpilogueSyntax> {
     }
     pub fn simple_name(&self) -> Option<SyntaxToken> {
         self.inner().simple_name()
+    }
+}
+impl Valid<PlainReturnStatementSyntax> {
+    pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
+        self.inner().stmt_label().map(Valid::new_unchecked)
+    }
+    pub fn return_token(&self) -> SyntaxToken {
+        self.inner().return_token().expect("node must be valid")
+    }
+    pub fn when_clause(&self) -> Option<Valid<WhenClauseSyntax>> {
+        self.inner().when_clause().map(Valid::new_unchecked)
+    }
+    pub fn semi_colon_token(&self) -> SyntaxToken {
+        self.inner().semi_colon_token().expect("node must be valid")
     }
 }
 impl Valid<PortClauseSyntax> {
@@ -4217,6 +4788,23 @@ impl Valid<PrimaryUnitPackageDeclarationSyntax> {
         Valid::new_unchecked(
             self.inner()
                 .package_declaration()
+                .expect("node must be valid"),
+        )
+    }
+}
+impl Valid<PrivateIncompleteTypeDefinitionSyntax> {
+    pub fn private_token(&self) -> SyntaxToken {
+        self.inner().private_token().expect("node must be valid")
+    }
+}
+impl Valid<PrivateVariableDeclarationSyntax> {
+    pub fn private_token(&self) -> SyntaxToken {
+        self.inner().private_token().expect("node must be valid")
+    }
+    pub fn variable_declaration(&self) -> Valid<VariableDeclarationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .variable_declaration()
                 .expect("node must be valid"),
         )
     }
@@ -4621,6 +5209,11 @@ impl Valid<ProtectedTypeDeclarationSyntax> {
                 .expect("node must be valid"),
         )
     }
+    pub fn protected_type_header(&self) -> Option<Valid<ProtectedTypeHeaderSyntax>> {
+        self.inner()
+            .protected_type_header()
+            .map(Valid::new_unchecked)
+    }
     pub fn protected_type_declarative_part(
         &self,
     ) -> Option<Valid<ProtectedTypeDeclarativePartSyntax>> {
@@ -4655,6 +5248,8 @@ pub enum ValidProtectedTypeDeclarativeItem {
     SubprogramInstantiationDeclaration(Valid<SubprogramInstantiationDeclarationSyntax>),
     AttributeSpecification(Valid<AttributeSpecificationSyntax>),
     UseClauseDeclaration(Valid<UseClauseDeclarationSyntax>),
+    PrivateVariableDeclaration(Valid<PrivateVariableDeclarationSyntax>),
+    AliasDeclaration(Valid<AliasDeclarationSyntax>),
 }
 impl Valid<ProtectedTypeDeclarativeItemSyntax> {
     pub fn alternative(&self) -> ValidProtectedTypeDeclarativeItem {
@@ -4676,6 +5271,16 @@ impl Valid<ProtectedTypeDeclarativeItemSyntax> {
             }
             ProtectedTypeDeclarativeItemSyntax::UseClauseDeclaration(inner) => {
                 ValidProtectedTypeDeclarativeItem::UseClauseDeclaration(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            ProtectedTypeDeclarativeItemSyntax::PrivateVariableDeclaration(inner) => {
+                ValidProtectedTypeDeclarativeItem::PrivateVariableDeclaration(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            ProtectedTypeDeclarativeItemSyntax::AliasDeclaration(inner) => {
+                ValidProtectedTypeDeclarativeItem::AliasDeclaration(Valid::new_unchecked(
                     inner.clone(),
                 ))
             }
@@ -4708,6 +5313,29 @@ impl Valid<ProtectedTypeDefinitionSyntax> {
                 ValidProtectedTypeDefinition::ProtectedTypeBody(Valid::new_unchecked(inner.clone()))
             }
         }
+    }
+}
+impl Valid<ProtectedTypeHeaderSyntax> {
+    pub fn generic_clause(&self) -> Valid<GenericClauseSyntax> {
+        Valid::new_unchecked(self.inner().generic_clause().expect("node must be valid"))
+    }
+    pub fn generic_map(&self) -> Option<Valid<GenericMapSyntax>> {
+        self.inner().generic_map().map(Valid::new_unchecked)
+    }
+}
+impl Valid<ProtectedTypeInstantiationDefinitionSyntax> {
+    pub fn new_token(&self) -> SyntaxToken {
+        self.inner().new_token().expect("node must be valid")
+    }
+    pub fn subtype_indication(&self) -> Valid<SubtypeIndicationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .subtype_indication()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn generic_map_aspect(&self) -> Option<Valid<GenericMapAspectSyntax>> {
+        self.inner().generic_map_aspect().map(Valid::new_unchecked)
     }
 }
 impl Valid<QualifiedExpressionSyntax> {
@@ -4744,6 +5372,14 @@ impl Valid<RecordElementDeclarationsSyntax> {
             .map(Valid::new_unchecked)
     }
 }
+impl Valid<RecordElementListSyntax> {
+    pub fn simple_names(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.inner().simple_names()
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.inner().comma_token()
+    }
+}
 impl Valid<RecordElementResolutionSyntax> {
     pub fn simple_name(&self) -> SyntaxToken {
         self.inner().simple_name().expect("node must be valid")
@@ -4754,6 +5390,17 @@ impl Valid<RecordElementResolutionSyntax> {
                 .resolution_indication()
                 .expect("node must be valid"),
         )
+    }
+}
+impl Valid<RecordModeViewIndicationSyntax> {
+    pub fn view_token(&self) -> SyntaxToken {
+        self.inner().view_token().expect("node must be valid")
+    }
+    pub fn name(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    }
+    pub fn mode_view_subtype(&self) -> Option<Valid<ModeViewSubtypeSyntax>> {
+        self.inner().mode_view_subtype().map(Valid::new_unchecked)
     }
 }
 impl Valid<RecordResolutionSyntax> {
@@ -4785,12 +5432,10 @@ impl Valid<RecordTypeDefinitionSyntax> {
                 .expect("node must be valid"),
         )
     }
-    pub fn record_element_declarations(&self) -> Valid<RecordElementDeclarationsSyntax> {
-        Valid::new_unchecked(
-            self.inner()
-                .record_element_declarations()
-                .expect("node must be valid"),
-        )
+    pub fn record_element_declarations(&self) -> Option<Valid<RecordElementDeclarationsSyntax>> {
+        self.inner()
+            .record_element_declarations()
+            .map(Valid::new_unchecked)
     }
     pub fn record_type_definition_epilogue(&self) -> Valid<RecordTypeDefinitionEpilogueSyntax> {
         Valid::new_unchecked(
@@ -4878,18 +5523,29 @@ impl Valid<ResolutionIndicationSyntax> {
         }
     }
 }
+impl Valid<ReturnIdentifierSyntax> {
+    pub fn identifier_token(&self) -> SyntaxToken {
+        self.inner().identifier_token().expect("node must be valid")
+    }
+    pub fn of_token(&self) -> SyntaxToken {
+        self.inner().of_token().expect("node must be valid")
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidReturnStatement {
+    PlainReturnStatement(Valid<PlainReturnStatementSyntax>),
+    ValueReturnStatement(Valid<ValueReturnStatementSyntax>),
+}
 impl Valid<ReturnStatementSyntax> {
-    pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
-        self.inner().stmt_label().map(Valid::new_unchecked)
-    }
-    pub fn return_token(&self) -> SyntaxToken {
-        self.inner().return_token().expect("node must be valid")
-    }
-    pub fn expression(&self) -> Option<Valid<ExpressionSyntax>> {
-        self.inner().expression().map(Valid::new_unchecked)
-    }
-    pub fn semi_colon_token(&self) -> SyntaxToken {
-        self.inner().semi_colon_token().expect("node must be valid")
+    pub fn alternative(&self) -> ValidReturnStatement {
+        match self.inner() {
+            ReturnStatementSyntax::PlainReturnStatement(inner) => {
+                ValidReturnStatement::PlainReturnStatement(Valid::new_unchecked(inner.clone()))
+            }
+            ReturnStatementSyntax::ValueReturnStatement(inner) => {
+                ValidReturnStatement::ValueReturnStatement(Valid::new_unchecked(inner.clone()))
+            }
+        }
     }
 }
 impl Valid<ReturnTypeSyntax> {
@@ -4898,6 +5554,16 @@ impl Valid<ReturnTypeSyntax> {
     }
     pub fn type_mark(&self) -> Valid<NameSyntax> {
         Valid::new_unchecked(self.inner().type_mark().expect("node must be valid"))
+    }
+}
+impl Valid<RhsBoxSyntax> {
+    pub fn box_token(&self) -> SyntaxToken {
+        self.inner().box_token().expect("node must be valid")
+    }
+}
+impl Valid<ScalarIncompleteTypeDefinitionSyntax> {
+    pub fn box_token(&self) -> SyntaxToken {
+        self.inner().box_token().expect("node must be valid")
     }
 }
 #[derive(Debug, Clone)]
@@ -5170,6 +5836,86 @@ impl Valid<SequenceOfStatementsSyntax> {
             .map(Valid::new_unchecked)
     }
 }
+impl Valid<SequentialBlockDeclarativePartSyntax> {
+    pub fn process_declarative_items(
+        &self,
+    ) -> impl Iterator<Item = Valid<ProcessDeclarativeItemSyntax>> + use<'_> {
+        self.inner()
+            .process_declarative_items()
+            .map(Valid::new_unchecked)
+    }
+}
+impl Valid<SequentialBlockEpilogueSyntax> {
+    pub fn end_token(&self) -> SyntaxToken {
+        self.inner().end_token().expect("node must be valid")
+    }
+    pub fn block_token(&self) -> Option<SyntaxToken> {
+        self.inner().block_token()
+    }
+    pub fn label(&self) -> Option<SyntaxToken> {
+        self.inner().label()
+    }
+    pub fn semi_colon_token(&self) -> SyntaxToken {
+        self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+impl Valid<SequentialBlockPreambleSyntax> {
+    pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
+        self.inner().stmt_label().map(Valid::new_unchecked)
+    }
+    pub fn block_token(&self) -> SyntaxToken {
+        self.inner().block_token().expect("node must be valid")
+    }
+    pub fn is_token(&self) -> Option<SyntaxToken> {
+        self.inner().is_token()
+    }
+}
+impl Valid<SequentialBlockStatementSyntax> {
+    pub fn sequential_block_preamble(&self) -> Valid<SequentialBlockPreambleSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .sequential_block_preamble()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn sequential_block_declarative_part(
+        &self,
+    ) -> Option<Valid<SequentialBlockDeclarativePartSyntax>> {
+        self.inner()
+            .sequential_block_declarative_part()
+            .map(Valid::new_unchecked)
+    }
+    pub fn declaration_statement_separator(&self) -> Valid<DeclarationStatementSeparatorSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .declaration_statement_separator()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn sequential_block_statement_part(
+        &self,
+    ) -> Option<Valid<SequentialBlockStatementPartSyntax>> {
+        self.inner()
+            .sequential_block_statement_part()
+            .map(Valid::new_unchecked)
+    }
+    pub fn sequential_block_epilogue(&self) -> Valid<SequentialBlockEpilogueSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .sequential_block_epilogue()
+                .expect("node must be valid"),
+        )
+    }
+}
+impl Valid<SequentialBlockStatementPartSyntax> {
+    pub fn sequential_statements(
+        &self,
+    ) -> impl Iterator<Item = Valid<SequentialStatementSyntax>> + use<'_> {
+        self.inner()
+            .sequential_statements()
+            .map(Valid::new_unchecked)
+    }
+}
 #[derive(Debug, Clone)]
 pub enum ValidSequentialStatement {
     WaitStatement(Valid<WaitStatementSyntax>),
@@ -5185,6 +5931,7 @@ pub enum ValidSequentialStatement {
     ExitStatement(Valid<ExitStatementSyntax>),
     ReturnStatement(Valid<ReturnStatementSyntax>),
     NullStatement(Valid<NullStatementSyntax>),
+    SequentialBlockStatement(Valid<SequentialBlockStatementSyntax>),
 }
 impl Valid<SequentialStatementSyntax> {
     pub fn alternative(&self) -> ValidSequentialStatement {
@@ -5233,6 +5980,11 @@ impl Valid<SequentialStatementSyntax> {
             }
             SequentialStatementSyntax::NullStatement(inner) => {
                 ValidSequentialStatement::NullStatement(Valid::new_unchecked(inner.clone()))
+            }
+            SequentialStatementSyntax::SequentialBlockStatement(inner) => {
+                ValidSequentialStatement::SequentialBlockStatement(Valid::new_unchecked(
+                    inner.clone(),
+                ))
             }
         }
     }
@@ -5394,11 +6146,35 @@ impl Valid<SimpleForceAssignmentSyntax> {
     pub fn force_mode(&self) -> Option<ForceModeSyntax> {
         self.inner().force_mode()
     }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn conditional_or_unaffected_expression(
+        &self,
+    ) -> Valid<ConditionalOrUnaffectedExpressionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .conditional_or_unaffected_expression()
+                .expect("node must be valid"),
+        )
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+impl Valid<SimpleModeIndicationSyntax> {
+    pub fn mode(&self) -> Option<ModeSyntax> {
+        self.inner().mode()
+    }
+    pub fn interface_type_indication(&self) -> Valid<InterfaceTypeIndicationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .interface_type_indication()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn bus_token(&self) -> Option<SyntaxToken> {
+        self.inner().bus_token()
+    }
+    pub fn initial_value(&self) -> Option<Valid<InitialValueSyntax>> {
+        self.inner().initial_value().map(Valid::new_unchecked)
     }
 }
 impl Valid<SimpleReleaseAssignmentSyntax> {
@@ -5458,8 +6234,14 @@ impl Valid<SimpleVariableAssignmentSyntax> {
     pub fn colon_eq_token(&self) -> SyntaxToken {
         self.inner().colon_eq_token().expect("node must be valid")
     }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn conditional_or_unaffected_expression(
+        &self,
+    ) -> Valid<ConditionalOrUnaffectedExpressionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .conditional_or_unaffected_expression()
+                .expect("node must be valid"),
+        )
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
@@ -5737,8 +6519,8 @@ impl Valid<SubprogramInstantiationDeclarationPreambleSyntax> {
     pub fn subprogram_kind(&self) -> SubprogramKindSyntax {
         self.inner().subprogram_kind().expect("node must be valid")
     }
-    pub fn identifier_token(&self) -> SyntaxToken {
-        self.inner().identifier_token().expect("node must be valid")
+    pub fn designator(&self) -> DesignatorSyntax {
+        self.inner().designator().expect("node must be valid")
     }
     pub fn is_token(&self) -> SyntaxToken {
         self.inner().is_token().expect("node must be valid")
@@ -5868,6 +6650,7 @@ pub enum ValidTypeDefinition {
     AccessTypeDefinition(Valid<AccessTypeDefinitionSyntax>),
     FileTypeDefinition(Valid<FileTypeDefinitionSyntax>),
     ProtectedTypeDefinition(Valid<ProtectedTypeDefinitionSyntax>),
+    ProtectedTypeInstantiationDefinition(Valid<ProtectedTypeInstantiationDefinitionSyntax>),
 }
 impl Valid<TypeDefinitionSyntax> {
     pub fn alternative(&self) -> ValidTypeDefinition {
@@ -5887,6 +6670,11 @@ impl Valid<TypeDefinitionSyntax> {
             TypeDefinitionSyntax::ProtectedTypeDefinition(inner) => {
                 ValidTypeDefinition::ProtectedTypeDefinition(Valid::new_unchecked(inner.clone()))
             }
+            TypeDefinitionSyntax::ProtectedTypeInstantiationDefinition(inner) => {
+                ValidTypeDefinition::ProtectedTypeInstantiationDefinition(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
         }
     }
 }
@@ -5896,6 +6684,11 @@ impl Valid<TypeMarkListSyntax> {
     }
     pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
         self.inner().comma_token()
+    }
+}
+impl Valid<UnaffectedExpressionSyntax> {
+    pub fn unaffected_token(&self) -> SyntaxToken {
+        self.inner().unaffected_token().expect("node must be valid")
     }
 }
 impl Valid<UnaffectedWaveformSyntax> {
@@ -5958,6 +6751,21 @@ impl Valid<UnitDeclarationsSyntax> {
             .map(Valid::new_unchecked)
     }
 }
+impl Valid<UnspecifiedTypeIndicationSyntax> {
+    pub fn type_token(&self) -> SyntaxToken {
+        self.inner().type_token().expect("node must be valid")
+    }
+    pub fn is_token(&self) -> SyntaxToken {
+        self.inner().is_token().expect("node must be valid")
+    }
+    pub fn incomplete_type_definition(&self) -> Valid<IncompleteTypeDefinitionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .incomplete_type_definition()
+                .expect("node must be valid"),
+        )
+    }
+}
 impl Valid<UpLevelSyntax> {
     pub fn circ_token(&self) -> SyntaxToken {
         self.inner().circ_token().expect("node must be valid")
@@ -5987,10 +6795,29 @@ impl Valid<UseClauseDeclarationSyntax> {
         Valid::new_unchecked(self.inner().use_clause().expect("node must be valid"))
     }
 }
+impl Valid<ValueReturnStatementSyntax> {
+    pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
+        self.inner().stmt_label().map(Valid::new_unchecked)
+    }
+    pub fn return_token(&self) -> SyntaxToken {
+        self.inner().return_token().expect("node must be valid")
+    }
+    pub fn conditional_or_unaffected_expression(
+        &self,
+    ) -> Valid<ConditionalOrUnaffectedExpressionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .conditional_or_unaffected_expression()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn semi_colon_token(&self) -> SyntaxToken {
+        self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
 #[derive(Debug, Clone)]
 pub enum ValidVariableAssignmentStatement {
     SimpleVariableAssignment(Valid<SimpleVariableAssignmentSyntax>),
-    ConditionalVariableAssignment(Valid<ConditionalVariableAssignmentSyntax>),
     SelectedVariableAssignment(Valid<SelectedVariableAssignmentSyntax>),
 }
 impl Valid<VariableAssignmentStatementSyntax> {
@@ -6000,11 +6827,6 @@ impl Valid<VariableAssignmentStatementSyntax> {
                 ValidVariableAssignmentStatement::SimpleVariableAssignment(Valid::new_unchecked(
                     inner.clone(),
                 ))
-            }
-            VariableAssignmentStatementSyntax::ConditionalVariableAssignment(inner) => {
-                ValidVariableAssignmentStatement::ConditionalVariableAssignment(
-                    Valid::new_unchecked(inner.clone()),
-                )
             }
             VariableAssignmentStatementSyntax::SelectedVariableAssignment(inner) => {
                 ValidVariableAssignmentStatement::SelectedVariableAssignment(Valid::new_unchecked(
@@ -6033,6 +6855,9 @@ impl Valid<VariableDeclarationSyntax> {
                 .subtype_indication()
                 .expect("node must be valid"),
         )
+    }
+    pub fn generic_map_aspect(&self) -> Option<Valid<GenericMapAspectSyntax>> {
+        self.inner().generic_map_aspect().map(Valid::new_unchecked)
     }
     pub fn initial_value(&self) -> Option<Valid<InitialValueSyntax>> {
         self.inner().initial_value().map(Valid::new_unchecked)
@@ -6141,6 +6966,42 @@ impl Valid<WhenClauseSyntax> {
         Valid::new_unchecked(self.inner().condition().expect("node must be valid"))
     }
 }
+impl Valid<WhenElseExpressionSyntax> {
+    pub fn when_expression(&self) -> Valid<WhenExpressionSyntax> {
+        Valid::new_unchecked(self.inner().when_expression().expect("node must be valid"))
+    }
+    pub fn else_when_expressions(
+        &self,
+    ) -> impl Iterator<Item = Valid<ElseWhenExpressionSyntax>> + use<'_> {
+        self.inner()
+            .else_when_expressions()
+            .map(Valid::new_unchecked)
+    }
+    pub fn else_expression(&self) -> Valid<ElseExpressionSyntax> {
+        Valid::new_unchecked(self.inner().else_expression().expect("node must be valid"))
+    }
+}
+impl Valid<WhenElseOrUnaffectedExpressionSyntax> {
+    pub fn when_expression_or_unaffected(&self) -> Valid<WhenExpressionOrUnaffectedSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .when_expression_or_unaffected()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn else_when_expression_or_unaffecteds(
+        &self,
+    ) -> impl Iterator<Item = Valid<ElseWhenExpressionOrUnaffectedSyntax>> + use<'_> {
+        self.inner()
+            .else_when_expression_or_unaffecteds()
+            .map(Valid::new_unchecked)
+    }
+    pub fn else_expression_or_unaffected(&self) -> Option<Valid<ElseExpressionOrUnaffectedSyntax>> {
+        self.inner()
+            .else_expression_or_unaffected()
+            .map(Valid::new_unchecked)
+    }
+}
 impl Valid<WhenExpressionSyntax> {
     pub fn expression(&self) -> Valid<ExpressionSyntax> {
         Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
@@ -6150,6 +7011,18 @@ impl Valid<WhenExpressionSyntax> {
     }
     pub fn condition(&self) -> Valid<ExpressionSyntax> {
         Valid::new_unchecked(self.inner().condition().expect("node must be valid"))
+    }
+}
+impl Valid<WhenExpressionOrUnaffectedSyntax> {
+    pub fn expression_or_unaffected(&self) -> Valid<ExpressionOrUnaffectedSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .expression_or_unaffected()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn when_clause(&self) -> Valid<WhenClauseSyntax> {
+        Valid::new_unchecked(self.inner().when_clause().expect("node must be valid"))
     }
 }
 impl Valid<WhenWaveformSyntax> {

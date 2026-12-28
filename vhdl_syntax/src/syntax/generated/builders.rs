@@ -42,15 +42,57 @@ impl From<AbsolutePathnameBuilder> for AbsolutePathnameSyntax {
         value.build()
     }
 }
+pub struct AccessIncompleteTypeDefinitionBuilder {
+    access_token: Token,
+    incomplete_subtype_indication: IncompleteSubtypeIndicationSyntax,
+}
+impl AccessIncompleteTypeDefinitionBuilder {
+    pub fn new(
+        incomplete_subtype_indication: impl Into<IncompleteSubtypeIndicationSyntax>,
+    ) -> Self {
+        Self {
+            access_token: Kw::Access.canonical_token(),
+            incomplete_subtype_indication: incomplete_subtype_indication.into(),
+        }
+    }
+    pub fn with_access_token(mut self, t: impl Into<Token>) -> Self {
+        self.access_token = t.into();
+        self
+    }
+    pub fn with_access_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.access_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_incomplete_subtype_indication(
+        mut self,
+        n: impl Into<IncompleteSubtypeIndicationSyntax>,
+    ) -> Self {
+        self.incomplete_subtype_indication = n.into();
+        self
+    }
+    pub fn build(self) -> AccessIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.access_token)
+            .push_node(self.incomplete_subtype_indication)
+            .finish()
+    }
+}
+impl From<AccessIncompleteTypeDefinitionBuilder> for AccessIncompleteTypeDefinitionSyntax {
+    fn from(value: AccessIncompleteTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct AccessTypeDefinitionBuilder {
     access_token: Token,
     subtype_indication: SubtypeIndicationSyntax,
+    generic_map_aspect: Option<GenericMapAspectSyntax>,
 }
 impl AccessTypeDefinitionBuilder {
     pub fn new(subtype_indication: impl Into<SubtypeIndicationSyntax>) -> Self {
         Self {
             access_token: Kw::Access.canonical_token(),
             subtype_indication: subtype_indication.into(),
+            generic_map_aspect: None,
         }
     }
     pub fn with_access_token(mut self, t: impl Into<Token>) -> Self {
@@ -65,10 +107,15 @@ impl AccessTypeDefinitionBuilder {
         self.subtype_indication = n.into();
         self
     }
+    pub fn with_generic_map_aspect(mut self, n: impl Into<GenericMapAspectSyntax>) -> Self {
+        self.generic_map_aspect = Some(n.into());
+        self
+    }
     pub fn build(self) -> AccessTypeDefinitionSyntax {
         RawNodeBuilder::new()
             .push_token(self.access_token)
             .push_node(self.subtype_indication)
+            .push_opt_node(self.generic_map_aspect)
             .finish()
     }
 }
@@ -116,20 +163,25 @@ impl From<ActualPartBuilder> for ActualPartSyntax {
     }
 }
 pub struct ActualPartExpressionBuilder {
-    expression: ExpressionSyntax,
+    conditional_expression: ConditionalExpressionSyntax,
 }
 impl ActualPartExpressionBuilder {
-    pub fn new(expression: impl Into<ExpressionSyntax>) -> Self {
+    pub fn new(conditional_expression: impl Into<ConditionalExpressionSyntax>) -> Self {
         Self {
-            expression: expression.into(),
+            conditional_expression: conditional_expression.into(),
         }
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
+    pub fn with_conditional_expression(
+        mut self,
+        n: impl Into<ConditionalExpressionSyntax>,
+    ) -> Self {
+        self.conditional_expression = n.into();
         self
     }
     pub fn build(self) -> ActualPartExpressionSyntax {
-        RawNodeBuilder::new().push_node(self.expression).finish()
+        RawNodeBuilder::new()
+            .push_node(self.conditional_expression)
+            .finish()
     }
 }
 impl From<ActualPartExpressionBuilder> for ActualPartExpressionSyntax {
@@ -742,6 +794,154 @@ impl From<ArchitectureStatementPartBuilder> for ArchitectureStatementPartSyntax 
         value.build()
     }
 }
+pub struct ArrayIncompleteTypeDefinitionBuilder {
+    array_token: Token,
+    left_par_token: Token,
+    array_index_incomplete_type_list: ArrayIndexIncompleteTypeListSyntax,
+    right_par_token: Token,
+    of_token: Token,
+    incomplete_subtype_indication: IncompleteSubtypeIndicationSyntax,
+}
+impl ArrayIncompleteTypeDefinitionBuilder {
+    pub fn new(
+        array_index_incomplete_type_list: impl Into<ArrayIndexIncompleteTypeListSyntax>,
+        incomplete_subtype_indication: impl Into<IncompleteSubtypeIndicationSyntax>,
+    ) -> Self {
+        Self {
+            array_token: Kw::Array.canonical_token(),
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            array_index_incomplete_type_list: array_index_incomplete_type_list.into(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+            of_token: Kw::Of.canonical_token(),
+            incomplete_subtype_indication: incomplete_subtype_indication.into(),
+        }
+    }
+    pub fn with_array_token(mut self, t: impl Into<Token>) -> Self {
+        self.array_token = t.into();
+        self
+    }
+    pub fn with_array_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.array_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
+        self
+    }
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_array_index_incomplete_type_list(
+        mut self,
+        n: impl Into<ArrayIndexIncompleteTypeListSyntax>,
+    ) -> Self {
+        self.array_index_incomplete_type_list = n.into();
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_of_token(mut self, t: impl Into<Token>) -> Self {
+        self.of_token = t.into();
+        self
+    }
+    pub fn with_of_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.of_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_incomplete_subtype_indication(
+        mut self,
+        n: impl Into<IncompleteSubtypeIndicationSyntax>,
+    ) -> Self {
+        self.incomplete_subtype_indication = n.into();
+        self
+    }
+    pub fn build(self) -> ArrayIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.array_token)
+            .push_token(self.left_par_token)
+            .push_node(self.array_index_incomplete_type_list)
+            .push_token(self.right_par_token)
+            .push_token(self.of_token)
+            .push_node(self.incomplete_subtype_indication)
+            .finish()
+    }
+}
+impl From<ArrayIncompleteTypeDefinitionBuilder> for ArrayIncompleteTypeDefinitionSyntax {
+    fn from(value: ArrayIncompleteTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ArrayModeViewIndicationBuilder {
+    view_token: Token,
+    left_par_token: Token,
+    name: NameSyntax,
+    right_par_token: Token,
+    mode_view_subtype: Option<ModeViewSubtypeSyntax>,
+}
+impl ArrayModeViewIndicationBuilder {
+    pub fn new(name: impl Into<NameSyntax>) -> Self {
+        Self {
+            view_token: Kw::View.canonical_token(),
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            name: name.into(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+            mode_view_subtype: None,
+        }
+    }
+    pub fn with_view_token(mut self, t: impl Into<Token>) -> Self {
+        self.view_token = t.into();
+        self
+    }
+    pub fn with_view_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.view_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
+        self
+    }
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_name(mut self, n: impl Into<NameSyntax>) -> Self {
+        self.name = n.into();
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_mode_view_subtype(mut self, n: impl Into<ModeViewSubtypeSyntax>) -> Self {
+        self.mode_view_subtype = Some(n.into());
+        self
+    }
+    pub fn build(self) -> ArrayModeViewIndicationSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.view_token)
+            .push_token(self.left_par_token)
+            .push_node(self.name)
+            .push_token(self.right_par_token)
+            .push_opt_node(self.mode_view_subtype)
+            .finish()
+    }
+}
+impl From<ArrayModeViewIndicationBuilder> for ArrayModeViewIndicationSyntax {
+    fn from(value: ArrayModeViewIndicationBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct AssertionBuilder {
     assert_token: Token,
     condition: ExpressionSyntax,
@@ -983,14 +1183,14 @@ pub struct AttributeSpecificationBuilder {
     of_token: Token,
     entity_specification: EntitySpecificationSyntax,
     is_token: Token,
-    expression: ExpressionSyntax,
+    conditional_expression: ConditionalExpressionSyntax,
     semi_colon_token: Token,
 }
 impl AttributeSpecificationBuilder {
     pub fn new(
         identifier_token: impl Into<crate::builder::Identifier>,
         entity_specification: impl Into<EntitySpecificationSyntax>,
-        expression: impl Into<ExpressionSyntax>,
+        conditional_expression: impl Into<ConditionalExpressionSyntax>,
     ) -> Self {
         Self {
             attribute_token: Kw::Attribute.canonical_token(),
@@ -998,7 +1198,7 @@ impl AttributeSpecificationBuilder {
             of_token: Kw::Of.canonical_token(),
             entity_specification: entity_specification.into(),
             is_token: Kw::Is.canonical_token(),
-            expression: expression.into(),
+            conditional_expression: conditional_expression.into(),
             semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
         }
     }
@@ -1038,8 +1238,11 @@ impl AttributeSpecificationBuilder {
         self.is_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
+    pub fn with_conditional_expression(
+        mut self,
+        n: impl Into<ConditionalExpressionSyntax>,
+    ) -> Self {
+        self.conditional_expression = n.into();
         self
     }
     pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
@@ -1057,7 +1260,7 @@ impl AttributeSpecificationBuilder {
             .push_token(self.of_token)
             .push_node(self.entity_specification)
             .push_token(self.is_token)
-            .push_node(self.expression)
+            .push_node(self.conditional_expression)
             .push_token(self.semi_colon_token)
             .finish()
     }
@@ -2335,7 +2538,7 @@ impl From<ComponentDeclarationBuilder> for ComponentDeclarationSyntax {
 }
 pub struct ComponentDeclarationEpilogueBuilder {
     end_token: Token,
-    component_token: Token,
+    component_token: Option<Token>,
     simple_name: Option<Token>,
     semi_colon_token: Token,
 }
@@ -2348,7 +2551,7 @@ impl ComponentDeclarationEpilogueBuilder {
     pub fn new() -> Self {
         Self {
             end_token: Kw::End.canonical_token(),
-            component_token: Kw::Component.canonical_token(),
+            component_token: None,
             simple_name: None,
             semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
         }
@@ -2362,11 +2565,14 @@ impl ComponentDeclarationEpilogueBuilder {
         self
     }
     pub fn with_component_token(mut self, t: impl Into<Token>) -> Self {
-        self.component_token = t.into();
+        self.component_token = Some(t.into());
         self
     }
     pub fn with_component_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.component_token.set_leading_trivia(trivia);
+        let tok = self
+            .component_token
+            .get_or_insert_with(|| Kw::Component.canonical_token());
+        tok.set_leading_trivia(trivia);
         self
     }
     pub fn with_simple_name(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
@@ -2390,7 +2596,7 @@ impl ComponentDeclarationEpilogueBuilder {
     pub fn build(self) -> ComponentDeclarationEpilogueSyntax {
         RawNodeBuilder::new()
             .push_token(self.end_token)
-            .push_token(self.component_token)
+            .push_opt_token(self.component_token)
             .push_opt_token(self.simple_name)
             .push_token(self.semi_colon_token)
             .finish()
@@ -3080,195 +3286,7 @@ impl From<ConditionClauseBuilder> for ConditionClauseSyntax {
         value.build()
     }
 }
-pub struct ConditionalExpressionsBuilder {
-    when_expression: WhenExpressionSyntax,
-    else_when_expressions: Vec<ElseWhenExpressionSyntax>,
-    else_expression: Option<ElseExpressionSyntax>,
-}
-impl ConditionalExpressionsBuilder {
-    pub fn new(when_expression: impl Into<WhenExpressionSyntax>) -> Self {
-        Self {
-            when_expression: when_expression.into(),
-            else_when_expressions: Vec::new(),
-            else_expression: None,
-        }
-    }
-    pub fn with_when_expression(mut self, n: impl Into<WhenExpressionSyntax>) -> Self {
-        self.when_expression = n.into();
-        self
-    }
-    pub fn add_else_when_expressions(mut self, n: impl Into<ElseWhenExpressionSyntax>) -> Self {
-        self.else_when_expressions.push(n.into());
-        self
-    }
-    pub fn with_else_expression(mut self, n: impl Into<ElseExpressionSyntax>) -> Self {
-        self.else_expression = Some(n.into());
-        self
-    }
-    pub fn build(self) -> ConditionalExpressionsSyntax {
-        RawNodeBuilder::new()
-            .push_node(self.when_expression)
-            .push_nodes(self.else_when_expressions)
-            .push_opt_node(self.else_expression)
-            .finish()
-    }
-}
-impl From<ConditionalExpressionsBuilder> for ConditionalExpressionsSyntax {
-    fn from(value: ConditionalExpressionsBuilder) -> Self {
-        value.build()
-    }
-}
-pub struct ConditionalForceAssignmentBuilder {
-    stmt_label: Option<StmtLabelSyntax>,
-    target: TargetSyntax,
-    lte_token: Token,
-    force_token: Token,
-    force_mode: Option<ForceModeToken>,
-    conditional_expressions: ConditionalExpressionsSyntax,
-    semi_colon_token: Token,
-}
-impl ConditionalForceAssignmentBuilder {
-    pub fn new(
-        target: impl Into<TargetSyntax>,
-        conditional_expressions: impl Into<ConditionalExpressionsSyntax>,
-    ) -> Self {
-        Self {
-            stmt_label: None,
-            target: target.into(),
-            lte_token: TokenKind::LTE.canonical_token().unwrap(),
-            force_token: Kw::Force.canonical_token(),
-            force_mode: None,
-            conditional_expressions: conditional_expressions.into(),
-            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
-        }
-    }
-    pub fn with_stmt_label(mut self, n: impl Into<StmtLabelSyntax>) -> Self {
-        self.stmt_label = Some(n.into());
-        self
-    }
-    pub fn with_target(mut self, n: impl Into<TargetSyntax>) -> Self {
-        self.target = n.into();
-        self
-    }
-    pub fn with_lte_token(mut self, t: impl Into<Token>) -> Self {
-        self.lte_token = t.into();
-        self
-    }
-    pub fn with_lte_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.lte_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn with_force_token(mut self, t: impl Into<Token>) -> Self {
-        self.force_token = t.into();
-        self
-    }
-    pub fn with_force_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.force_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn with_force_mode(mut self, n: impl Into<ForceModeToken>) -> Self {
-        self.force_mode = Some(n.into());
-        self
-    }
-    pub fn with_conditional_expressions(
-        mut self,
-        n: impl Into<ConditionalExpressionsSyntax>,
-    ) -> Self {
-        self.conditional_expressions = n.into();
-        self
-    }
-    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
-        self.semi_colon_token = t.into();
-        self
-    }
-    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.semi_colon_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn build(self) -> ConditionalForceAssignmentSyntax {
-        RawNodeBuilder::new()
-            .push_opt_node(self.stmt_label)
-            .push_node(self.target)
-            .push_token(self.lte_token)
-            .push_token(self.force_token)
-            .push_opt_token(self.force_mode.map(|t| t.0))
-            .push_node(self.conditional_expressions)
-            .push_token(self.semi_colon_token)
-            .finish()
-    }
-}
-impl From<ConditionalForceAssignmentBuilder> for ConditionalForceAssignmentSyntax {
-    fn from(value: ConditionalForceAssignmentBuilder) -> Self {
-        value.build()
-    }
-}
-pub struct ConditionalVariableAssignmentBuilder {
-    stmt_label: Option<StmtLabelSyntax>,
-    target: TargetSyntax,
-    colon_eq_token: Token,
-    conditional_expressions: ConditionalExpressionsSyntax,
-    semi_colon_token: Token,
-}
-impl ConditionalVariableAssignmentBuilder {
-    pub fn new(
-        target: impl Into<TargetSyntax>,
-        conditional_expressions: impl Into<ConditionalExpressionsSyntax>,
-    ) -> Self {
-        Self {
-            stmt_label: None,
-            target: target.into(),
-            colon_eq_token: TokenKind::ColonEq.canonical_token().unwrap(),
-            conditional_expressions: conditional_expressions.into(),
-            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
-        }
-    }
-    pub fn with_stmt_label(mut self, n: impl Into<StmtLabelSyntax>) -> Self {
-        self.stmt_label = Some(n.into());
-        self
-    }
-    pub fn with_target(mut self, n: impl Into<TargetSyntax>) -> Self {
-        self.target = n.into();
-        self
-    }
-    pub fn with_colon_eq_token(mut self, t: impl Into<Token>) -> Self {
-        self.colon_eq_token = t.into();
-        self
-    }
-    pub fn with_colon_eq_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.colon_eq_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn with_conditional_expressions(
-        mut self,
-        n: impl Into<ConditionalExpressionsSyntax>,
-    ) -> Self {
-        self.conditional_expressions = n.into();
-        self
-    }
-    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
-        self.semi_colon_token = t.into();
-        self
-    }
-    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.semi_colon_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn build(self) -> ConditionalVariableAssignmentSyntax {
-        RawNodeBuilder::new()
-            .push_opt_node(self.stmt_label)
-            .push_node(self.target)
-            .push_token(self.colon_eq_token)
-            .push_node(self.conditional_expressions)
-            .push_token(self.semi_colon_token)
-            .finish()
-    }
-}
-impl From<ConditionalVariableAssignmentBuilder> for ConditionalVariableAssignmentSyntax {
-    fn from(value: ConditionalVariableAssignmentBuilder) -> Self {
-        value.build()
-    }
-}
-pub struct ConditionalWaveformAssignmentBuilder {
+pub struct ConditionalSignalAssignmentBuilder {
     stmt_label: Option<StmtLabelSyntax>,
     target: TargetSyntax,
     lte_token: Token,
@@ -3276,7 +3294,7 @@ pub struct ConditionalWaveformAssignmentBuilder {
     conditional_waveforms: ConditionalWaveformsSyntax,
     semi_colon_token: Token,
 }
-impl ConditionalWaveformAssignmentBuilder {
+impl ConditionalSignalAssignmentBuilder {
     pub fn new(
         target: impl Into<TargetSyntax>,
         conditional_waveforms: impl Into<ConditionalWaveformsSyntax>,
@@ -3322,7 +3340,7 @@ impl ConditionalWaveformAssignmentBuilder {
         self.semi_colon_token.set_leading_trivia(trivia);
         self
     }
-    pub fn build(self) -> ConditionalWaveformAssignmentSyntax {
+    pub fn build(self) -> ConditionalSignalAssignmentSyntax {
         RawNodeBuilder::new()
             .push_opt_node(self.stmt_label)
             .push_node(self.target)
@@ -3333,8 +3351,8 @@ impl ConditionalWaveformAssignmentBuilder {
             .finish()
     }
 }
-impl From<ConditionalWaveformAssignmentBuilder> for ConditionalWaveformAssignmentSyntax {
-    fn from(value: ConditionalWaveformAssignmentBuilder) -> Self {
+impl From<ConditionalSignalAssignmentBuilder> for ConditionalSignalAssignmentSyntax {
+    fn from(value: ConditionalSignalAssignmentBuilder) -> Self {
         value.build()
     }
 }
@@ -4155,29 +4173,144 @@ impl From<DisconnectionSpecificationBuilder> for DisconnectionSpecificationSynta
         value.build()
     }
 }
+pub struct DiscreteIncompleteTypeDefinitionBuilder {
+    left_par_token: Token,
+    box_token: Token,
+    right_par_token: Token,
+}
+impl Default for DiscreteIncompleteTypeDefinitionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl DiscreteIncompleteTypeDefinitionBuilder {
+    pub fn new() -> Self {
+        Self {
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            box_token: TokenKind::BOX.canonical_token().unwrap(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
+        self
+    }
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_box_token(mut self, t: impl Into<Token>) -> Self {
+        self.box_token = t.into();
+        self
+    }
+    pub fn with_box_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.box_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> DiscreteIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.left_par_token)
+            .push_token(self.box_token)
+            .push_token(self.right_par_token)
+            .finish()
+    }
+}
+impl From<DiscreteIncompleteTypeDefinitionBuilder> for DiscreteIncompleteTypeDefinitionSyntax {
+    fn from(value: DiscreteIncompleteTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ElementArrayModeViewIndicationBuilder {
+    view_token: Token,
+    left_par_token: Token,
+    name: NameSyntax,
+    right_par_token: Token,
+}
+impl ElementArrayModeViewIndicationBuilder {
+    pub fn new(name: impl Into<NameSyntax>) -> Self {
+        Self {
+            view_token: Kw::View.canonical_token(),
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            name: name.into(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_view_token(mut self, t: impl Into<Token>) -> Self {
+        self.view_token = t.into();
+        self
+    }
+    pub fn with_view_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.view_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
+        self
+    }
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_name(mut self, n: impl Into<NameSyntax>) -> Self {
+        self.name = n.into();
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ElementArrayModeViewIndicationSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.view_token)
+            .push_token(self.left_par_token)
+            .push_node(self.name)
+            .push_token(self.right_par_token)
+            .finish()
+    }
+}
+impl From<ElementArrayModeViewIndicationBuilder> for ElementArrayModeViewIndicationSyntax {
+    fn from(value: ElementArrayModeViewIndicationBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct ElementAssociationBuilder {
     element_choices: Option<ElementChoicesSyntax>,
-    expression: ExpressionSyntax,
+    conditional_expression: ConditionalExpressionSyntax,
 }
 impl ElementAssociationBuilder {
-    pub fn new(expression: impl Into<ExpressionSyntax>) -> Self {
+    pub fn new(conditional_expression: impl Into<ConditionalExpressionSyntax>) -> Self {
         Self {
             element_choices: None,
-            expression: expression.into(),
+            conditional_expression: conditional_expression.into(),
         }
     }
     pub fn with_element_choices(mut self, n: impl Into<ElementChoicesSyntax>) -> Self {
         self.element_choices = Some(n.into());
         self
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
+    pub fn with_conditional_expression(
+        mut self,
+        n: impl Into<ConditionalExpressionSyntax>,
+    ) -> Self {
+        self.conditional_expression = n.into();
         self
     }
     pub fn build(self) -> ElementAssociationSyntax {
         RawNodeBuilder::new()
             .push_opt_node(self.element_choices)
-            .push_node(self.expression)
+            .push_node(self.conditional_expression)
             .finish()
     }
 }
@@ -4280,6 +4413,61 @@ impl From<ElementDeclarationBuilder> for ElementDeclarationSyntax {
         value.build()
     }
 }
+pub struct ElementModeBuilder {
+    mode: ModeToken,
+}
+impl ElementModeBuilder {
+    pub fn new(mode: impl Into<ModeToken>) -> Self {
+        Self { mode: mode.into() }
+    }
+    pub fn with_mode(mut self, n: impl Into<ModeToken>) -> Self {
+        self.mode = n.into();
+        self
+    }
+    pub fn build(self) -> ElementModeSyntax {
+        RawNodeBuilder::new().push_token(self.mode.0).finish()
+    }
+}
+impl From<ElementModeBuilder> for ElementModeSyntax {
+    fn from(value: ElementModeBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ElementRecordModeViewIndicationBuilder {
+    view_token: Token,
+    name: NameSyntax,
+}
+impl ElementRecordModeViewIndicationBuilder {
+    pub fn new(name: impl Into<NameSyntax>) -> Self {
+        Self {
+            view_token: Kw::View.canonical_token(),
+            name: name.into(),
+        }
+    }
+    pub fn with_view_token(mut self, t: impl Into<Token>) -> Self {
+        self.view_token = t.into();
+        self
+    }
+    pub fn with_view_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.view_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_name(mut self, n: impl Into<NameSyntax>) -> Self {
+        self.name = n.into();
+        self
+    }
+    pub fn build(self) -> ElementRecordModeViewIndicationSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.view_token)
+            .push_node(self.name)
+            .finish()
+    }
+}
+impl From<ElementRecordModeViewIndicationBuilder> for ElementRecordModeViewIndicationSyntax {
+    fn from(value: ElementRecordModeViewIndicationBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct ElementResolutionResolutionIndicationBuilder {
     element_resolution: ElementResolutionSyntax,
 }
@@ -4338,6 +4526,44 @@ impl ElseExpressionBuilder {
 }
 impl From<ElseExpressionBuilder> for ElseExpressionSyntax {
     fn from(value: ElseExpressionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ElseExpressionOrUnaffectedBuilder {
+    else_token: Token,
+    expression_or_unaffected: ExpressionOrUnaffectedSyntax,
+}
+impl ElseExpressionOrUnaffectedBuilder {
+    pub fn new(expression_or_unaffected: impl Into<ExpressionOrUnaffectedSyntax>) -> Self {
+        Self {
+            else_token: Kw::Else.canonical_token(),
+            expression_or_unaffected: expression_or_unaffected.into(),
+        }
+    }
+    pub fn with_else_token(mut self, t: impl Into<Token>) -> Self {
+        self.else_token = t.into();
+        self
+    }
+    pub fn with_else_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.else_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_expression_or_unaffected(
+        mut self,
+        n: impl Into<ExpressionOrUnaffectedSyntax>,
+    ) -> Self {
+        self.expression_or_unaffected = n.into();
+        self
+    }
+    pub fn build(self) -> ElseExpressionOrUnaffectedSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.else_token)
+            .push_node(self.expression_or_unaffected)
+            .finish()
+    }
+}
+impl From<ElseExpressionOrUnaffectedBuilder> for ElseExpressionOrUnaffectedSyntax {
+    fn from(value: ElseExpressionOrUnaffectedBuilder) -> Self {
         value.build()
     }
 }
@@ -4429,6 +4655,54 @@ impl ElseWhenExpressionBuilder {
 }
 impl From<ElseWhenExpressionBuilder> for ElseWhenExpressionSyntax {
     fn from(value: ElseWhenExpressionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ElseWhenExpressionOrUnaffectedBuilder {
+    else_token: Token,
+    expression_or_unaffected: ExpressionOrUnaffectedSyntax,
+    when_clause: WhenClauseSyntax,
+}
+impl ElseWhenExpressionOrUnaffectedBuilder {
+    pub fn new(
+        expression_or_unaffected: impl Into<ExpressionOrUnaffectedSyntax>,
+        when_clause: impl Into<WhenClauseSyntax>,
+    ) -> Self {
+        Self {
+            else_token: Kw::Else.canonical_token(),
+            expression_or_unaffected: expression_or_unaffected.into(),
+            when_clause: when_clause.into(),
+        }
+    }
+    pub fn with_else_token(mut self, t: impl Into<Token>) -> Self {
+        self.else_token = t.into();
+        self
+    }
+    pub fn with_else_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.else_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_expression_or_unaffected(
+        mut self,
+        n: impl Into<ExpressionOrUnaffectedSyntax>,
+    ) -> Self {
+        self.expression_or_unaffected = n.into();
+        self
+    }
+    pub fn with_when_clause(mut self, n: impl Into<WhenClauseSyntax>) -> Self {
+        self.when_clause = n.into();
+        self
+    }
+    pub fn build(self) -> ElseWhenExpressionOrUnaffectedSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.else_token)
+            .push_node(self.expression_or_unaffected)
+            .push_node(self.when_clause)
+            .finish()
+    }
+}
+impl From<ElseWhenExpressionOrUnaffectedBuilder> for ElseWhenExpressionOrUnaffectedSyntax {
+    fn from(value: ElseWhenExpressionOrUnaffectedBuilder) -> Self {
         value.build()
     }
 }
@@ -5272,20 +5546,20 @@ pub struct ExternalConstantNameBuilder {
     constant_token: Token,
     external_pathname: ExternalPathnameSyntax,
     colon_token: Token,
-    subtype_indication: SubtypeIndicationSyntax,
+    interface_type_indication: InterfaceTypeIndicationSyntax,
     gt_gt_token: Token,
 }
 impl ExternalConstantNameBuilder {
     pub fn new(
         external_pathname: impl Into<ExternalPathnameSyntax>,
-        subtype_indication: impl Into<SubtypeIndicationSyntax>,
+        interface_type_indication: impl Into<InterfaceTypeIndicationSyntax>,
     ) -> Self {
         Self {
             lt_lt_token: TokenKind::LtLt.canonical_token().unwrap(),
             constant_token: Kw::Constant.canonical_token(),
             external_pathname: external_pathname.into(),
             colon_token: TokenKind::Colon.canonical_token().unwrap(),
-            subtype_indication: subtype_indication.into(),
+            interface_type_indication: interface_type_indication.into(),
             gt_gt_token: TokenKind::GtGt.canonical_token().unwrap(),
         }
     }
@@ -5317,8 +5591,11 @@ impl ExternalConstantNameBuilder {
         self.colon_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_subtype_indication(mut self, n: impl Into<SubtypeIndicationSyntax>) -> Self {
-        self.subtype_indication = n.into();
+    pub fn with_interface_type_indication(
+        mut self,
+        n: impl Into<InterfaceTypeIndicationSyntax>,
+    ) -> Self {
+        self.interface_type_indication = n.into();
         self
     }
     pub fn with_gt_gt_token(mut self, t: impl Into<Token>) -> Self {
@@ -5335,7 +5612,7 @@ impl ExternalConstantNameBuilder {
             .push_token(self.constant_token)
             .push_node(self.external_pathname)
             .push_token(self.colon_token)
-            .push_node(self.subtype_indication)
+            .push_node(self.interface_type_indication)
             .push_token(self.gt_gt_token)
             .finish()
     }
@@ -5350,20 +5627,20 @@ pub struct ExternalSignalNameBuilder {
     signal_token: Token,
     external_pathname: ExternalPathnameSyntax,
     colon_token: Token,
-    subtype_indication: SubtypeIndicationSyntax,
+    interface_type_indication: InterfaceTypeIndicationSyntax,
     gt_gt_token: Token,
 }
 impl ExternalSignalNameBuilder {
     pub fn new(
         external_pathname: impl Into<ExternalPathnameSyntax>,
-        subtype_indication: impl Into<SubtypeIndicationSyntax>,
+        interface_type_indication: impl Into<InterfaceTypeIndicationSyntax>,
     ) -> Self {
         Self {
             lt_lt_token: TokenKind::LtLt.canonical_token().unwrap(),
             signal_token: Kw::Signal.canonical_token(),
             external_pathname: external_pathname.into(),
             colon_token: TokenKind::Colon.canonical_token().unwrap(),
-            subtype_indication: subtype_indication.into(),
+            interface_type_indication: interface_type_indication.into(),
             gt_gt_token: TokenKind::GtGt.canonical_token().unwrap(),
         }
     }
@@ -5395,8 +5672,11 @@ impl ExternalSignalNameBuilder {
         self.colon_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_subtype_indication(mut self, n: impl Into<SubtypeIndicationSyntax>) -> Self {
-        self.subtype_indication = n.into();
+    pub fn with_interface_type_indication(
+        mut self,
+        n: impl Into<InterfaceTypeIndicationSyntax>,
+    ) -> Self {
+        self.interface_type_indication = n.into();
         self
     }
     pub fn with_gt_gt_token(mut self, t: impl Into<Token>) -> Self {
@@ -5413,7 +5693,7 @@ impl ExternalSignalNameBuilder {
             .push_token(self.signal_token)
             .push_node(self.external_pathname)
             .push_token(self.colon_token)
-            .push_node(self.subtype_indication)
+            .push_node(self.interface_type_indication)
             .push_token(self.gt_gt_token)
             .finish()
     }
@@ -5428,20 +5708,20 @@ pub struct ExternalVariableNameBuilder {
     variable_token: Token,
     external_pathname: ExternalPathnameSyntax,
     colon_token: Token,
-    subtype_indication: SubtypeIndicationSyntax,
+    interface_type_indication: InterfaceTypeIndicationSyntax,
     gt_gt_token: Token,
 }
 impl ExternalVariableNameBuilder {
     pub fn new(
         external_pathname: impl Into<ExternalPathnameSyntax>,
-        subtype_indication: impl Into<SubtypeIndicationSyntax>,
+        interface_type_indication: impl Into<InterfaceTypeIndicationSyntax>,
     ) -> Self {
         Self {
             lt_lt_token: TokenKind::LtLt.canonical_token().unwrap(),
             variable_token: Kw::Variable.canonical_token(),
             external_pathname: external_pathname.into(),
             colon_token: TokenKind::Colon.canonical_token().unwrap(),
-            subtype_indication: subtype_indication.into(),
+            interface_type_indication: interface_type_indication.into(),
             gt_gt_token: TokenKind::GtGt.canonical_token().unwrap(),
         }
     }
@@ -5473,8 +5753,11 @@ impl ExternalVariableNameBuilder {
         self.colon_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_subtype_indication(mut self, n: impl Into<SubtypeIndicationSyntax>) -> Self {
-        self.subtype_indication = n.into();
+    pub fn with_interface_type_indication(
+        mut self,
+        n: impl Into<InterfaceTypeIndicationSyntax>,
+    ) -> Self {
+        self.interface_type_indication = n.into();
         self
     }
     pub fn with_gt_gt_token(mut self, t: impl Into<Token>) -> Self {
@@ -5491,7 +5774,7 @@ impl ExternalVariableNameBuilder {
             .push_token(self.variable_token)
             .push_node(self.external_pathname)
             .push_token(self.colon_token)
-            .push_node(self.subtype_indication)
+            .push_node(self.interface_type_indication)
             .push_token(self.gt_gt_token)
             .finish()
     }
@@ -5572,6 +5855,52 @@ impl FileDeclarationBuilder {
 }
 impl From<FileDeclarationBuilder> for FileDeclarationSyntax {
     fn from(value: FileDeclarationBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct FileIncompleteTypeDefinitionBuilder {
+    file_token: Token,
+    of_token: Token,
+    incomplete_type_mark: IncompleteTypeMarkSyntax,
+}
+impl FileIncompleteTypeDefinitionBuilder {
+    pub fn new(incomplete_type_mark: impl Into<IncompleteTypeMarkSyntax>) -> Self {
+        Self {
+            file_token: Kw::File.canonical_token(),
+            of_token: Kw::Of.canonical_token(),
+            incomplete_type_mark: incomplete_type_mark.into(),
+        }
+    }
+    pub fn with_file_token(mut self, t: impl Into<Token>) -> Self {
+        self.file_token = t.into();
+        self
+    }
+    pub fn with_file_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.file_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_of_token(mut self, t: impl Into<Token>) -> Self {
+        self.of_token = t.into();
+        self
+    }
+    pub fn with_of_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.of_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_incomplete_type_mark(mut self, n: impl Into<IncompleteTypeMarkSyntax>) -> Self {
+        self.incomplete_type_mark = n.into();
+        self
+    }
+    pub fn build(self) -> FileIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.file_token)
+            .push_token(self.of_token)
+            .push_node(self.incomplete_type_mark)
+            .finish()
+    }
+}
+impl From<FileIncompleteTypeDefinitionBuilder> for FileIncompleteTypeDefinitionSyntax {
+    fn from(value: FileIncompleteTypeDefinitionBuilder) -> Self {
         value.build()
     }
 }
@@ -5695,6 +6024,64 @@ impl FileTypeDefinitionBuilder {
 }
 impl From<FileTypeDefinitionBuilder> for FileTypeDefinitionSyntax {
     fn from(value: FileTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct FloatingIncompleteTypeDefinitionBuilder {
+    range_token: Token,
+    lhs_box: LhsBoxSyntax,
+    dot_token: Token,
+    rhs_box: RhsBoxSyntax,
+}
+impl Default for FloatingIncompleteTypeDefinitionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl FloatingIncompleteTypeDefinitionBuilder {
+    pub fn new() -> Self {
+        Self {
+            range_token: Kw::Range.canonical_token(),
+            lhs_box: LhsBoxBuilder::default().build(),
+            dot_token: TokenKind::Dot.canonical_token().unwrap(),
+            rhs_box: RhsBoxBuilder::default().build(),
+        }
+    }
+    pub fn with_range_token(mut self, t: impl Into<Token>) -> Self {
+        self.range_token = t.into();
+        self
+    }
+    pub fn with_range_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.range_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_lhs_box(mut self, n: impl Into<LhsBoxSyntax>) -> Self {
+        self.lhs_box = n.into();
+        self
+    }
+    pub fn with_dot_token(mut self, t: impl Into<Token>) -> Self {
+        self.dot_token = t.into();
+        self
+    }
+    pub fn with_dot_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.dot_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_rhs_box(mut self, n: impl Into<RhsBoxSyntax>) -> Self {
+        self.rhs_box = n.into();
+        self
+    }
+    pub fn build(self) -> FloatingIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.range_token)
+            .push_node(self.lhs_box)
+            .push_token(self.dot_token)
+            .push_node(self.rhs_box)
+            .finish()
+    }
+}
+impl From<FloatingIncompleteTypeDefinitionBuilder> for FloatingIncompleteTypeDefinitionSyntax {
+    fn from(value: FloatingIncompleteTypeDefinitionBuilder) -> Self {
         value.build()
     }
 }
@@ -5837,17 +6224,17 @@ impl From<ForSchemeBuilder> for ForSchemeSyntax {
     }
 }
 pub struct FormalBuilder {
-    formal_part: NameSyntax,
+    formal_part: FormalPartSyntax,
     right_arrow_token: Token,
 }
 impl FormalBuilder {
-    pub fn new(formal_part: impl Into<NameSyntax>) -> Self {
+    pub fn new(formal_part: impl Into<FormalPartSyntax>) -> Self {
         Self {
             formal_part: formal_part.into(),
             right_arrow_token: TokenKind::RightArrow.canonical_token().unwrap(),
         }
     }
-    pub fn with_formal_part(mut self, n: impl Into<NameSyntax>) -> Self {
+    pub fn with_formal_part(mut self, n: impl Into<FormalPartSyntax>) -> Self {
         self.formal_part = n.into();
         self
     }
@@ -5868,6 +6255,37 @@ impl FormalBuilder {
 }
 impl From<FormalBuilder> for FormalSyntax {
     fn from(value: FormalBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct FormalPartBuilder {
+    name: NameSyntax,
+    signature: Option<SignatureSyntax>,
+}
+impl FormalPartBuilder {
+    pub fn new(name: impl Into<NameSyntax>) -> Self {
+        Self {
+            name: name.into(),
+            signature: None,
+        }
+    }
+    pub fn with_name(mut self, n: impl Into<NameSyntax>) -> Self {
+        self.name = n.into();
+        self
+    }
+    pub fn with_signature(mut self, n: impl Into<SignatureSyntax>) -> Self {
+        self.signature = Some(n.into());
+        self
+    }
+    pub fn build(self) -> FormalPartSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.name)
+            .push_opt_node(self.signature)
+            .finish()
+    }
+}
+impl From<FormalPartBuilder> for FormalPartSyntax {
+    fn from(value: FormalPartBuilder) -> Self {
         value.build()
     }
 }
@@ -5949,6 +6367,7 @@ pub struct FunctionSpecificationBuilder {
     subprogram_header: Option<SubprogramHeaderSyntax>,
     parameter_list: Option<ParameterListSyntax>,
     return_token: Token,
+    return_identifier: Option<ReturnIdentifierSyntax>,
     type_mark: NameSyntax,
 }
 impl FunctionSpecificationBuilder {
@@ -5960,6 +6379,7 @@ impl FunctionSpecificationBuilder {
             subprogram_header: None,
             parameter_list: None,
             return_token: Kw::Return.canonical_token(),
+            return_identifier: None,
             type_mark: type_mark.into(),
         }
     }
@@ -5995,6 +6415,10 @@ impl FunctionSpecificationBuilder {
         self.return_token.set_leading_trivia(trivia);
         self
     }
+    pub fn with_return_identifier(mut self, n: impl Into<ReturnIdentifierSyntax>) -> Self {
+        self.return_identifier = Some(n.into());
+        self
+    }
     pub fn with_type_mark(mut self, n: impl Into<NameSyntax>) -> Self {
         self.type_mark = n.into();
         self
@@ -6007,6 +6431,7 @@ impl FunctionSpecificationBuilder {
             .push_opt_node(self.subprogram_header)
             .push_opt_node(self.parameter_list)
             .push_token(self.return_token)
+            .push_opt_node(self.return_identifier)
             .push_node(self.type_mark)
             .finish()
     }
@@ -7330,13 +7755,13 @@ impl From<InertialDelayMechanismBuilder> for InertialDelayMechanismSyntax {
 }
 pub struct InitialValueBuilder {
     colon_eq_token: Token,
-    expression: ExpressionSyntax,
+    conditional_expression: ConditionalExpressionSyntax,
 }
 impl InitialValueBuilder {
-    pub fn new(expression: impl Into<ExpressionSyntax>) -> Self {
+    pub fn new(conditional_expression: impl Into<ConditionalExpressionSyntax>) -> Self {
         Self {
             colon_eq_token: TokenKind::ColonEq.canonical_token().unwrap(),
-            expression: expression.into(),
+            conditional_expression: conditional_expression.into(),
         }
     }
     pub fn with_colon_eq_token(mut self, t: impl Into<Token>) -> Self {
@@ -7347,14 +7772,17 @@ impl InitialValueBuilder {
         self.colon_eq_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
+    pub fn with_conditional_expression(
+        mut self,
+        n: impl Into<ConditionalExpressionSyntax>,
+    ) -> Self {
+        self.conditional_expression = n.into();
         self
     }
     pub fn build(self) -> InitialValueSyntax {
         RawNodeBuilder::new()
             .push_token(self.colon_eq_token)
-            .push_node(self.expression)
+            .push_node(self.conditional_expression)
             .finish()
     }
 }
@@ -7533,6 +7961,50 @@ impl From<InstantiationListOthersBuilder> for InstantiationListOthersSyntax {
         value.build()
     }
 }
+pub struct IntegerIncompleteTypeDefinitionBuilder {
+    range_token: Token,
+    box_token: Token,
+}
+impl Default for IntegerIncompleteTypeDefinitionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl IntegerIncompleteTypeDefinitionBuilder {
+    pub fn new() -> Self {
+        Self {
+            range_token: Kw::Range.canonical_token(),
+            box_token: TokenKind::BOX.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_range_token(mut self, t: impl Into<Token>) -> Self {
+        self.range_token = t.into();
+        self
+    }
+    pub fn with_range_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.range_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_box_token(mut self, t: impl Into<Token>) -> Self {
+        self.box_token = t.into();
+        self
+    }
+    pub fn with_box_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.box_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> IntegerIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.range_token)
+            .push_token(self.box_token)
+            .finish()
+    }
+}
+impl From<IntegerIncompleteTypeDefinitionBuilder> for IntegerIncompleteTypeDefinitionSyntax {
+    fn from(value: IntegerIncompleteTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct InterfaceFileDeclarationBuilder {
     file_token: Token,
     identifier_list: IdentifierListSyntax,
@@ -7656,42 +8128,41 @@ impl From<InterfaceFunctionSpecificationBuilder> for InterfaceFunctionSpecificat
         value.build()
     }
 }
-pub struct InterfaceIncompleteTypeDeclarationBuilder {
-    type_token: Token,
-    identifier_token: Token,
+pub struct InterfaceListBuilder {
+    interface_element_list: InterfaceElementListSyntax,
+    semi_colon_token: Option<Token>,
 }
-impl InterfaceIncompleteTypeDeclarationBuilder {
-    pub fn new(identifier_token: impl Into<crate::builder::Identifier>) -> Self {
+impl InterfaceListBuilder {
+    pub fn new(interface_element_list: impl Into<InterfaceElementListSyntax>) -> Self {
         Self {
-            type_token: Kw::Type.canonical_token(),
-            identifier_token: identifier_token.into().into(),
+            interface_element_list: interface_element_list.into(),
+            semi_colon_token: None,
         }
     }
-    pub fn with_type_token(mut self, t: impl Into<Token>) -> Self {
-        self.type_token = t.into();
+    pub fn with_interface_element_list(mut self, n: impl Into<InterfaceElementListSyntax>) -> Self {
+        self.interface_element_list = n.into();
         self
     }
-    pub fn with_type_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.type_token.set_leading_trivia(trivia);
+    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
+        self.semi_colon_token = Some(t.into());
         self
     }
-    pub fn with_identifier_token(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
-        self.identifier_token = t.into().into();
+    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        let tok = self
+            .semi_colon_token
+            .get_or_insert_with(|| TokenKind::SemiColon.canonical_token().unwrap());
+        tok.set_leading_trivia(trivia);
         self
     }
-    pub fn with_identifier_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.identifier_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn build(self) -> InterfaceIncompleteTypeDeclarationSyntax {
+    pub fn build(self) -> InterfaceListSyntax {
         RawNodeBuilder::new()
-            .push_token(self.type_token)
-            .push_token(self.identifier_token)
+            .push_node(self.interface_element_list)
+            .push_opt_token(self.semi_colon_token)
             .finish()
     }
 }
-impl From<InterfaceIncompleteTypeDeclarationBuilder> for InterfaceIncompleteTypeDeclarationSyntax {
-    fn from(value: InterfaceIncompleteTypeDeclarationBuilder) -> Self {
+impl From<InterfaceListBuilder> for InterfaceListSyntax {
+    fn from(value: InterfaceListBuilder) -> Self {
         value.build()
     }
 }
@@ -7699,24 +8170,18 @@ pub struct InterfaceObjectDeclarationBuilder {
     interface_object_class: Option<InterfaceObjectClassToken>,
     identifier_list: IdentifierListSyntax,
     colon_token: Token,
-    mode: Option<ModeToken>,
-    subtype_indication: SubtypeIndicationSyntax,
-    bus_token: Option<Token>,
-    initial_value: Option<InitialValueSyntax>,
+    mode_indication: ModeIndicationSyntax,
 }
 impl InterfaceObjectDeclarationBuilder {
     pub fn new(
         identifier_list: impl Into<IdentifierListSyntax>,
-        subtype_indication: impl Into<SubtypeIndicationSyntax>,
+        mode_indication: impl Into<ModeIndicationSyntax>,
     ) -> Self {
         Self {
             interface_object_class: None,
             identifier_list: identifier_list.into(),
             colon_token: TokenKind::Colon.canonical_token().unwrap(),
-            mode: None,
-            subtype_indication: subtype_indication.into(),
-            bus_token: None,
-            initial_value: None,
+            mode_indication: mode_indication.into(),
         }
     }
     pub fn with_interface_object_class(mut self, n: impl Into<InterfaceObjectClassToken>) -> Self {
@@ -7735,27 +8200,8 @@ impl InterfaceObjectDeclarationBuilder {
         self.colon_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_mode(mut self, n: impl Into<ModeToken>) -> Self {
-        self.mode = Some(n.into());
-        self
-    }
-    pub fn with_subtype_indication(mut self, n: impl Into<SubtypeIndicationSyntax>) -> Self {
-        self.subtype_indication = n.into();
-        self
-    }
-    pub fn with_bus_token(mut self, t: impl Into<Token>) -> Self {
-        self.bus_token = Some(t.into());
-        self
-    }
-    pub fn with_bus_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        let tok = self
-            .bus_token
-            .get_or_insert_with(|| Kw::Bus.canonical_token());
-        tok.set_leading_trivia(trivia);
-        self
-    }
-    pub fn with_initial_value(mut self, n: impl Into<InitialValueSyntax>) -> Self {
-        self.initial_value = Some(n.into());
+    pub fn with_mode_indication(mut self, n: impl Into<ModeIndicationSyntax>) -> Self {
+        self.mode_indication = n.into();
         self
     }
     pub fn build(self) -> InterfaceObjectDeclarationSyntax {
@@ -7763,10 +8209,7 @@ impl InterfaceObjectDeclarationBuilder {
             .push_opt_token(self.interface_object_class.map(|t| t.0))
             .push_node(self.identifier_list)
             .push_token(self.colon_token)
-            .push_opt_token(self.mode.map(|t| t.0))
-            .push_node(self.subtype_indication)
-            .push_opt_token(self.bus_token)
-            .push_opt_node(self.initial_value)
+            .push_node(self.mode_indication)
             .finish()
     }
 }
@@ -8185,6 +8628,124 @@ impl From<InterfaceSubprogramDefaultNameBuilder> for InterfaceSubprogramDefaultN
         value.build()
     }
 }
+pub struct InterfaceTypeDeclarationBuilder {
+    type_token: Token,
+    identifier_token: Token,
+    interface_type_definition: Option<InterfaceTypeDefinitionSyntax>,
+}
+impl InterfaceTypeDeclarationBuilder {
+    pub fn new(identifier_token: impl Into<crate::builder::Identifier>) -> Self {
+        Self {
+            type_token: Kw::Type.canonical_token(),
+            identifier_token: identifier_token.into().into(),
+            interface_type_definition: None,
+        }
+    }
+    pub fn with_type_token(mut self, t: impl Into<Token>) -> Self {
+        self.type_token = t.into();
+        self
+    }
+    pub fn with_type_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.type_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_identifier_token(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
+        self.identifier_token = t.into().into();
+        self
+    }
+    pub fn with_identifier_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.identifier_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_interface_type_definition(
+        mut self,
+        n: impl Into<InterfaceTypeDefinitionSyntax>,
+    ) -> Self {
+        self.interface_type_definition = Some(n.into());
+        self
+    }
+    pub fn build(self) -> InterfaceTypeDeclarationSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.type_token)
+            .push_token(self.identifier_token)
+            .push_opt_node(self.interface_type_definition)
+            .finish()
+    }
+}
+impl From<InterfaceTypeDeclarationBuilder> for InterfaceTypeDeclarationSyntax {
+    fn from(value: InterfaceTypeDeclarationBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct InterfaceTypeDefinitionBuilder {
+    is_token: Token,
+    incomplete_type_definition: IncompleteTypeDefinitionSyntax,
+}
+impl InterfaceTypeDefinitionBuilder {
+    pub fn new(incomplete_type_definition: impl Into<IncompleteTypeDefinitionSyntax>) -> Self {
+        Self {
+            is_token: Kw::Is.canonical_token(),
+            incomplete_type_definition: incomplete_type_definition.into(),
+        }
+    }
+    pub fn with_is_token(mut self, t: impl Into<Token>) -> Self {
+        self.is_token = t.into();
+        self
+    }
+    pub fn with_is_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.is_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_incomplete_type_definition(
+        mut self,
+        n: impl Into<IncompleteTypeDefinitionSyntax>,
+    ) -> Self {
+        self.incomplete_type_definition = n.into();
+        self
+    }
+    pub fn build(self) -> InterfaceTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.is_token)
+            .push_node(self.incomplete_type_definition)
+            .finish()
+    }
+}
+impl From<InterfaceTypeDefinitionBuilder> for InterfaceTypeDefinitionSyntax {
+    fn from(value: InterfaceTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct LhsBoxBuilder {
+    box_token: Token,
+}
+impl Default for LhsBoxBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl LhsBoxBuilder {
+    pub fn new() -> Self {
+        Self {
+            box_token: TokenKind::BOX.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_box_token(mut self, t: impl Into<Token>) -> Self {
+        self.box_token = t.into();
+        self
+    }
+    pub fn with_box_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.box_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> LhsBoxSyntax {
+        RawNodeBuilder::new().push_token(self.box_token).finish()
+    }
+}
+impl From<LhsBoxBuilder> for LhsBoxSyntax {
+    fn from(value: LhsBoxBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct LibraryClauseBuilder {
     library_token: Token,
     logical_name_list: LogicalNameListSyntax,
@@ -8414,6 +8975,288 @@ impl LoopStatementPreambleBuilder {
 }
 impl From<LoopStatementPreambleBuilder> for LoopStatementPreambleSyntax {
     fn from(value: LoopStatementPreambleBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ModeViewDeclarationBuilder {
+    mode_view_declaration_preamble: ModeViewDeclarationPreambleSyntax,
+    mode_view_element_definitions: Vec<ModeViewElementDefinitionSyntax>,
+    mode_view_declaration_epilogue: ModeViewDeclarationEpilogueSyntax,
+}
+impl ModeViewDeclarationBuilder {
+    pub fn new(
+        mode_view_declaration_preamble: impl Into<ModeViewDeclarationPreambleSyntax>,
+    ) -> Self {
+        Self {
+            mode_view_declaration_preamble: mode_view_declaration_preamble.into(),
+            mode_view_element_definitions: Vec::new(),
+            mode_view_declaration_epilogue: ModeViewDeclarationEpilogueBuilder::default().build(),
+        }
+    }
+    pub fn with_mode_view_declaration_preamble(
+        mut self,
+        n: impl Into<ModeViewDeclarationPreambleSyntax>,
+    ) -> Self {
+        self.mode_view_declaration_preamble = n.into();
+        self
+    }
+    pub fn add_mode_view_element_definitions(
+        mut self,
+        n: impl Into<ModeViewElementDefinitionSyntax>,
+    ) -> Self {
+        self.mode_view_element_definitions.push(n.into());
+        self
+    }
+    pub fn with_mode_view_declaration_epilogue(
+        mut self,
+        n: impl Into<ModeViewDeclarationEpilogueSyntax>,
+    ) -> Self {
+        self.mode_view_declaration_epilogue = n.into();
+        self
+    }
+    pub fn build(self) -> ModeViewDeclarationSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.mode_view_declaration_preamble)
+            .push_nodes(self.mode_view_element_definitions)
+            .push_node(self.mode_view_declaration_epilogue)
+            .finish()
+    }
+}
+impl From<ModeViewDeclarationBuilder> for ModeViewDeclarationSyntax {
+    fn from(value: ModeViewDeclarationBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ModeViewDeclarationEpilogueBuilder {
+    end_token: Token,
+    view_token: Token,
+    simple_name: Option<Token>,
+    semi_colon_token: Token,
+}
+impl Default for ModeViewDeclarationEpilogueBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl ModeViewDeclarationEpilogueBuilder {
+    pub fn new() -> Self {
+        Self {
+            end_token: Kw::End.canonical_token(),
+            view_token: Kw::View.canonical_token(),
+            simple_name: None,
+            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_end_token(mut self, t: impl Into<Token>) -> Self {
+        self.end_token = t.into();
+        self
+    }
+    pub fn with_end_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.end_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_view_token(mut self, t: impl Into<Token>) -> Self {
+        self.view_token = t.into();
+        self
+    }
+    pub fn with_view_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.view_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_simple_name(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
+        self.simple_name = Some(t.into().into());
+        self
+    }
+    pub fn with_simple_name_trivia(mut self, trivia: TriviaBuf) -> Self {
+        if let Some(ref mut t) = self.simple_name {
+            t.set_leading_trivia(trivia);
+        }
+        self
+    }
+    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
+        self.semi_colon_token = t.into();
+        self
+    }
+    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.semi_colon_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ModeViewDeclarationEpilogueSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.end_token)
+            .push_token(self.view_token)
+            .push_opt_token(self.simple_name)
+            .push_token(self.semi_colon_token)
+            .finish()
+    }
+}
+impl From<ModeViewDeclarationEpilogueBuilder> for ModeViewDeclarationEpilogueSyntax {
+    fn from(value: ModeViewDeclarationEpilogueBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ModeViewDeclarationPreambleBuilder {
+    view_token: Token,
+    identifier_token: Token,
+    of_token: Token,
+    subtype_indication: SubtypeIndicationSyntax,
+    is_token: Token,
+}
+impl ModeViewDeclarationPreambleBuilder {
+    pub fn new(
+        identifier_token: impl Into<crate::builder::Identifier>,
+        subtype_indication: impl Into<SubtypeIndicationSyntax>,
+    ) -> Self {
+        Self {
+            view_token: Kw::View.canonical_token(),
+            identifier_token: identifier_token.into().into(),
+            of_token: Kw::Of.canonical_token(),
+            subtype_indication: subtype_indication.into(),
+            is_token: Kw::Is.canonical_token(),
+        }
+    }
+    pub fn with_view_token(mut self, t: impl Into<Token>) -> Self {
+        self.view_token = t.into();
+        self
+    }
+    pub fn with_view_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.view_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_identifier_token(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
+        self.identifier_token = t.into().into();
+        self
+    }
+    pub fn with_identifier_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.identifier_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_of_token(mut self, t: impl Into<Token>) -> Self {
+        self.of_token = t.into();
+        self
+    }
+    pub fn with_of_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.of_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_subtype_indication(mut self, n: impl Into<SubtypeIndicationSyntax>) -> Self {
+        self.subtype_indication = n.into();
+        self
+    }
+    pub fn with_is_token(mut self, t: impl Into<Token>) -> Self {
+        self.is_token = t.into();
+        self
+    }
+    pub fn with_is_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.is_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ModeViewDeclarationPreambleSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.view_token)
+            .push_token(self.identifier_token)
+            .push_token(self.of_token)
+            .push_node(self.subtype_indication)
+            .push_token(self.is_token)
+            .finish()
+    }
+}
+impl From<ModeViewDeclarationPreambleBuilder> for ModeViewDeclarationPreambleSyntax {
+    fn from(value: ModeViewDeclarationPreambleBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ModeViewElementDefinitionBuilder {
+    record_element_list: RecordElementListSyntax,
+    colon_token: Token,
+    element_mode_indication: ElementModeIndicationSyntax,
+    semi_colon_token: Token,
+}
+impl ModeViewElementDefinitionBuilder {
+    pub fn new(
+        record_element_list: impl Into<RecordElementListSyntax>,
+        element_mode_indication: impl Into<ElementModeIndicationSyntax>,
+    ) -> Self {
+        Self {
+            record_element_list: record_element_list.into(),
+            colon_token: TokenKind::Colon.canonical_token().unwrap(),
+            element_mode_indication: element_mode_indication.into(),
+            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_record_element_list(mut self, n: impl Into<RecordElementListSyntax>) -> Self {
+        self.record_element_list = n.into();
+        self
+    }
+    pub fn with_colon_token(mut self, t: impl Into<Token>) -> Self {
+        self.colon_token = t.into();
+        self
+    }
+    pub fn with_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.colon_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_element_mode_indication(
+        mut self,
+        n: impl Into<ElementModeIndicationSyntax>,
+    ) -> Self {
+        self.element_mode_indication = n.into();
+        self
+    }
+    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
+        self.semi_colon_token = t.into();
+        self
+    }
+    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.semi_colon_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ModeViewElementDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.record_element_list)
+            .push_token(self.colon_token)
+            .push_node(self.element_mode_indication)
+            .push_token(self.semi_colon_token)
+            .finish()
+    }
+}
+impl From<ModeViewElementDefinitionBuilder> for ModeViewElementDefinitionSyntax {
+    fn from(value: ModeViewElementDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ModeViewSubtypeBuilder {
+    of_token: Token,
+    subtype_indication: SubtypeIndicationSyntax,
+}
+impl ModeViewSubtypeBuilder {
+    pub fn new(subtype_indication: impl Into<SubtypeIndicationSyntax>) -> Self {
+        Self {
+            of_token: Kw::Of.canonical_token(),
+            subtype_indication: subtype_indication.into(),
+        }
+    }
+    pub fn with_of_token(mut self, t: impl Into<Token>) -> Self {
+        self.of_token = t.into();
+        self
+    }
+    pub fn with_of_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.of_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_subtype_indication(mut self, n: impl Into<SubtypeIndicationSyntax>) -> Self {
+        self.subtype_indication = n.into();
+        self
+    }
+    pub fn build(self) -> ModeViewSubtypeSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.of_token)
+            .push_node(self.subtype_indication)
+            .finish()
+    }
+}
+impl From<ModeViewSubtypeBuilder> for ModeViewSubtypeSyntax {
+    fn from(value: ModeViewSubtypeBuilder) -> Self {
         value.build()
     }
 }
@@ -9448,6 +10291,74 @@ impl From<ParameterListBuilder> for ParameterListSyntax {
         value.build()
     }
 }
+pub struct ParameterMapAspectBuilder {
+    parameter_token: Token,
+    map_token: Token,
+    left_par_token: Token,
+    association_list: AssociationListSyntax,
+    right_par_token: Token,
+}
+impl ParameterMapAspectBuilder {
+    pub fn new(association_list: impl Into<AssociationListSyntax>) -> Self {
+        Self {
+            parameter_token: Kw::Parameter.canonical_token(),
+            map_token: Kw::Map.canonical_token(),
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            association_list: association_list.into(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_parameter_token(mut self, t: impl Into<Token>) -> Self {
+        self.parameter_token = t.into();
+        self
+    }
+    pub fn with_parameter_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.parameter_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_map_token(mut self, t: impl Into<Token>) -> Self {
+        self.map_token = t.into();
+        self
+    }
+    pub fn with_map_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.map_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
+        self
+    }
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_association_list(mut self, n: impl Into<AssociationListSyntax>) -> Self {
+        self.association_list = n.into();
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ParameterMapAspectSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.parameter_token)
+            .push_token(self.map_token)
+            .push_token(self.left_par_token)
+            .push_node(self.association_list)
+            .push_token(self.right_par_token)
+            .finish()
+    }
+}
+impl From<ParameterMapAspectBuilder> for ParameterMapAspectSyntax {
+    fn from(value: ParameterMapAspectBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct ParameterSpecificationBuilder {
     identifier_token: Token,
     in_token: Token,
@@ -9643,14 +10554,19 @@ impl From<ParenthesizedExpressionBuilder> for ParenthesizedExpressionSyntax {
 }
 pub struct ParenthesizedExpressionOrAggregateBuilder {
     left_par_token: Token,
-    element_association_list: ElementAssociationListSyntax,
+    element_association_list: Option<ElementAssociationListSyntax>,
     right_par_token: Token,
 }
+impl Default for ParenthesizedExpressionOrAggregateBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 impl ParenthesizedExpressionOrAggregateBuilder {
-    pub fn new(element_association_list: impl Into<ElementAssociationListSyntax>) -> Self {
+    pub fn new() -> Self {
         Self {
             left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
-            element_association_list: element_association_list.into(),
+            element_association_list: None,
             right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
         }
     }
@@ -9666,7 +10582,7 @@ impl ParenthesizedExpressionOrAggregateBuilder {
         mut self,
         n: impl Into<ElementAssociationListSyntax>,
     ) -> Self {
-        self.element_association_list = n.into();
+        self.element_association_list = Some(n.into());
         self
     }
     pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
@@ -9680,7 +10596,7 @@ impl ParenthesizedExpressionOrAggregateBuilder {
     pub fn build(self) -> ParenthesizedExpressionOrAggregateSyntax {
         RawNodeBuilder::new()
             .push_token(self.left_par_token)
-            .push_node(self.element_association_list)
+            .push_opt_node(self.element_association_list)
             .push_token(self.right_par_token)
             .finish()
     }
@@ -9871,6 +10787,50 @@ impl From<PathnameElementBuilder> for PathnameElementSyntax {
         value.build()
     }
 }
+pub struct PhysicalIncompleteTypeDefinitionBuilder {
+    units_token: Token,
+    box_token: Token,
+}
+impl Default for PhysicalIncompleteTypeDefinitionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl PhysicalIncompleteTypeDefinitionBuilder {
+    pub fn new() -> Self {
+        Self {
+            units_token: Kw::Units.canonical_token(),
+            box_token: TokenKind::BOX.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_units_token(mut self, t: impl Into<Token>) -> Self {
+        self.units_token = t.into();
+        self
+    }
+    pub fn with_units_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.units_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_box_token(mut self, t: impl Into<Token>) -> Self {
+        self.box_token = t.into();
+        self
+    }
+    pub fn with_box_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.box_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> PhysicalIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.units_token)
+            .push_token(self.box_token)
+            .finish()
+    }
+}
+impl From<PhysicalIncompleteTypeDefinitionBuilder> for PhysicalIncompleteTypeDefinitionSyntax {
+    fn from(value: PhysicalIncompleteTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct PhysicalLiteralBuilder {
     abstract_literal_token: Option<Token>,
     name: NameSyntax,
@@ -10034,6 +10994,64 @@ impl PhysicalTypeDefinitionEpilogueBuilder {
 }
 impl From<PhysicalTypeDefinitionEpilogueBuilder> for PhysicalTypeDefinitionEpilogueSyntax {
     fn from(value: PhysicalTypeDefinitionEpilogueBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct PlainReturnStatementBuilder {
+    stmt_label: Option<StmtLabelSyntax>,
+    return_token: Token,
+    when_clause: Option<WhenClauseSyntax>,
+    semi_colon_token: Token,
+}
+impl Default for PlainReturnStatementBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl PlainReturnStatementBuilder {
+    pub fn new() -> Self {
+        Self {
+            stmt_label: None,
+            return_token: Kw::Return.canonical_token(),
+            when_clause: None,
+            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_stmt_label(mut self, n: impl Into<StmtLabelSyntax>) -> Self {
+        self.stmt_label = Some(n.into());
+        self
+    }
+    pub fn with_return_token(mut self, t: impl Into<Token>) -> Self {
+        self.return_token = t.into();
+        self
+    }
+    pub fn with_return_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.return_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_when_clause(mut self, n: impl Into<WhenClauseSyntax>) -> Self {
+        self.when_clause = Some(n.into());
+        self
+    }
+    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
+        self.semi_colon_token = t.into();
+        self
+    }
+    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.semi_colon_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> PlainReturnStatementSyntax {
+        RawNodeBuilder::new()
+            .push_opt_node(self.stmt_label)
+            .push_token(self.return_token)
+            .push_opt_node(self.when_clause)
+            .push_token(self.semi_colon_token)
+            .finish()
+    }
+}
+impl From<PlainReturnStatementBuilder> for PlainReturnStatementSyntax {
+    fn from(value: PlainReturnStatementBuilder) -> Self {
         value.build()
     }
 }
@@ -10299,6 +11317,74 @@ impl PrimaryUnitPackageDeclarationBuilder {
 }
 impl From<PrimaryUnitPackageDeclarationBuilder> for PrimaryUnitPackageDeclarationSyntax {
     fn from(value: PrimaryUnitPackageDeclarationBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct PrivateIncompleteTypeDefinitionBuilder {
+    private_token: Token,
+}
+impl Default for PrivateIncompleteTypeDefinitionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl PrivateIncompleteTypeDefinitionBuilder {
+    pub fn new() -> Self {
+        Self {
+            private_token: Kw::Private.canonical_token(),
+        }
+    }
+    pub fn with_private_token(mut self, t: impl Into<Token>) -> Self {
+        self.private_token = t.into();
+        self
+    }
+    pub fn with_private_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.private_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> PrivateIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.private_token)
+            .finish()
+    }
+}
+impl From<PrivateIncompleteTypeDefinitionBuilder> for PrivateIncompleteTypeDefinitionSyntax {
+    fn from(value: PrivateIncompleteTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct PrivateVariableDeclarationBuilder {
+    private_token: Token,
+    variable_declaration: VariableDeclarationSyntax,
+}
+impl PrivateVariableDeclarationBuilder {
+    pub fn new(variable_declaration: impl Into<VariableDeclarationSyntax>) -> Self {
+        Self {
+            private_token: Kw::Private.canonical_token(),
+            variable_declaration: variable_declaration.into(),
+        }
+    }
+    pub fn with_private_token(mut self, t: impl Into<Token>) -> Self {
+        self.private_token = t.into();
+        self
+    }
+    pub fn with_private_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.private_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_variable_declaration(mut self, n: impl Into<VariableDeclarationSyntax>) -> Self {
+        self.variable_declaration = n.into();
+        self
+    }
+    pub fn build(self) -> PrivateVariableDeclarationSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.private_token)
+            .push_node(self.variable_declaration)
+            .finish()
+    }
+}
+impl From<PrivateVariableDeclarationBuilder> for PrivateVariableDeclarationSyntax {
+    fn from(value: PrivateVariableDeclarationBuilder) -> Self {
         value.build()
     }
 }
@@ -10909,6 +11995,7 @@ impl From<ProtectedTypeBodyPreambleBuilder> for ProtectedTypeBodyPreambleSyntax 
 }
 pub struct ProtectedTypeDeclarationBuilder {
     protected_preamble: ProtectedPreambleSyntax,
+    protected_type_header: Option<ProtectedTypeHeaderSyntax>,
     protected_type_declarative_part: Option<ProtectedTypeDeclarativePartSyntax>,
     protected_type_declaration_epilogue: ProtectedTypeDeclarationEpilogueSyntax,
 }
@@ -10921,6 +12008,7 @@ impl ProtectedTypeDeclarationBuilder {
     pub fn new() -> Self {
         Self {
             protected_preamble: ProtectedPreambleBuilder::default().build(),
+            protected_type_header: None,
             protected_type_declarative_part: None,
             protected_type_declaration_epilogue: ProtectedTypeDeclarationEpilogueBuilder::default()
                 .build(),
@@ -10928,6 +12016,10 @@ impl ProtectedTypeDeclarationBuilder {
     }
     pub fn with_protected_preamble(mut self, n: impl Into<ProtectedPreambleSyntax>) -> Self {
         self.protected_preamble = n.into();
+        self
+    }
+    pub fn with_protected_type_header(mut self, n: impl Into<ProtectedTypeHeaderSyntax>) -> Self {
+        self.protected_type_header = Some(n.into());
         self
     }
     pub fn with_protected_type_declarative_part(
@@ -10947,6 +12039,7 @@ impl ProtectedTypeDeclarationBuilder {
     pub fn build(self) -> ProtectedTypeDeclarationSyntax {
         RawNodeBuilder::new()
             .push_node(self.protected_preamble)
+            .push_opt_node(self.protected_type_header)
             .push_opt_node(self.protected_type_declarative_part)
             .push_node(self.protected_type_declaration_epilogue)
             .finish()
@@ -11046,20 +12139,93 @@ impl From<ProtectedTypeDeclarativePartBuilder> for ProtectedTypeDeclarativePartS
         value.build()
     }
 }
+pub struct ProtectedTypeHeaderBuilder {
+    generic_clause: GenericClauseSyntax,
+    generic_map: Option<GenericMapSyntax>,
+}
+impl ProtectedTypeHeaderBuilder {
+    pub fn new(generic_clause: impl Into<GenericClauseSyntax>) -> Self {
+        Self {
+            generic_clause: generic_clause.into(),
+            generic_map: None,
+        }
+    }
+    pub fn with_generic_clause(mut self, n: impl Into<GenericClauseSyntax>) -> Self {
+        self.generic_clause = n.into();
+        self
+    }
+    pub fn with_generic_map(mut self, n: impl Into<GenericMapSyntax>) -> Self {
+        self.generic_map = Some(n.into());
+        self
+    }
+    pub fn build(self) -> ProtectedTypeHeaderSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.generic_clause)
+            .push_opt_node(self.generic_map)
+            .finish()
+    }
+}
+impl From<ProtectedTypeHeaderBuilder> for ProtectedTypeHeaderSyntax {
+    fn from(value: ProtectedTypeHeaderBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ProtectedTypeInstantiationDefinitionBuilder {
+    new_token: Token,
+    subtype_indication: SubtypeIndicationSyntax,
+    generic_map_aspect: Option<GenericMapAspectSyntax>,
+}
+impl ProtectedTypeInstantiationDefinitionBuilder {
+    pub fn new(subtype_indication: impl Into<SubtypeIndicationSyntax>) -> Self {
+        Self {
+            new_token: Kw::New.canonical_token(),
+            subtype_indication: subtype_indication.into(),
+            generic_map_aspect: None,
+        }
+    }
+    pub fn with_new_token(mut self, t: impl Into<Token>) -> Self {
+        self.new_token = t.into();
+        self
+    }
+    pub fn with_new_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.new_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_subtype_indication(mut self, n: impl Into<SubtypeIndicationSyntax>) -> Self {
+        self.subtype_indication = n.into();
+        self
+    }
+    pub fn with_generic_map_aspect(mut self, n: impl Into<GenericMapAspectSyntax>) -> Self {
+        self.generic_map_aspect = Some(n.into());
+        self
+    }
+    pub fn build(self) -> ProtectedTypeInstantiationDefinitionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.new_token)
+            .push_node(self.subtype_indication)
+            .push_opt_node(self.generic_map_aspect)
+            .finish()
+    }
+}
+impl From<ProtectedTypeInstantiationDefinitionBuilder>
+    for ProtectedTypeInstantiationDefinitionSyntax
+{
+    fn from(value: ProtectedTypeInstantiationDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct QualifiedExpressionBuilder {
     type_mark: NameSyntax,
     tick_token: Token,
     parenthesized_expression_or_aggregate: ParenthesizedExpressionOrAggregateSyntax,
 }
 impl QualifiedExpressionBuilder {
-    pub fn new(
-        type_mark: impl Into<NameSyntax>,
-        parenthesized_expression_or_aggregate: impl Into<ParenthesizedExpressionOrAggregateSyntax>,
-    ) -> Self {
+    pub fn new(type_mark: impl Into<NameSyntax>) -> Self {
         Self {
             type_mark: type_mark.into(),
             tick_token: TokenKind::Tick.canonical_token().unwrap(),
-            parenthesized_expression_or_aggregate: parenthesized_expression_or_aggregate.into(),
+            parenthesized_expression_or_aggregate:
+                ParenthesizedExpressionOrAggregateBuilder::default().build(),
         }
     }
     pub fn with_type_mark(mut self, n: impl Into<NameSyntax>) -> Self {
@@ -11191,6 +12357,48 @@ impl From<RecordElementResolutionBuilder> for RecordElementResolutionSyntax {
         value.build()
     }
 }
+pub struct RecordModeViewIndicationBuilder {
+    view_token: Token,
+    name: NameSyntax,
+    mode_view_subtype: Option<ModeViewSubtypeSyntax>,
+}
+impl RecordModeViewIndicationBuilder {
+    pub fn new(name: impl Into<NameSyntax>) -> Self {
+        Self {
+            view_token: Kw::View.canonical_token(),
+            name: name.into(),
+            mode_view_subtype: None,
+        }
+    }
+    pub fn with_view_token(mut self, t: impl Into<Token>) -> Self {
+        self.view_token = t.into();
+        self
+    }
+    pub fn with_view_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.view_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_name(mut self, n: impl Into<NameSyntax>) -> Self {
+        self.name = n.into();
+        self
+    }
+    pub fn with_mode_view_subtype(mut self, n: impl Into<ModeViewSubtypeSyntax>) -> Self {
+        self.mode_view_subtype = Some(n.into());
+        self
+    }
+    pub fn build(self) -> RecordModeViewIndicationSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.view_token)
+            .push_node(self.name)
+            .push_opt_node(self.mode_view_subtype)
+            .finish()
+    }
+}
+impl From<RecordModeViewIndicationBuilder> for RecordModeViewIndicationSyntax {
+    fn from(value: RecordModeViewIndicationBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct RecordResolutionElementResolutionBuilder {
     record_resolution: RecordResolutionSyntax,
 }
@@ -11217,14 +12425,19 @@ impl From<RecordResolutionElementResolutionBuilder> for RecordResolutionElementR
 }
 pub struct RecordTypeDefinitionBuilder {
     record_type_definition_preamble: RecordTypeDefinitionPreambleSyntax,
-    record_element_declarations: RecordElementDeclarationsSyntax,
+    record_element_declarations: Option<RecordElementDeclarationsSyntax>,
     record_type_definition_epilogue: RecordTypeDefinitionEpilogueSyntax,
 }
+impl Default for RecordTypeDefinitionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 impl RecordTypeDefinitionBuilder {
-    pub fn new(record_element_declarations: impl Into<RecordElementDeclarationsSyntax>) -> Self {
+    pub fn new() -> Self {
         Self {
             record_type_definition_preamble: RecordTypeDefinitionPreambleBuilder::default().build(),
-            record_element_declarations: record_element_declarations.into(),
+            record_element_declarations: None,
             record_type_definition_epilogue: RecordTypeDefinitionEpilogueBuilder::default().build(),
         }
     }
@@ -11239,7 +12452,7 @@ impl RecordTypeDefinitionBuilder {
         mut self,
         n: impl Into<RecordElementDeclarationsSyntax>,
     ) -> Self {
-        self.record_element_declarations = n.into();
+        self.record_element_declarations = Some(n.into());
         self
     }
     pub fn with_record_type_definition_epilogue(
@@ -11252,7 +12465,7 @@ impl RecordTypeDefinitionBuilder {
     pub fn build(self) -> RecordTypeDefinitionSyntax {
         RawNodeBuilder::new()
             .push_node(self.record_type_definition_preamble)
-            .push_node(self.record_element_declarations)
+            .push_opt_node(self.record_element_declarations)
             .push_node(self.record_type_definition_epilogue)
             .finish()
     }
@@ -11511,61 +12724,42 @@ impl From<ReportStatementBuilder> for ReportStatementSyntax {
         value.build()
     }
 }
-pub struct ReturnStatementBuilder {
-    stmt_label: Option<StmtLabelSyntax>,
-    return_token: Token,
-    expression: Option<ExpressionSyntax>,
-    semi_colon_token: Token,
+pub struct ReturnIdentifierBuilder {
+    identifier_token: Token,
+    of_token: Token,
 }
-impl Default for ReturnStatementBuilder {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-impl ReturnStatementBuilder {
-    pub fn new() -> Self {
+impl ReturnIdentifierBuilder {
+    pub fn new(identifier_token: impl Into<crate::builder::Identifier>) -> Self {
         Self {
-            stmt_label: None,
-            return_token: Kw::Return.canonical_token(),
-            expression: None,
-            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
+            identifier_token: identifier_token.into().into(),
+            of_token: Kw::Of.canonical_token(),
         }
     }
-    pub fn with_stmt_label(mut self, n: impl Into<StmtLabelSyntax>) -> Self {
-        self.stmt_label = Some(n.into());
+    pub fn with_identifier_token(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
+        self.identifier_token = t.into().into();
         self
     }
-    pub fn with_return_token(mut self, t: impl Into<Token>) -> Self {
-        self.return_token = t.into();
+    pub fn with_identifier_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.identifier_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_return_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.return_token.set_leading_trivia(trivia);
+    pub fn with_of_token(mut self, t: impl Into<Token>) -> Self {
+        self.of_token = t.into();
         self
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = Some(n.into());
+    pub fn with_of_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.of_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
-        self.semi_colon_token = t.into();
-        self
-    }
-    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.semi_colon_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn build(self) -> ReturnStatementSyntax {
+    pub fn build(self) -> ReturnIdentifierSyntax {
         RawNodeBuilder::new()
-            .push_opt_node(self.stmt_label)
-            .push_token(self.return_token)
-            .push_opt_node(self.expression)
-            .push_token(self.semi_colon_token)
+            .push_token(self.identifier_token)
+            .push_token(self.of_token)
             .finish()
     }
 }
-impl From<ReturnStatementBuilder> for ReturnStatementSyntax {
-    fn from(value: ReturnStatementBuilder) -> Self {
+impl From<ReturnIdentifierBuilder> for ReturnIdentifierSyntax {
+    fn from(value: ReturnIdentifierBuilder) -> Self {
         value.build()
     }
 }
@@ -11601,6 +12795,68 @@ impl ReturnTypeBuilder {
 }
 impl From<ReturnTypeBuilder> for ReturnTypeSyntax {
     fn from(value: ReturnTypeBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct RhsBoxBuilder {
+    box_token: Token,
+}
+impl Default for RhsBoxBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl RhsBoxBuilder {
+    pub fn new() -> Self {
+        Self {
+            box_token: TokenKind::BOX.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_box_token(mut self, t: impl Into<Token>) -> Self {
+        self.box_token = t.into();
+        self
+    }
+    pub fn with_box_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.box_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> RhsBoxSyntax {
+        RawNodeBuilder::new().push_token(self.box_token).finish()
+    }
+}
+impl From<RhsBoxBuilder> for RhsBoxSyntax {
+    fn from(value: RhsBoxBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ScalarIncompleteTypeDefinitionBuilder {
+    box_token: Token,
+}
+impl Default for ScalarIncompleteTypeDefinitionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl ScalarIncompleteTypeDefinitionBuilder {
+    pub fn new() -> Self {
+        Self {
+            box_token: TokenKind::BOX.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_box_token(mut self, t: impl Into<Token>) -> Self {
+        self.box_token = t.into();
+        self
+    }
+    pub fn with_box_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.box_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ScalarIncompleteTypeDefinitionSyntax {
+        RawNodeBuilder::new().push_token(self.box_token).finish()
+    }
+}
+impl From<ScalarIncompleteTypeDefinitionBuilder> for ScalarIncompleteTypeDefinitionSyntax {
+    fn from(value: ScalarIncompleteTypeDefinitionBuilder) -> Self {
         value.build()
     }
 }
@@ -12176,6 +13432,265 @@ impl From<SequenceOfStatementsBuilder> for SequenceOfStatementsSyntax {
         value.build()
     }
 }
+pub struct SequentialBlockDeclarativePartBuilder {
+    process_declarative_items: Vec<ProcessDeclarativeItemSyntax>,
+}
+impl Default for SequentialBlockDeclarativePartBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SequentialBlockDeclarativePartBuilder {
+    pub fn new() -> Self {
+        Self {
+            process_declarative_items: Vec::new(),
+        }
+    }
+    pub fn add_process_declarative_items(
+        mut self,
+        n: impl Into<ProcessDeclarativeItemSyntax>,
+    ) -> Self {
+        self.process_declarative_items.push(n.into());
+        self
+    }
+    pub fn build(self) -> SequentialBlockDeclarativePartSyntax {
+        RawNodeBuilder::new()
+            .push_nodes(self.process_declarative_items)
+            .finish()
+    }
+}
+impl From<SequentialBlockDeclarativePartBuilder> for SequentialBlockDeclarativePartSyntax {
+    fn from(value: SequentialBlockDeclarativePartBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct SequentialBlockEpilogueBuilder {
+    end_token: Token,
+    block_token: Option<Token>,
+    label: Option<Token>,
+    semi_colon_token: Token,
+}
+impl Default for SequentialBlockEpilogueBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SequentialBlockEpilogueBuilder {
+    pub fn new() -> Self {
+        Self {
+            end_token: Kw::End.canonical_token(),
+            block_token: None,
+            label: None,
+            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_end_token(mut self, t: impl Into<Token>) -> Self {
+        self.end_token = t.into();
+        self
+    }
+    pub fn with_end_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.end_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_block_token(mut self, t: impl Into<Token>) -> Self {
+        self.block_token = Some(t.into());
+        self
+    }
+    pub fn with_block_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        let tok = self
+            .block_token
+            .get_or_insert_with(|| Kw::Block.canonical_token());
+        tok.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_label(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
+        self.label = Some(t.into().into());
+        self
+    }
+    pub fn with_label_trivia(mut self, trivia: TriviaBuf) -> Self {
+        if let Some(ref mut t) = self.label {
+            t.set_leading_trivia(trivia);
+        }
+        self
+    }
+    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
+        self.semi_colon_token = t.into();
+        self
+    }
+    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.semi_colon_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> SequentialBlockEpilogueSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.end_token)
+            .push_opt_token(self.block_token)
+            .push_opt_token(self.label)
+            .push_token(self.semi_colon_token)
+            .finish()
+    }
+}
+impl From<SequentialBlockEpilogueBuilder> for SequentialBlockEpilogueSyntax {
+    fn from(value: SequentialBlockEpilogueBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct SequentialBlockPreambleBuilder {
+    stmt_label: Option<StmtLabelSyntax>,
+    block_token: Token,
+    is_token: Option<Token>,
+}
+impl Default for SequentialBlockPreambleBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SequentialBlockPreambleBuilder {
+    pub fn new() -> Self {
+        Self {
+            stmt_label: None,
+            block_token: Kw::Block.canonical_token(),
+            is_token: None,
+        }
+    }
+    pub fn with_stmt_label(mut self, n: impl Into<StmtLabelSyntax>) -> Self {
+        self.stmt_label = Some(n.into());
+        self
+    }
+    pub fn with_block_token(mut self, t: impl Into<Token>) -> Self {
+        self.block_token = t.into();
+        self
+    }
+    pub fn with_block_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.block_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_is_token(mut self, t: impl Into<Token>) -> Self {
+        self.is_token = Some(t.into());
+        self
+    }
+    pub fn with_is_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        let tok = self
+            .is_token
+            .get_or_insert_with(|| Kw::Is.canonical_token());
+        tok.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> SequentialBlockPreambleSyntax {
+        RawNodeBuilder::new()
+            .push_opt_node(self.stmt_label)
+            .push_token(self.block_token)
+            .push_opt_token(self.is_token)
+            .finish()
+    }
+}
+impl From<SequentialBlockPreambleBuilder> for SequentialBlockPreambleSyntax {
+    fn from(value: SequentialBlockPreambleBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct SequentialBlockStatementBuilder {
+    sequential_block_preamble: SequentialBlockPreambleSyntax,
+    sequential_block_declarative_part: Option<SequentialBlockDeclarativePartSyntax>,
+    declaration_statement_separator: DeclarationStatementSeparatorSyntax,
+    sequential_block_statement_part: Option<SequentialBlockStatementPartSyntax>,
+    sequential_block_epilogue: SequentialBlockEpilogueSyntax,
+}
+impl Default for SequentialBlockStatementBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SequentialBlockStatementBuilder {
+    pub fn new() -> Self {
+        Self {
+            sequential_block_preamble: SequentialBlockPreambleBuilder::default().build(),
+            sequential_block_declarative_part: None,
+            declaration_statement_separator: DeclarationStatementSeparatorBuilder::default()
+                .build(),
+            sequential_block_statement_part: None,
+            sequential_block_epilogue: SequentialBlockEpilogueBuilder::default().build(),
+        }
+    }
+    pub fn with_sequential_block_preamble(
+        mut self,
+        n: impl Into<SequentialBlockPreambleSyntax>,
+    ) -> Self {
+        self.sequential_block_preamble = n.into();
+        self
+    }
+    pub fn with_sequential_block_declarative_part(
+        mut self,
+        n: impl Into<SequentialBlockDeclarativePartSyntax>,
+    ) -> Self {
+        self.sequential_block_declarative_part = Some(n.into());
+        self
+    }
+    pub fn with_declaration_statement_separator(
+        mut self,
+        n: impl Into<DeclarationStatementSeparatorSyntax>,
+    ) -> Self {
+        self.declaration_statement_separator = n.into();
+        self
+    }
+    pub fn with_sequential_block_statement_part(
+        mut self,
+        n: impl Into<SequentialBlockStatementPartSyntax>,
+    ) -> Self {
+        self.sequential_block_statement_part = Some(n.into());
+        self
+    }
+    pub fn with_sequential_block_epilogue(
+        mut self,
+        n: impl Into<SequentialBlockEpilogueSyntax>,
+    ) -> Self {
+        self.sequential_block_epilogue = n.into();
+        self
+    }
+    pub fn build(self) -> SequentialBlockStatementSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.sequential_block_preamble)
+            .push_opt_node(self.sequential_block_declarative_part)
+            .push_node(self.declaration_statement_separator)
+            .push_opt_node(self.sequential_block_statement_part)
+            .push_node(self.sequential_block_epilogue)
+            .finish()
+    }
+}
+impl From<SequentialBlockStatementBuilder> for SequentialBlockStatementSyntax {
+    fn from(value: SequentialBlockStatementBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct SequentialBlockStatementPartBuilder {
+    sequential_statements: Vec<SequentialStatementSyntax>,
+}
+impl Default for SequentialBlockStatementPartBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SequentialBlockStatementPartBuilder {
+    pub fn new() -> Self {
+        Self {
+            sequential_statements: Vec::new(),
+        }
+    }
+    pub fn add_sequential_statements(mut self, n: impl Into<SequentialStatementSyntax>) -> Self {
+        self.sequential_statements.push(n.into());
+        self
+    }
+    pub fn build(self) -> SequentialBlockStatementPartSyntax {
+        RawNodeBuilder::new()
+            .push_nodes(self.sequential_statements)
+            .finish()
+    }
+}
+impl From<SequentialBlockStatementPartBuilder> for SequentialBlockStatementPartSyntax {
+    fn from(value: SequentialBlockStatementPartBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct SeverityClauseBuilder {
     severity_token: Token,
     expression: ExpressionSyntax,
@@ -12475,18 +13990,21 @@ pub struct SimpleForceAssignmentBuilder {
     lte_token: Token,
     force_token: Token,
     force_mode: Option<ForceModeToken>,
-    expression: ExpressionSyntax,
+    conditional_or_unaffected_expression: ConditionalOrUnaffectedExpressionSyntax,
     semi_colon_token: Token,
 }
 impl SimpleForceAssignmentBuilder {
-    pub fn new(target: impl Into<TargetSyntax>, expression: impl Into<ExpressionSyntax>) -> Self {
+    pub fn new(
+        target: impl Into<TargetSyntax>,
+        conditional_or_unaffected_expression: impl Into<ConditionalOrUnaffectedExpressionSyntax>,
+    ) -> Self {
         Self {
             stmt_label: None,
             target: target.into(),
             lte_token: TokenKind::LTE.canonical_token().unwrap(),
             force_token: Kw::Force.canonical_token(),
             force_mode: None,
-            expression: expression.into(),
+            conditional_or_unaffected_expression: conditional_or_unaffected_expression.into(),
             semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
         }
     }
@@ -12518,8 +14036,11 @@ impl SimpleForceAssignmentBuilder {
         self.force_mode = Some(n.into());
         self
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
+    pub fn with_conditional_or_unaffected_expression(
+        mut self,
+        n: impl Into<ConditionalOrUnaffectedExpressionSyntax>,
+    ) -> Self {
+        self.conditional_or_unaffected_expression = n.into();
         self
     }
     pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
@@ -12537,13 +14058,68 @@ impl SimpleForceAssignmentBuilder {
             .push_token(self.lte_token)
             .push_token(self.force_token)
             .push_opt_token(self.force_mode.map(|t| t.0))
-            .push_node(self.expression)
+            .push_node(self.conditional_or_unaffected_expression)
             .push_token(self.semi_colon_token)
             .finish()
     }
 }
 impl From<SimpleForceAssignmentBuilder> for SimpleForceAssignmentSyntax {
     fn from(value: SimpleForceAssignmentBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct SimpleModeIndicationBuilder {
+    mode: Option<ModeToken>,
+    interface_type_indication: InterfaceTypeIndicationSyntax,
+    bus_token: Option<Token>,
+    initial_value: Option<InitialValueSyntax>,
+}
+impl SimpleModeIndicationBuilder {
+    pub fn new(interface_type_indication: impl Into<InterfaceTypeIndicationSyntax>) -> Self {
+        Self {
+            mode: None,
+            interface_type_indication: interface_type_indication.into(),
+            bus_token: None,
+            initial_value: None,
+        }
+    }
+    pub fn with_mode(mut self, n: impl Into<ModeToken>) -> Self {
+        self.mode = Some(n.into());
+        self
+    }
+    pub fn with_interface_type_indication(
+        mut self,
+        n: impl Into<InterfaceTypeIndicationSyntax>,
+    ) -> Self {
+        self.interface_type_indication = n.into();
+        self
+    }
+    pub fn with_bus_token(mut self, t: impl Into<Token>) -> Self {
+        self.bus_token = Some(t.into());
+        self
+    }
+    pub fn with_bus_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        let tok = self
+            .bus_token
+            .get_or_insert_with(|| Kw::Bus.canonical_token());
+        tok.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_initial_value(mut self, n: impl Into<InitialValueSyntax>) -> Self {
+        self.initial_value = Some(n.into());
+        self
+    }
+    pub fn build(self) -> SimpleModeIndicationSyntax {
+        RawNodeBuilder::new()
+            .push_opt_token(self.mode.map(|t| t.0))
+            .push_node(self.interface_type_indication)
+            .push_opt_token(self.bus_token)
+            .push_opt_node(self.initial_value)
+            .finish()
+    }
+}
+impl From<SimpleModeIndicationBuilder> for SimpleModeIndicationSyntax {
+    fn from(value: SimpleModeIndicationBuilder) -> Self {
         value.build()
     }
 }
@@ -12622,16 +14198,19 @@ pub struct SimpleVariableAssignmentBuilder {
     stmt_label: Option<StmtLabelSyntax>,
     target: TargetSyntax,
     colon_eq_token: Token,
-    expression: ExpressionSyntax,
+    conditional_or_unaffected_expression: ConditionalOrUnaffectedExpressionSyntax,
     semi_colon_token: Token,
 }
 impl SimpleVariableAssignmentBuilder {
-    pub fn new(target: impl Into<TargetSyntax>, expression: impl Into<ExpressionSyntax>) -> Self {
+    pub fn new(
+        target: impl Into<TargetSyntax>,
+        conditional_or_unaffected_expression: impl Into<ConditionalOrUnaffectedExpressionSyntax>,
+    ) -> Self {
         Self {
             stmt_label: None,
             target: target.into(),
             colon_eq_token: TokenKind::ColonEq.canonical_token().unwrap(),
-            expression: expression.into(),
+            conditional_or_unaffected_expression: conditional_or_unaffected_expression.into(),
             semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
         }
     }
@@ -12651,8 +14230,11 @@ impl SimpleVariableAssignmentBuilder {
         self.colon_eq_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
+    pub fn with_conditional_or_unaffected_expression(
+        mut self,
+        n: impl Into<ConditionalOrUnaffectedExpressionSyntax>,
+    ) -> Self {
+        self.conditional_or_unaffected_expression = n.into();
         self
     }
     pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
@@ -12668,7 +14250,7 @@ impl SimpleVariableAssignmentBuilder {
             .push_opt_node(self.stmt_label)
             .push_node(self.target)
             .push_token(self.colon_eq_token)
-            .push_node(self.expression)
+            .push_node(self.conditional_or_unaffected_expression)
             .push_token(self.semi_colon_token)
             .finish()
     }
@@ -13201,7 +14783,7 @@ impl From<SubprogramInstantiationDeclarationBuilder> for SubprogramInstantiation
 }
 pub struct SubprogramInstantiationDeclarationPreambleBuilder {
     subprogram_kind: SubprogramKindToken,
-    identifier_token: Token,
+    designator: DesignatorToken,
     is_token: Token,
     new_token: Token,
     name: NameSyntax,
@@ -13210,12 +14792,12 @@ pub struct SubprogramInstantiationDeclarationPreambleBuilder {
 impl SubprogramInstantiationDeclarationPreambleBuilder {
     pub fn new(
         subprogram_kind: impl Into<SubprogramKindToken>,
-        identifier_token: impl Into<crate::builder::Identifier>,
+        designator: impl Into<DesignatorToken>,
         name: impl Into<NameSyntax>,
     ) -> Self {
         Self {
             subprogram_kind: subprogram_kind.into(),
-            identifier_token: identifier_token.into().into(),
+            designator: designator.into(),
             is_token: Kw::Is.canonical_token(),
             new_token: Kw::New.canonical_token(),
             name: name.into(),
@@ -13226,12 +14808,8 @@ impl SubprogramInstantiationDeclarationPreambleBuilder {
         self.subprogram_kind = n.into();
         self
     }
-    pub fn with_identifier_token(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
-        self.identifier_token = t.into().into();
-        self
-    }
-    pub fn with_identifier_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.identifier_token.set_leading_trivia(trivia);
+    pub fn with_designator(mut self, n: impl Into<DesignatorToken>) -> Self {
+        self.designator = n.into();
         self
     }
     pub fn with_is_token(mut self, t: impl Into<Token>) -> Self {
@@ -13261,7 +14839,7 @@ impl SubprogramInstantiationDeclarationPreambleBuilder {
     pub fn build(self) -> SubprogramInstantiationDeclarationPreambleSyntax {
         RawNodeBuilder::new()
             .push_token(self.subprogram_kind.0)
-            .push_token(self.identifier_token)
+            .push_token(self.designator.0)
             .push_token(self.is_token)
             .push_token(self.new_token)
             .push_node(self.name)
@@ -13475,6 +15053,39 @@ impl From<TransportDelayMechanismBuilder> for TransportDelayMechanismSyntax {
         value.build()
     }
 }
+pub struct UnaffectedExpressionBuilder {
+    unaffected_token: Token,
+}
+impl Default for UnaffectedExpressionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl UnaffectedExpressionBuilder {
+    pub fn new() -> Self {
+        Self {
+            unaffected_token: Kw::Unaffected.canonical_token(),
+        }
+    }
+    pub fn with_unaffected_token(mut self, t: impl Into<Token>) -> Self {
+        self.unaffected_token = t.into();
+        self
+    }
+    pub fn with_unaffected_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.unaffected_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> UnaffectedExpressionSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.unaffected_token)
+            .finish()
+    }
+}
+impl From<UnaffectedExpressionBuilder> for UnaffectedExpressionSyntax {
+    fn from(value: UnaffectedExpressionBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct UnaffectedWaveformBuilder {
     unaffected_token: Token,
 }
@@ -13671,6 +15282,55 @@ impl From<UnitDeclarationsBuilder> for UnitDeclarationsSyntax {
         value.build()
     }
 }
+pub struct UnspecifiedTypeIndicationBuilder {
+    type_token: Token,
+    is_token: Token,
+    incomplete_type_definition: IncompleteTypeDefinitionSyntax,
+}
+impl UnspecifiedTypeIndicationBuilder {
+    pub fn new(incomplete_type_definition: impl Into<IncompleteTypeDefinitionSyntax>) -> Self {
+        Self {
+            type_token: Kw::Type.canonical_token(),
+            is_token: Kw::Is.canonical_token(),
+            incomplete_type_definition: incomplete_type_definition.into(),
+        }
+    }
+    pub fn with_type_token(mut self, t: impl Into<Token>) -> Self {
+        self.type_token = t.into();
+        self
+    }
+    pub fn with_type_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.type_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_is_token(mut self, t: impl Into<Token>) -> Self {
+        self.is_token = t.into();
+        self
+    }
+    pub fn with_is_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.is_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_incomplete_type_definition(
+        mut self,
+        n: impl Into<IncompleteTypeDefinitionSyntax>,
+    ) -> Self {
+        self.incomplete_type_definition = n.into();
+        self
+    }
+    pub fn build(self) -> UnspecifiedTypeIndicationSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.type_token)
+            .push_token(self.is_token)
+            .push_node(self.incomplete_type_definition)
+            .finish()
+    }
+}
+impl From<UnspecifiedTypeIndicationBuilder> for UnspecifiedTypeIndicationSyntax {
+    fn from(value: UnspecifiedTypeIndicationBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct UpLevelBuilder {
     circ_token: Token,
     dot_token: Token,
@@ -13805,12 +15465,71 @@ impl From<UseClauseDeclarationBuilder> for UseClauseDeclarationSyntax {
         value.build()
     }
 }
+pub struct ValueReturnStatementBuilder {
+    stmt_label: Option<StmtLabelSyntax>,
+    return_token: Token,
+    conditional_or_unaffected_expression: ConditionalOrUnaffectedExpressionSyntax,
+    semi_colon_token: Token,
+}
+impl ValueReturnStatementBuilder {
+    pub fn new(
+        conditional_or_unaffected_expression: impl Into<ConditionalOrUnaffectedExpressionSyntax>,
+    ) -> Self {
+        Self {
+            stmt_label: None,
+            return_token: Kw::Return.canonical_token(),
+            conditional_or_unaffected_expression: conditional_or_unaffected_expression.into(),
+            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_stmt_label(mut self, n: impl Into<StmtLabelSyntax>) -> Self {
+        self.stmt_label = Some(n.into());
+        self
+    }
+    pub fn with_return_token(mut self, t: impl Into<Token>) -> Self {
+        self.return_token = t.into();
+        self
+    }
+    pub fn with_return_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.return_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_conditional_or_unaffected_expression(
+        mut self,
+        n: impl Into<ConditionalOrUnaffectedExpressionSyntax>,
+    ) -> Self {
+        self.conditional_or_unaffected_expression = n.into();
+        self
+    }
+    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
+        self.semi_colon_token = t.into();
+        self
+    }
+    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.semi_colon_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ValueReturnStatementSyntax {
+        RawNodeBuilder::new()
+            .push_opt_node(self.stmt_label)
+            .push_token(self.return_token)
+            .push_node(self.conditional_or_unaffected_expression)
+            .push_token(self.semi_colon_token)
+            .finish()
+    }
+}
+impl From<ValueReturnStatementBuilder> for ValueReturnStatementSyntax {
+    fn from(value: ValueReturnStatementBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct VariableDeclarationBuilder {
     shared_token: Option<Token>,
     variable_token: Token,
     identifier_list: IdentifierListSyntax,
     colon_token: Token,
     subtype_indication: SubtypeIndicationSyntax,
+    generic_map_aspect: Option<GenericMapAspectSyntax>,
     initial_value: Option<InitialValueSyntax>,
     semi_colon_token: Token,
 }
@@ -13825,6 +15544,7 @@ impl VariableDeclarationBuilder {
             identifier_list: identifier_list.into(),
             colon_token: TokenKind::Colon.canonical_token().unwrap(),
             subtype_indication: subtype_indication.into(),
+            generic_map_aspect: None,
             initial_value: None,
             semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
         }
@@ -13864,6 +15584,10 @@ impl VariableDeclarationBuilder {
         self.subtype_indication = n.into();
         self
     }
+    pub fn with_generic_map_aspect(mut self, n: impl Into<GenericMapAspectSyntax>) -> Self {
+        self.generic_map_aspect = Some(n.into());
+        self
+    }
     pub fn with_initial_value(mut self, n: impl Into<InitialValueSyntax>) -> Self {
         self.initial_value = Some(n.into());
         self
@@ -13883,6 +15607,7 @@ impl VariableDeclarationBuilder {
             .push_node(self.identifier_list)
             .push_token(self.colon_token)
             .push_node(self.subtype_indication)
+            .push_opt_node(self.generic_map_aspect)
             .push_opt_node(self.initial_value)
             .push_token(self.semi_colon_token)
             .finish()
@@ -14117,6 +15842,94 @@ impl From<WhenClauseBuilder> for WhenClauseSyntax {
         value.build()
     }
 }
+pub struct WhenElseExpressionBuilder {
+    when_expression: WhenExpressionSyntax,
+    else_when_expressions: Vec<ElseWhenExpressionSyntax>,
+    else_expression: ElseExpressionSyntax,
+}
+impl WhenElseExpressionBuilder {
+    pub fn new(
+        when_expression: impl Into<WhenExpressionSyntax>,
+        else_expression: impl Into<ElseExpressionSyntax>,
+    ) -> Self {
+        Self {
+            when_expression: when_expression.into(),
+            else_when_expressions: Vec::new(),
+            else_expression: else_expression.into(),
+        }
+    }
+    pub fn with_when_expression(mut self, n: impl Into<WhenExpressionSyntax>) -> Self {
+        self.when_expression = n.into();
+        self
+    }
+    pub fn add_else_when_expressions(mut self, n: impl Into<ElseWhenExpressionSyntax>) -> Self {
+        self.else_when_expressions.push(n.into());
+        self
+    }
+    pub fn with_else_expression(mut self, n: impl Into<ElseExpressionSyntax>) -> Self {
+        self.else_expression = n.into();
+        self
+    }
+    pub fn build(self) -> WhenElseExpressionSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.when_expression)
+            .push_nodes(self.else_when_expressions)
+            .push_node(self.else_expression)
+            .finish()
+    }
+}
+impl From<WhenElseExpressionBuilder> for WhenElseExpressionSyntax {
+    fn from(value: WhenElseExpressionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct WhenElseOrUnaffectedExpressionBuilder {
+    when_expression_or_unaffected: WhenExpressionOrUnaffectedSyntax,
+    else_when_expression_or_unaffecteds: Vec<ElseWhenExpressionOrUnaffectedSyntax>,
+    else_expression_or_unaffected: Option<ElseExpressionOrUnaffectedSyntax>,
+}
+impl WhenElseOrUnaffectedExpressionBuilder {
+    pub fn new(when_expression_or_unaffected: impl Into<WhenExpressionOrUnaffectedSyntax>) -> Self {
+        Self {
+            when_expression_or_unaffected: when_expression_or_unaffected.into(),
+            else_when_expression_or_unaffecteds: Vec::new(),
+            else_expression_or_unaffected: None,
+        }
+    }
+    pub fn with_when_expression_or_unaffected(
+        mut self,
+        n: impl Into<WhenExpressionOrUnaffectedSyntax>,
+    ) -> Self {
+        self.when_expression_or_unaffected = n.into();
+        self
+    }
+    pub fn add_else_when_expression_or_unaffecteds(
+        mut self,
+        n: impl Into<ElseWhenExpressionOrUnaffectedSyntax>,
+    ) -> Self {
+        self.else_when_expression_or_unaffecteds.push(n.into());
+        self
+    }
+    pub fn with_else_expression_or_unaffected(
+        mut self,
+        n: impl Into<ElseExpressionOrUnaffectedSyntax>,
+    ) -> Self {
+        self.else_expression_or_unaffected = Some(n.into());
+        self
+    }
+    pub fn build(self) -> WhenElseOrUnaffectedExpressionSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.when_expression_or_unaffected)
+            .push_nodes(self.else_when_expression_or_unaffecteds)
+            .push_opt_node(self.else_expression_or_unaffected)
+            .finish()
+    }
+}
+impl From<WhenElseOrUnaffectedExpressionBuilder> for WhenElseOrUnaffectedExpressionSyntax {
+    fn from(value: WhenElseOrUnaffectedExpressionBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct WhenExpressionBuilder {
     expression: ExpressionSyntax,
     when_token: Token,
@@ -14159,6 +15972,43 @@ impl WhenExpressionBuilder {
 }
 impl From<WhenExpressionBuilder> for WhenExpressionSyntax {
     fn from(value: WhenExpressionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct WhenExpressionOrUnaffectedBuilder {
+    expression_or_unaffected: ExpressionOrUnaffectedSyntax,
+    when_clause: WhenClauseSyntax,
+}
+impl WhenExpressionOrUnaffectedBuilder {
+    pub fn new(
+        expression_or_unaffected: impl Into<ExpressionOrUnaffectedSyntax>,
+        when_clause: impl Into<WhenClauseSyntax>,
+    ) -> Self {
+        Self {
+            expression_or_unaffected: expression_or_unaffected.into(),
+            when_clause: when_clause.into(),
+        }
+    }
+    pub fn with_expression_or_unaffected(
+        mut self,
+        n: impl Into<ExpressionOrUnaffectedSyntax>,
+    ) -> Self {
+        self.expression_or_unaffected = n.into();
+        self
+    }
+    pub fn with_when_clause(mut self, n: impl Into<WhenClauseSyntax>) -> Self {
+        self.when_clause = n.into();
+        self
+    }
+    pub fn build(self) -> WhenExpressionOrUnaffectedSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.expression_or_unaffected)
+            .push_node(self.when_clause)
+            .finish()
+    }
+}
+impl From<WhenExpressionOrUnaffectedBuilder> for WhenExpressionOrUnaffectedSyntax {
+    fn from(value: WhenExpressionOrUnaffectedBuilder) -> Self {
         value.build()
     }
 }
@@ -14239,6 +16089,46 @@ impl WhileSchemeBuilder {
 }
 impl From<WhileSchemeBuilder> for WhileSchemeSyntax {
     fn from(value: WhileSchemeBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ArrayIndexIncompleteTypeListBuilder {
+    elements: Vec<ArrayIndexIncompleteTypeSyntax>,
+}
+impl ArrayIndexIncompleteTypeListBuilder {
+    pub fn new(first: impl Into<ArrayIndexIncompleteTypeSyntax>) -> Self {
+        Self {
+            elements: vec![first.into()],
+        }
+    }
+    pub fn push(mut self, element: impl Into<ArrayIndexIncompleteTypeSyntax>) -> Self {
+        self.elements.push(element.into());
+        self
+    }
+    pub fn extend(
+        mut self,
+        elements: impl IntoIterator<Item = impl Into<ArrayIndexIncompleteTypeSyntax>>,
+    ) -> Self {
+        self.elements.extend(elements.into_iter().map(|e| e.into()));
+        self
+    }
+    pub fn build(self) -> ArrayIndexIncompleteTypeListSyntax {
+        let mut builder = RawNodeBuilder::new();
+        let mut first = true;
+        for element in self.elements {
+            if !first {
+                let mut separator = TokenKind::Comma.canonical_token().unwrap();
+                separator.set_leading_trivia(TriviaBuf::default());
+                builder = builder.push_token(separator);
+            }
+            first = false;
+            builder = builder.push_node(element)
+        }
+        builder.finish()
+    }
+}
+impl From<ArrayIndexIncompleteTypeListBuilder> for ArrayIndexIncompleteTypeListSyntax {
+    fn from(value: ArrayIndexIncompleteTypeListBuilder) -> Self {
         value.build()
     }
 }
@@ -14639,10 +16529,10 @@ impl From<InstantiationListListBuilder> for InstantiationListListSyntax {
         value.build()
     }
 }
-pub struct InterfaceListBuilder {
+pub struct InterfaceElementListBuilder {
     elements: Vec<InterfaceDeclarationSyntax>,
 }
-impl InterfaceListBuilder {
+impl InterfaceElementListBuilder {
     pub fn new(first: impl Into<InterfaceDeclarationSyntax>) -> Self {
         Self {
             elements: vec![first.into()],
@@ -14659,7 +16549,7 @@ impl InterfaceListBuilder {
         self.elements.extend(elements.into_iter().map(|e| e.into()));
         self
     }
-    pub fn build(self) -> InterfaceListSyntax {
+    pub fn build(self) -> InterfaceElementListSyntax {
         let mut builder = RawNodeBuilder::new();
         let mut first = true;
         for element in self.elements {
@@ -14674,8 +16564,8 @@ impl InterfaceListBuilder {
         builder.finish()
     }
 }
-impl From<InterfaceListBuilder> for InterfaceListSyntax {
-    fn from(value: InterfaceListBuilder) -> Self {
+impl From<InterfaceElementListBuilder> for InterfaceElementListSyntax {
+    fn from(value: InterfaceElementListBuilder) -> Self {
         value.build()
     }
 }
@@ -14833,6 +16723,46 @@ impl PartialPathnameBuilder {
 }
 impl From<PartialPathnameBuilder> for PartialPathnameSyntax {
     fn from(value: PartialPathnameBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct RecordElementListBuilder {
+    elements: Vec<crate::builder::Identifier>,
+}
+impl RecordElementListBuilder {
+    pub fn new(first: impl Into<crate::builder::Identifier>) -> Self {
+        Self {
+            elements: vec![first.into()],
+        }
+    }
+    pub fn push(mut self, element: impl Into<crate::builder::Identifier>) -> Self {
+        self.elements.push(element.into());
+        self
+    }
+    pub fn extend(
+        mut self,
+        elements: impl IntoIterator<Item = impl Into<crate::builder::Identifier>>,
+    ) -> Self {
+        self.elements.extend(elements.into_iter().map(|e| e.into()));
+        self
+    }
+    pub fn build(self) -> RecordElementListSyntax {
+        let mut builder = RawNodeBuilder::new();
+        let mut first = true;
+        for element in self.elements {
+            if !first {
+                let mut separator = TokenKind::Comma.canonical_token().unwrap();
+                separator.set_leading_trivia(TriviaBuf::default());
+                builder = builder.push_token(separator);
+            }
+            first = false;
+            builder = builder.push_token(element.into())
+        }
+        builder.finish()
+    }
+}
+impl From<RecordElementListBuilder> for RecordElementListSyntax {
+    fn from(value: RecordElementListBuilder) -> Self {
         value.build()
     }
 }
@@ -15187,6 +17117,12 @@ impl AttributeDesignatorToken {
     pub fn subtype() -> Self {
         Self(Kw::Subtype.canonical_token())
     }
+    pub fn record() -> Self {
+        Self(Kw::Record.canonical_token())
+    }
+    pub fn signal() -> Self {
+        Self(Kw::Signal.canonical_token())
+    }
 }
 impl From<AttributeDesignatorSyntax> for AttributeDesignatorToken {
     fn from(s: AttributeDesignatorSyntax) -> Self {
@@ -15390,6 +17326,9 @@ impl EntityClassToken {
     }
     pub fn sequence() -> Self {
         Self(Kw::Sequence.canonical_token())
+    }
+    pub fn view() -> Self {
+        Self(Kw::View.canonical_token())
     }
 }
 impl From<EntityClassSyntax> for EntityClassToken {

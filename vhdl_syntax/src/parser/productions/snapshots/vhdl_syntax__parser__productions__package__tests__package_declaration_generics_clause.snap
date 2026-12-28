@@ -12,13 +12,14 @@ PackageDeclaration
       Keyword(Generic)
       LeftPar
       InterfaceList
-        InterfaceIncompleteTypeDeclaration
-          Keyword(Type)
-          Identifier 'foo'
-        SemiColon
-        InterfaceIncompleteTypeDeclaration
-          Keyword(Type)
-          Identifier 'bar'
+        InterfaceElementList
+          InterfaceTypeDeclaration
+            Keyword(Type)
+            Identifier 'foo'
+          SemiColon
+          InterfaceTypeDeclaration
+            Keyword(Type)
+            Identifier 'bar'
       RightPar
       SemiColon
   PackageEpilogue

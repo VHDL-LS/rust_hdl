@@ -11,14 +11,16 @@ SubprogramDeclaration
       ParenthesizedInterfaceList
         LeftPar
         InterfaceList
-          InterfaceObjectDeclaration
-            IdentifierList
-              Identifier 'foo'
-            Colon
-            SubtypeIndication
-              Name
-                NameDesignatorPrefix
-                  Identifier 'natural'
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'foo'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'natural'
         RightPar
     Keyword(Return)
     Name

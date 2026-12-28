@@ -22,9 +22,10 @@ InterfacePackageDeclaration
       AssociationList
         AssociationElement
           Formal
-            Name
-              NameDesignatorPrefix
-                Identifier 'foo'
+            FormalPart
+              Name
+                NameDesignatorPrefix
+                  Identifier 'foo'
             RightArrow
           ActualPart
             ActualPartExpression

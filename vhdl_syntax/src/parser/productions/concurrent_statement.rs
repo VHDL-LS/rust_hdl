@@ -9,6 +9,7 @@ use crate::parser::marker::{CompletedMarker, Marker, Precede, UnknownMarker};
 use crate::parser::productions::declarations::is_start_of_declarative_part;
 use crate::parser::util::{choice_options, StallGuard};
 use crate::parser::Parser;
+use crate::standard::VHDLStandard;
 use crate::syntax::child::{Child, ChildKind};
 use crate::syntax::meta::Layout;
 use crate::syntax::node_kind::NodeKind::*;
@@ -27,12 +28,16 @@ impl Parser {
             p.block_preamble();
             p.block_header();
             p.block_declarative_part();
-            p.node(DeclarationStatementSeparator, |p| {
-                p.expect_kw(Kw::Begin);
-            });
+            p.declaration_statement_separator();
             p.block_statement_part();
             p.block_epilogue();
         })
+    }
+
+    pub(crate) fn declaration_statement_separator(&mut self) {
+        self.node(DeclarationStatementSeparator, |p| {
+            p.expect_kw(Kw::Begin);
+        });
     }
 
     pub(crate) fn block_preamble(&mut self) {
@@ -232,8 +237,12 @@ impl Parser {
             Identifier | LtLt | StringLiteral | CharacterLiteral => {
                 let unknown = self.start_unknown();
                 let has_label = self.opt_label();
-                self.opt_token(Keyword(Kw::Postponed));
-                let name = self.name();
+                let postponed = self.opt_token(Keyword(Kw::Postponed));
+                let name = if self.next_is_call_with_map_aspect(has_label && !postponed) {
+                    self.callable_name()
+                } else {
+                    self.name()
+                };
                 let marker = match self.peek_token() {
                     LTE => {
                         name.precede(self, NameTarget).complete(self);
@@ -283,6 +292,43 @@ impl Parser {
                 ]);
                 None
             }
+        }
+    }
+
+    /// Whether a (VHDL-2019) procedure call with a generic or parameter map aspect follows.
+    ///
+    /// `foo generic map (...);` is a component instantiation if one is possible here
+    /// (`may_be_instantiation`), and a procedure call otherwise.
+    fn next_is_call_with_map_aspect(&mut self, may_be_instantiation: bool) -> bool {
+        if self.standard() < VHDLStandard::VHDL2019 {
+            return false;
+        }
+        let start = self.token_index();
+        let generic_idx = match self.lookahead_skip_n(
+            0,
+            [
+                Keyword(Kw::Generic),
+                Keyword(Kw::Parameter),
+                Keyword(Kw::Port),
+                LTE,
+                SemiColon,
+            ],
+        ) {
+            Ok((Keyword(Kw::Parameter), _)) => return true,
+            Ok((Keyword(Kw::Generic), idx)) => idx - start,
+            _ => return false,
+        };
+        // generic map ( ... )
+        if !self.next_nth_is(LeftPar, generic_idx + 2) {
+            return false;
+        }
+        let Ok((_, end)) = self.lookahead_skip_n(generic_idx + 3, [RightPar]) else {
+            return false;
+        };
+        match self.peek_nth_token(end - start + 1) {
+            Keyword(Kw::Parameter) | LeftPar => true,
+            SemiColon => !may_be_instantiation,
+            _ => false,
         }
     }
 
@@ -446,9 +492,7 @@ impl Parser {
             if is_start_of_declarative_part(p.peek_token()) || p.next_is(Keyword(Kw::Begin)) {
                 p.node(GenerateBodyDeclarations, |p| {
                     p.block_declarative_part();
-                    p.node(DeclarationStatementSeparator, |p| {
-                        p.expect_kw(Kw::Begin);
-                    });
+                    p.declaration_statement_separator();
                 });
             }
             p.concurrent_statement_list(choice_options(ConcurrentStatementSyntax::META));
@@ -484,9 +528,7 @@ impl Parser {
             p.opt_label();
             p.process_preamble();
             p.process_declarative_part();
-            p.node(DeclarationStatementSeparator, |p| {
-                p.expect_kw(Kw::Begin);
-            });
+            p.declaration_statement_separator();
             p.process_statement_part();
             p.process_epilogue();
         })
@@ -540,7 +582,7 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::test_utils::to_test_text;
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
     use crate::parser::Parser;
 
     fn stmt_to_test_text(input: &str) -> String {
@@ -1085,5 +1127,53 @@ end architecture;",
     ",
             Parser::architecture
         );
+    }
+
+    #[test]
+    fn generic_map_belongs_to_instantiation_vhdl2019() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "u: entity work.foo generic map (a => 1) port map (b => c);"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "u: foo generic map (a => 1);"
+        ));
+    }
+
+    #[test]
+    fn concurrent_procedure_call_with_map_aspects() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "u: foo generic map (a => 1) parameter map (b);"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "foo generic map (a => 1);"
+        ));
+    }
+
+    #[test]
+    fn concurrent_procedure_call_requires_vhdl_2019() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "foo parameter map (a => b);"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "u: foo generic map (a => 1)(b);"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "foo generic map (a => 1);"
+        ));
+    }
+
+    #[test]
+    fn function_call_with_map_aspects() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "foo <= bar generic map (a => 1) parameter map (b);"
+        ));
     }
 }

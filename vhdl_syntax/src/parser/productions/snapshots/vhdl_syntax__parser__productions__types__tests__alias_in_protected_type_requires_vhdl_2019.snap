@@ -1,0 +1,24 @@
+---
+source: vhdl_syntax/src/parser/productions/types.rs
+expression: "to_test_text_2019(Parser::type_declaration, code)"
+---
+FullTypeDeclaration
+  Keyword(Type)
+  Identifier 't'
+  Keyword(Is)
+  ProtectedTypeDeclaration
+    ProtectedPreamble
+      Keyword(Protected)
+    ProtectedTypeDeclarativePart
+      AliasDeclaration
+        Keyword(Alias)
+        Identifier 'a'
+        Keyword(Is)
+        Name
+          NameDesignatorPrefix
+            Identifier 'b'
+        SemiColon
+    ProtectedTypeDeclarationEpilogue
+      Keyword(End)
+      Keyword(Protected)
+  SemiColon

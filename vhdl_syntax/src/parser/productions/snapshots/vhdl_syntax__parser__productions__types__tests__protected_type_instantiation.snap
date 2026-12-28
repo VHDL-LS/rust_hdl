@@ -1,0 +1,15 @@
+---
+source: vhdl_syntax/src/parser/productions/types.rs
+expression: "to_test_text_requiring_2019(Parser::type_declaration, \"type t is new u;\")"
+---
+FullTypeDeclaration
+  Keyword(Type)
+  Identifier 't'
+  Keyword(Is)
+  ProtectedTypeInstantiationDefinition
+    Keyword(New)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'u'
+  SemiColon

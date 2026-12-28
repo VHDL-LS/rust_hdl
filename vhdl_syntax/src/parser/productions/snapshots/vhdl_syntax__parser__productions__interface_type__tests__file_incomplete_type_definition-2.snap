@@ -1,0 +1,12 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::incomplete_type_definition,\n\"file of type is private\")"
+---
+FileIncompleteTypeDefinition
+  Keyword(File)
+  Keyword(Of)
+  UnspecifiedTypeIndication
+    Keyword(Type)
+    Keyword(Is)
+    PrivateIncompleteTypeDefinition
+      Keyword(Private)

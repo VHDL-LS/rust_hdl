@@ -1,0 +1,35 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::interface_declaration,\n\"signal foo : view (bar) of baz(0 to 3)\")"
+---
+InterfaceObjectDeclaration
+  Keyword(Signal)
+  IdentifierList
+    Identifier 'foo'
+  Colon
+  ArrayModeViewIndication
+    Keyword(View)
+    LeftPar
+    Name
+      NameDesignatorPrefix
+        Identifier 'bar'
+    RightPar
+    ModeViewSubtype
+      Keyword(Of)
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'baz'
+          ParenthesizedName
+            LeftPar
+            AssociationList
+              AssociationElement
+                ActualPart
+                  ActualPartExpression
+                    BinaryExpression
+                      LiteralExpression
+                        AbstractLiteral '0'
+                      Keyword(To)
+                      LiteralExpression
+                        AbstractLiteral '3'
+            RightPar

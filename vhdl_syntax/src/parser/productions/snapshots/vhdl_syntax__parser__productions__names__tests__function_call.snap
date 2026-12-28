@@ -10,9 +10,10 @@ Name
     AssociationList
       AssociationElement
         Formal
-          Name
-            NameDesignatorPrefix
-              Identifier 'arg'
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'arg'
           RightArrow
         ActualPart
           ActualPartExpression

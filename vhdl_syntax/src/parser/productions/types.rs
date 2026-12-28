@@ -6,6 +6,7 @@
 
 use crate::parser::marker::CompletedMarker;
 use crate::parser::Parser;
+use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
 use crate::syntax::{
     AstNode, ProtectedTypeBodyDeclarativeItemSyntax, ProtectedTypeDeclarativeItemSyntax,
@@ -29,12 +30,19 @@ impl Parser {
     }
 
     pub(crate) fn type_definition(&mut self) {
+        if self.standard() >= VHDL2019 && self.next_is(Keyword(Kw::New)) {
+            self.protected_type_instantiation_definition();
+            return;
+        }
         match_next_token!(self,
             Keyword(Kw::Range) => self.numeric_type_definition(),
             Keyword(Kw::Access) => {
                 self.node(AccessTypeDefinition, |p| {
                     p.skip();
                     p.subtype_indication();
+                    if p.standard >= VHDL2019 {
+                        p.opt_generic_map_aspect();
+                    }
                 });
             },
             Keyword(Kw::Protected) => self.protected_type_definition(),
@@ -72,6 +80,7 @@ impl Parser {
             if is_body {
                 p.protected_type_body_declarative_part();
             } else {
+                p.protected_type_header();
                 p.protected_type_declarative_part();
             }
             p.node(epilogue, |p| {
@@ -81,6 +90,31 @@ impl Parser {
                 }
                 p.opt_identifier();
             });
+        });
+    }
+
+    pub(crate) fn protected_type_instantiation_definition(&mut self) {
+        self.node(ProtectedTypeInstantiationDefinition, |p| {
+            p.expect_kw(Kw::New);
+            p.subtype_indication();
+            p.opt_generic_map_aspect();
+        });
+    }
+
+    pub(crate) fn protected_type_header(&mut self) {
+        if self.standard < VHDL2019 {
+            return;
+        }
+        self.node(ProtectedTypeHeader, |p| {
+            if p.next_is(Keyword(Kw::Generic)) {
+                p.generic_clause();
+                if p.next_is(Keyword(Kw::Generic)) {
+                    p.node(GenericMap, |p| {
+                        p.opt_generic_map_aspect();
+                        p.expect_token(SemiColon);
+                    });
+                }
+            }
         });
     }
 
@@ -118,8 +152,9 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::test_utils::to_test_text;
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
     use crate::parser::Parser;
+    use crate::standard::VHDLStandard::VHDL2008;
 
     #[test]
     fn incomplete_type_declaration() {
@@ -219,5 +254,52 @@ end protected body;"
     #[test]
     fn subtype_missing_indication() {
         assert_recovery_snapshot!("subtype small_int is ;", Parser::subtype_declaration);
+    }
+
+    #[test]
+    fn alias_in_protected_type_requires_vhdl_2019() {
+        let code = "type t is protected alias a is b; end protected;";
+        insta::assert_snapshot!(to_test_text_2019(Parser::type_declaration, code));
+        assert_recovery_snapshot!(VHDL2008, code, Parser::type_declaration);
+    }
+
+    #[test]
+    fn protected_type_with_generic_header() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::type_declaration,
+            "type t is protected generic (a : natural); end protected;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::type_declaration,
+            "type t is protected generic (a : natural); generic map (a => 1); procedure p; end protected;"
+        ));
+    }
+
+    #[test]
+    fn protected_type_instantiation() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::type_declaration,
+            "type t is new u;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::type_declaration,
+            "type t is new lib.pkg.u generic map (a => 1);"
+        ));
+    }
+
+    #[test]
+    fn private_variable_in_protected_type() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::type_declaration,
+            "type t is protected private variable a, b : natural := 0; end protected;"
+        ));
+    }
+
+    #[test]
+    fn access_type_with_generic_map() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::type_declaration,
+            "type t is access u generic map (a => 1);"
+        ));
     }
 }

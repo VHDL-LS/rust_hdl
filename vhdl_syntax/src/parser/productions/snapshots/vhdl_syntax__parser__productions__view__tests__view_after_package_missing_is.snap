@@ -1,0 +1,37 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+package pkg
+    view foo of bar is
+    end view;
+end package;
+
+== tree ==
+PackageDeclaration
+  PackagePreamble
+    Keyword(Package)
+    Identifier 'pkg'
+  PackageDeclarativePart
+    ModeViewDeclaration
+      ModeViewDeclarationPreamble
+        Keyword(View)
+        Identifier 'foo'
+        Keyword(Of)
+        SubtypeIndication
+          Name
+            NameDesignatorPrefix
+              Identifier 'bar'
+        Keyword(Is)
+      ModeViewDeclarationEpilogue
+        Keyword(End)
+        Keyword(View)
+        SemiColon
+  PackageEpilogue
+    Keyword(End)
+    Keyword(Package)
+    SemiColon
+
+== diagnostics ==
+1:12 expected 'is'

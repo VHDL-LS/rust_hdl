@@ -9,7 +9,8 @@ InterfaceObjectDeclaration
     Comma
     Identifier 'bar'
   Colon
-  SubtypeIndication
-    Name
-      NameDesignatorPrefix
-        Identifier 'natural'
+  SimpleModeIndication
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'natural'

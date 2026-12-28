@@ -2,7 +2,7 @@
 source: vhdl_syntax/src/parser/productions/sequential_statement.rs
 expression: "stmt_to_test_text(\"\\\nfoo(0) <= force bar(1,2) when cond;\n        \")"
 ---
-ConditionalForceAssignment
+SimpleForceAssignment
   NameTarget
     Name
       NameDesignatorPrefix
@@ -18,8 +18,8 @@ ConditionalForceAssignment
         RightPar
   LTE
   Keyword(Force)
-  ConditionalExpressions
-    WhenExpression
+  WhenElseOrUnaffectedExpression
+    WhenExpressionOrUnaffected
       NameExpression
         Name
           NameDesignatorPrefix
@@ -39,9 +39,10 @@ ConditionalForceAssignment
                     LiteralExpression
                       AbstractLiteral '2'
             RightPar
-      Keyword(When)
-      NameExpression
-        Name
-          NameDesignatorPrefix
-            Identifier 'cond'
+      WhenClause
+        Keyword(When)
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'cond'
   SemiColon

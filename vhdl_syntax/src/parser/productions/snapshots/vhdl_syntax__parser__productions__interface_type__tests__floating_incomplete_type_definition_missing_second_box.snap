@@ -1,0 +1,41 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+port (a : type is range <>.; b : bit);
+
+== tree ==
+PortClause
+  Keyword(Port)
+  LeftPar
+  InterfaceList
+    InterfaceElementList
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'a'
+        Colon
+        SimpleModeIndication
+          UnspecifiedTypeIndication
+            Keyword(Type)
+            Keyword(Is)
+            FloatingIncompleteTypeDefinition
+              Keyword(Range)
+              LhsBox
+                BOX
+              Dot
+      SemiColon
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'b'
+        Colon
+        SimpleModeIndication
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'bit'
+  RightPar
+  SemiColon
+
+== diagnostics ==
+1:28 expected RhsBox

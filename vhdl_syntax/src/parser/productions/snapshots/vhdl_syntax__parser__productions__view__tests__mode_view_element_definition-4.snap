@@ -1,0 +1,16 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::mode_view_element_definition,\n\"foo: view (bar_array);\")"
+---
+ModeViewElementDefinition
+  RecordElementList
+    Identifier 'foo'
+  Colon
+  ElementArrayModeViewIndication
+    Keyword(View)
+    LeftPar
+    Name
+      NameDesignatorPrefix
+        Identifier 'bar_array'
+    RightPar
+  SemiColon

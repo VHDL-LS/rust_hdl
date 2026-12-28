@@ -6,6 +6,7 @@
 
 use crate::parser::marker::CompletedMarker;
 use crate::parser::Parser;
+use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
 use crate::tokens::token_kind::Keyword as Kw;
 use crate::tokens::TokenKind::*;
@@ -18,7 +19,7 @@ impl Parser {
             p.expect_token(Keyword(Kw::Of));
             p.entity_specification();
             p.expect_token(Keyword(Kw::Is));
-            p.expression();
+            p.conditional_expression();
             p.expect_token(SemiColon);
         })
     }
@@ -42,6 +43,10 @@ impl Parser {
     }
 
     pub(crate) fn entity_class(&mut self) {
+        if self.standard >= VHDL2019 && self.next_is(Keyword(Kw::View)) {
+            self.skip();
+            return;
+        }
         self.expect_one_of_tokens([
             Keyword(Kw::Entity),
             Keyword(Kw::Architecture),
@@ -99,7 +104,8 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::{test_utils::to_test_text, Parser};
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
+    use crate::parser::Parser;
 
     #[test]
     fn parse_simple_attribute_declaration() {
@@ -154,6 +160,22 @@ mod tests {
         insta::assert_snapshot!(to_test_text(
             Parser::attribute_specification,
             "attribute attr_name of foo[return natural] : function is 0+1;",
+        ));
+    }
+
+    #[test]
+    fn view_entity_class() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::attribute_specification,
+            "attribute foo of bar : view is 1;"
+        ));
+    }
+
+    #[test]
+    fn attribute_specification_with_conditional_expression() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::attribute_specification,
+            "attribute foo of bar : signal is 1 when a else 2;"
         ));
     }
 }

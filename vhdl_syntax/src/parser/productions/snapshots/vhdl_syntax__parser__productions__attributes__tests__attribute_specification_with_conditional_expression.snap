@@ -1,0 +1,29 @@
+---
+source: vhdl_syntax/src/parser/productions/attributes.rs
+expression: "to_test_text_requiring_2019(Parser::attribute_specification,\n\"attribute foo of bar : signal is 1 when a else 2;\")"
+---
+AttributeSpecification
+  Keyword(Attribute)
+  Identifier 'foo'
+  Keyword(Of)
+  EntitySpecification
+    EntityDesignatorList
+      EntityDesignator
+        Identifier 'bar'
+    Colon
+    Keyword(Signal)
+  Keyword(Is)
+  WhenElseExpression
+    WhenExpression
+      LiteralExpression
+        AbstractLiteral '1'
+      Keyword(When)
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'a'
+    ElseExpression
+      Keyword(Else)
+      LiteralExpression
+        AbstractLiteral '2'
+  SemiColon
