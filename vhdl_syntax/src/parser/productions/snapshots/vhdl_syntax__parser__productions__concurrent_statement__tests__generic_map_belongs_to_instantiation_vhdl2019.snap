@@ -1,0 +1,53 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "to_test_text_2019(Parser::concurrent_statement,\n\"u: entity work.foo generic map (a => 1) port map (b => c);\")"
+---
+ComponentInstantiationStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  InstantiatedEntity
+    Keyword(Entity)
+    Name
+      NameDesignatorPrefix
+        Identifier 'work'
+      SelectedName
+        Dot
+        Identifier 'foo'
+  GenericMapAspect
+    Keyword(Generic)
+    Keyword(Map)
+    LeftPar
+    AssociationList
+      AssociationElement
+        Formal
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'a'
+          RightArrow
+        ActualPart
+          ActualPartExpression
+            LiteralExpression
+              AbstractLiteral '1'
+    RightPar
+  PortMapAspect
+    Keyword(Port)
+    Keyword(Map)
+    LeftPar
+    AssociationList
+      AssociationElement
+        Formal
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'b'
+          RightArrow
+        ActualPart
+          ActualPartExpression
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'c'
+    RightPar
+  SemiColon

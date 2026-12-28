@@ -1,0 +1,30 @@
+---
+source: vhdl_syntax/src/parser/productions/expression.rs
+expression: "to_test_text_requiring_2019(Parser::expression, \"(a when b else c) + 1\")"
+---
+BinaryExpression
+  ParenthesizedExpressionOrAggregate
+    LeftPar
+    ElementAssociationList
+      ElementAssociation
+        WhenElseExpression
+          WhenExpression
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'a'
+            Keyword(When)
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'b'
+          ElseExpression
+            Keyword(Else)
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'c'
+    RightPar
+  Plus
+  LiteralExpression
+    AbstractLiteral '1'

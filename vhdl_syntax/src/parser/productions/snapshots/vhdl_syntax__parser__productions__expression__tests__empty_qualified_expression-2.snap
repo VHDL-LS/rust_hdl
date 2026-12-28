@@ -1,0 +1,19 @@
+---
+source: vhdl_syntax/src/parser/productions/expression.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+t'()
+
+== tree ==
+QualifiedExpression
+  Name
+    NameDesignatorPrefix
+      Identifier 't'
+  Tick
+  ParenthesizedExpressionOrAggregate
+    LeftPar
+    RightPar
+
+== diagnostics ==
+1:4 expected ElementAssociationList

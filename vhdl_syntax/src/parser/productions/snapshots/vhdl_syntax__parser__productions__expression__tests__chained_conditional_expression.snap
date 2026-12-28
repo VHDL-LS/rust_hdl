@@ -1,0 +1,37 @@
+---
+source: vhdl_syntax/src/parser/productions/expression.rs
+expression: "to_test_text_requiring_2019(Parser::expression,\n\"(a when b else c when d else e)\")"
+---
+ParenthesizedExpressionOrAggregate
+  LeftPar
+  ElementAssociationList
+    ElementAssociation
+      WhenElseExpression
+        WhenExpression
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'a'
+          Keyword(When)
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'b'
+        ElseWhenExpression
+          Keyword(Else)
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'c'
+          Keyword(When)
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'd'
+        ElseExpression
+          Keyword(Else)
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'e'
+  RightPar

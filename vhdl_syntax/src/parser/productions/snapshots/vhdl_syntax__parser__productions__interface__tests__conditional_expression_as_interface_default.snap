@@ -1,0 +1,40 @@
+---
+source: vhdl_syntax/src/parser/productions/interface.rs
+expression: "to_test_text_requiring_2019(Parser::port_clause,\n\"port (a : in bit := b when c else d);\")"
+---
+PortClause
+  Keyword(Port)
+  LeftPar
+  InterfaceList
+    InterfaceElementList
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'a'
+        Colon
+        SimpleModeIndication
+          Keyword(In)
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'bit'
+          InitialValue
+            ColonEq
+            WhenElseExpression
+              WhenExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'b'
+                Keyword(When)
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'c'
+              ElseExpression
+                Keyword(Else)
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'd'
+  RightPar
+  SemiColon

@@ -1547,7 +1547,7 @@ SubprogramHeader =
 // § 4.4
 SubprogramInstantiationDeclaration =
   SubprogramKind
-  '#identifier'
+  Designator
   'is'
   'new'
   Name

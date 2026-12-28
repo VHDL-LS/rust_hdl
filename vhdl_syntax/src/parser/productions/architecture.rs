@@ -10,9 +10,7 @@ impl Parser {
         self.node(ArchitectureBody, |p| {
             p.architecture_preamble();
             p.architecture_declarative_part();
-            p.node(DeclarationStatementSeparator, |p| {
-                p.expect_kw(Kw::Begin);
-            });
+            p.declaration_statement_separator();
             p.architecture_statement_part();
             p.architecture_epilogue();
         });

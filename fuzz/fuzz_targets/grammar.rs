@@ -12,15 +12,15 @@ use libfuzzer_sys::fuzz_target;
 use rust_hdl_fuzz::{assert_parses, Design, Grammar, GrammarSource};
 use std::sync::LazyLock;
 
-/// The grammar `vhdl_syntax` models, `xtask/doc/vhdl-08-modified.ungram`.
+/// The grammar `vhdl_syntax` models, `xtask/doc/vhdl-19-modified.ungram`.
 pub struct Modelled;
 
 impl GrammarSource for Modelled {
     fn grammar() -> &'static Grammar {
         static PREPARED: LazyLock<Grammar> = LazyLock::new(|| {
             Grammar::new(
-                "xtask/doc/vhdl-08-modified.ungram",
-                include_str!("../../xtask/doc/vhdl-08-modified.ungram"),
+                "xtask/doc/vhdl-19-modified.ungram",
+                include_str!("../../xtask/doc/vhdl-19-modified.ungram"),
                 &[
                     ("Name", b"name"),
                     ("SubtypeIndication", b"subtype_indication"),

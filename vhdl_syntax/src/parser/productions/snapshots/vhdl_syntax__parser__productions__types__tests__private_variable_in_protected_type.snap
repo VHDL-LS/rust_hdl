@@ -1,0 +1,34 @@
+---
+source: vhdl_syntax/src/parser/productions/types.rs
+expression: "to_test_text_requiring_2019(Parser::type_declaration,\n\"type t is protected private variable a, b : natural := 0; end protected;\")"
+---
+FullTypeDeclaration
+  Keyword(Type)
+  Identifier 't'
+  Keyword(Is)
+  ProtectedTypeDeclaration
+    ProtectedPreamble
+      Keyword(Protected)
+    ProtectedTypeDeclarativePart
+      PrivateVariableDeclaration
+        Keyword(Private)
+        VariableDeclaration
+          Keyword(Variable)
+          IdentifierList
+            Identifier 'a'
+            Comma
+            Identifier 'b'
+          Colon
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'natural'
+          InitialValue
+            ColonEq
+            LiteralExpression
+              AbstractLiteral '0'
+          SemiColon
+    ProtectedTypeDeclarationEpilogue
+      Keyword(End)
+      Keyword(Protected)
+  SemiColon

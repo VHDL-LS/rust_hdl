@@ -6,7 +6,9 @@
 
 use crate::parser::marker::{CompletedMarker, Precede};
 use crate::parser::Parser;
+use crate::standard::VHDLStandard;
 use crate::syntax::node_kind::NodeKind::*;
+use crate::syntax::NodeKind;
 use crate::tokens::Keyword as Kw;
 use crate::tokens::TokenKind;
 use crate::tokens::TokenKind::*;
@@ -46,7 +48,7 @@ impl Parser {
     pub(crate) fn primary(&mut self) -> Option<CompletedMarker> {
         match_next_token!(self,
             Identifier, StringLiteral, CharacterLiteral, LtLt => {
-              let name = self.name();
+              let name = self.callable_name();
               Some(self.continue_primary_after_name(name))
             },
             BitStringLiteral, Keyword(Kw::Null) => Some(self.skip_into_node(LiteralExpression)),
@@ -84,7 +86,14 @@ impl Parser {
         if self.next_is(Tick) {
             let marker = name.precede(self, QualifiedExpression);
             self.skip();
-            self.parenthesized_expression_or_aggregate();
+            if self.standard() >= VHDLStandard::VHDL2019
+                && self.next_is(LeftPar)
+                && self.next_nth_is(RightPar, 1)
+            {
+                self.node(ParenthesizedExpressionOrAggregate, |p| p.skip_n(2));
+            } else {
+                self.parenthesized_expression_or_aggregate();
+            }
             marker.complete(self)
         } else {
             name.precede(self, NameExpression).complete(self)
@@ -127,8 +136,54 @@ impl Parser {
         expression
     }
 
+    pub(crate) fn conditional_expression(&mut self) -> Option<CompletedMarker> {
+        let expression = self.expression();
+        self.continue_conditional_expression(expression)
+    }
+
+    pub(crate) fn continue_conditional_expression(
+        &mut self,
+        expression: Option<CompletedMarker>,
+    ) -> Option<CompletedMarker> {
+        if self.standard() < VHDLStandard::VHDL2019 || !self.next_is(Keyword(Kw::When)) {
+            return expression;
+        }
+
+        let when = expression.precede(self, WhenExpression);
+        self.skip();
+        self.condition();
+        let when_else = when.complete(self).precede(self, WhenElseExpression);
+        loop {
+            if !self.next_is(Keyword(Kw::Else)) {
+                self.expect_tokens_recover([Keyword(Kw::Else)]);
+                break;
+            }
+            let unknown = self.start_unknown();
+            self.skip();
+            self.expression();
+            if self.next_is(Keyword(Kw::When)) {
+                let else_when = unknown.resolve(self, ElseWhenExpression);
+                self.skip();
+                self.condition();
+                else_when.complete(self);
+            } else {
+                unknown.complete(self, ElseExpression);
+                break;
+            }
+        }
+        Some(when_else.complete(self))
+    }
+
     pub(crate) fn expression(&mut self) -> Option<CompletedMarker> {
         self.expression_inner(0)
+    }
+
+    pub(crate) fn expression_or_unaffected(&mut self) -> Option<CompletedMarker> {
+        if self.standard() >= VHDLStandard::VHDL2019 && self.next_is(Keyword(Kw::Unaffected)) {
+            Some(self.skip_into_node(NodeKind::UnaffectedExpression))
+        } else {
+            self.expression()
+        }
     }
 
     /// Continue an expression parse from an already-emitted primary
@@ -151,8 +206,9 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::test_utils::to_test_text;
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
     use crate::parser::Parser;
+    use crate::standard::VHDLStandard::{VHDL2008, VHDL2019};
 
     fn expr_to_test_text(input: &str) -> String {
         to_test_text(Parser::expression, input)
@@ -344,5 +400,38 @@ mod tests {
         insta::assert_snapshot!(expr_to_test_text(
             "(name(name(name), name(name))[name, name]'i => actual)"
         ));
+    }
+
+    #[test]
+    fn empty_qualified_expression() {
+        insta::assert_snapshot!(to_test_text_2019(Parser::expression, "t'()"));
+        assert_recovery_snapshot!(VHDL2008, "t'()", Parser::expression);
+    }
+
+    #[test]
+    fn empty_parentheses_are_not_an_expression() {
+        assert_recovery_snapshot!(VHDL2019, "()", Parser::expression);
+    }
+
+    #[test]
+    fn conditional_expression_in_parentheses() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::expression,
+            "(a when b else c) + 1"
+        ));
+    }
+
+    #[test]
+    fn chained_conditional_expression() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::expression,
+            "(a when b else c when d else e)"
+        ));
+    }
+
+    #[test]
+    fn conditional_expression_missing_else() {
+        assert_recovery_snapshot!(VHDL2019, "(a when b)", Parser::expression);
+        assert_recovery_snapshot!(VHDL2019, "(a when b else c when d)", Parser::expression);
     }
 }

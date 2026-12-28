@@ -32,7 +32,7 @@ impl Parser {
     pub(crate) fn component_declaration_epilogue(&mut self) {
         self.node(ComponentDeclarationEpilogue, |p| {
             p.expect_token(Keyword(Kw::End));
-            if p.standard().is_at_least(VHDLStandard::VHDL2019) {
+            if p.standard() >= VHDLStandard::VHDL2019 {
                 p.opt_token(Keyword(Kw::Component));
             } else {
                 p.expect_token(Keyword(Kw::Component));

@@ -4,6 +4,7 @@ use similar::{ChangeTag, TextDiff};
 use vhdl_syntax::{
     self, parser,
     parser::error::display_errors,
+    standard::VHDLStandard,
     syntax::{node::SyntaxElement, validate::error::Validation},
 };
 
@@ -11,7 +12,7 @@ use vhdl_syntax::{
 const EXCLUDED_FILES: [&str; 1] =
     ["example_project/vunit/examples/vhdl/array_axis_vcs/src/fifo.vhd"];
 
-fn check_file(path: impl Into<std::path::PathBuf>) {
+fn check_file(path: impl Into<std::path::PathBuf>, standard: VHDLStandard) {
     let path = path.into();
     println!("Visiting file {}", path.display());
     if EXCLUDED_FILES.iter().any(|f| path.ends_with(f)) {
@@ -23,7 +24,7 @@ fn check_file(path: impl Into<std::path::PathBuf>) {
         .read_to_end(&mut buf)
         .expect("Failed to read file");
 
-    let (file, diagnostics) = parser::parse(buf.as_slice());
+    let (file, diagnostics) = parser::parse_with_standard(standard, buf.as_slice());
     assert!(
         diagnostics.is_empty(),
         "Found diagnostics for file {}:\n{}",
@@ -81,7 +82,7 @@ fn visit_dirs(dir: &std::path::Path) {
             path.extension().and_then(|s| s.to_str()),
             Some("vhd" | "vhdl")
         ) {
-            check_file(path);
+            check_file(path, VHDLStandard::default());
         }
     }
 }
@@ -102,4 +103,12 @@ fn parse_and_re_emit_example_project_files() {
 #[test]
 fn parse_and_re_emit_vhdl_libraries() {
     visit_dirs(&workspace_dir("vhdl_libraries"));
+}
+
+#[test]
+fn parse_and_re_emit_vhdl_2019_file() {
+    check_file(
+        workspace_dir("vhdl_syntax/tests/data/vhdl_2019.vhd"),
+        VHDLStandard::VHDL2019,
+    );
 }

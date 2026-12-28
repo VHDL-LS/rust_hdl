@@ -1,0 +1,57 @@
+---
+source: vhdl_syntax/src/parser/productions/types.rs
+expression: "to_test_text_requiring_2019(Parser::type_declaration,\n\"type t is protected generic (a : natural); generic map (a => 1); procedure p; end protected;\")"
+---
+FullTypeDeclaration
+  Keyword(Type)
+  Identifier 't'
+  Keyword(Is)
+  ProtectedTypeDeclaration
+    ProtectedPreamble
+      Keyword(Protected)
+    ProtectedTypeHeader
+      GenericClause
+        Keyword(Generic)
+        LeftPar
+        InterfaceList
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'a'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'natural'
+        RightPar
+        SemiColon
+      GenericMap
+        GenericMapAspect
+          Keyword(Generic)
+          Keyword(Map)
+          LeftPar
+          AssociationList
+            AssociationElement
+              Formal
+                FormalPart
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'a'
+                RightArrow
+              ActualPart
+                ActualPartExpression
+                  LiteralExpression
+                    AbstractLiteral '1'
+          RightPar
+        SemiColon
+    ProtectedTypeDeclarativePart
+      SubprogramDeclaration
+        ProcedureSpecification
+          Keyword(Procedure)
+          Identifier 'p'
+        SemiColon
+    ProtectedTypeDeclarationEpilogue
+      Keyword(End)
+      Keyword(Protected)
+  SemiColon

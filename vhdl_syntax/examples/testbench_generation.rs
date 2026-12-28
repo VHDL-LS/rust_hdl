@@ -88,7 +88,11 @@ fn extract_ports(entity: &EntityDeclarationSyntax) -> Vec<String> {
 /// interface list. Subprogram/package/type interfaces are skipped for the simple example.
 fn interface_names(list: &InterfaceListSyntax) -> Vec<String> {
     let mut names = Vec::new();
-    for decl in list.interface_elements() {
+    for decl in list
+        .interface_element_list()
+        .iter()
+        .flat_map(|l| l.interface_elements())
+    {
         let id_list = match decl {
             InterfaceDeclarationSyntax::InterfaceObjectDeclaration(d) => d.identifier_list(),
             InterfaceDeclarationSyntax::InterfaceFileDeclaration(d) => d.identifier_list(),

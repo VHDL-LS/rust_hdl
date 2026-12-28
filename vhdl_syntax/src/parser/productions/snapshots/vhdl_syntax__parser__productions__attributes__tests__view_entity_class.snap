@@ -1,0 +1,18 @@
+---
+source: vhdl_syntax/src/parser/productions/attributes.rs
+expression: "to_test_text_requiring_2019(Parser::attribute_specification,\n\"attribute foo of bar : view is 1;\")"
+---
+AttributeSpecification
+  Keyword(Attribute)
+  Identifier 'foo'
+  Keyword(Of)
+  EntitySpecification
+    EntityDesignatorList
+      EntityDesignator
+        Identifier 'bar'
+    Colon
+    Keyword(View)
+  Keyword(Is)
+  LiteralExpression
+    AbstractLiteral '1'
+  SemiColon

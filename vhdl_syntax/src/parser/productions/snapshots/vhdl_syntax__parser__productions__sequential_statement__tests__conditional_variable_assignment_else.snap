@@ -2,7 +2,7 @@
 source: vhdl_syntax/src/parser/productions/sequential_statement.rs
 expression: "stmt_to_test_text(\"\\\nfoo(0) := bar(1,2) when cond = true else expr2;\n        \")"
 ---
-ConditionalVariableAssignment
+SimpleVariableAssignment
   NameTarget
     Name
       NameDesignatorPrefix
@@ -17,8 +17,8 @@ ConditionalVariableAssignment
                   AbstractLiteral '0'
         RightPar
   ColonEq
-  ConditionalExpressions
-    WhenExpression
+  WhenElseOrUnaffectedExpression
+    WhenExpressionOrUnaffected
       NameExpression
         Name
           NameDesignatorPrefix
@@ -38,18 +38,19 @@ ConditionalVariableAssignment
                     LiteralExpression
                       AbstractLiteral '2'
             RightPar
-      Keyword(When)
-      BinaryExpression
-        NameExpression
-          Name
-            NameDesignatorPrefix
-              Identifier 'cond'
-        EQ
-        NameExpression
-          Name
-            NameDesignatorPrefix
-              Identifier 'true'
-    ElseExpression
+      WhenClause
+        Keyword(When)
+        BinaryExpression
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'cond'
+          EQ
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'true'
+    ElseExpressionOrUnaffected
       Keyword(Else)
       NameExpression
         Name

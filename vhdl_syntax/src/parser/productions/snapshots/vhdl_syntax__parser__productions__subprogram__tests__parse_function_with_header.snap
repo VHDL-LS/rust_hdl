@@ -12,31 +12,35 @@ SubprogramBody
           Keyword(Generic)
           LeftPar
           InterfaceList
-            InterfaceObjectDeclaration
-              IdentifierList
-                Identifier 'x'
-              Colon
-              SubtypeIndication
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'natural'
-              InitialValue
-                ColonEq
-                LiteralExpression
-                  AbstractLiteral '4'
+            InterfaceElementList
+              InterfaceObjectDeclaration
+                IdentifierList
+                  Identifier 'x'
+                Colon
+                SimpleModeIndication
+                  SubtypeIndication
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'natural'
+                  InitialValue
+                    ColonEq
+                    LiteralExpression
+                      AbstractLiteral '4'
           RightPar
       ParameterList
         ParenthesizedInterfaceList
           LeftPar
           InterfaceList
-            InterfaceObjectDeclaration
-              IdentifierList
-                Identifier 'arg'
-              Colon
-              SubtypeIndication
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'natural'
+            InterfaceElementList
+              InterfaceObjectDeclaration
+                IdentifierList
+                  Identifier 'arg'
+                Colon
+                SimpleModeIndication
+                  SubtypeIndication
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'natural'
           RightPar
       Keyword(Return)
       Name
@@ -61,7 +65,7 @@ SubprogramBody
   DeclarationStatementSeparator
     Keyword(Begin)
   SubprogramStatementPart
-    ReturnStatement
+    ValueReturnStatement
       Keyword(Return)
       BinaryExpression
         NameExpression

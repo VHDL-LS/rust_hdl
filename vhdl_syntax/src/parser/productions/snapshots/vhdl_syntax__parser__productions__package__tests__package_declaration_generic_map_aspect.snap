@@ -12,9 +12,10 @@ PackageDeclaration
       Keyword(Generic)
       LeftPar
       InterfaceList
-        InterfaceIncompleteTypeDeclaration
-          Keyword(Type)
-          Identifier 'foo'
+        InterfaceElementList
+          InterfaceTypeDeclaration
+            Keyword(Type)
+            Identifier 'foo'
       RightPar
       SemiColon
     GenericMap
@@ -25,9 +26,10 @@ PackageDeclaration
         AssociationList
           AssociationElement
             Formal
-              Name
-                NameDesignatorPrefix
-                  Identifier 'foo'
+              FormalPart
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'foo'
               RightArrow
             ActualPart
               ActualPartExpression

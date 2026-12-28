@@ -1,0 +1,20 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+integer'range'record
+
+== tree ==
+Name
+  NameDesignatorPrefix
+    Identifier 'integer'
+  AttributeName
+    Tick
+    Keyword(Range)
+  AttributeName
+    Tick
+    Keyword(Record)
+
+== diagnostics ==
+1:15..1:21 unexpected 'record'

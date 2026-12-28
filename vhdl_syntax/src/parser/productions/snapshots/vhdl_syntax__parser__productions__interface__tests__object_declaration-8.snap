@@ -10,8 +10,9 @@ InterfaceObjectDeclaration
     Comma
     Identifier 'c'
   Colon
-  Keyword(In)
-  SubtypeIndication
-    Name
-      NameDesignatorPrefix
-        Identifier 'std_logic'
+  SimpleModeIndication
+    Keyword(In)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'std_logic'

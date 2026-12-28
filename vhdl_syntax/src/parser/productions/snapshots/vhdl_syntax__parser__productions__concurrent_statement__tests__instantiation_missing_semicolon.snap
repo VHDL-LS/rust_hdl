@@ -28,9 +28,10 @@ ComponentInstantiationStatement
     AssociationList
       AssociationElement
         Formal
-          Name
-            NameDesignatorPrefix
-              Identifier 'clk'
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'clk'
           RightArrow
         ActualPart
           ActualPartExpression

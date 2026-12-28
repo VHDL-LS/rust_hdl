@@ -54,7 +54,8 @@ impl RecoveryState {
 
 impl Parser {
     /// Publish diagnostics and recover when expecting one of several tokens.
-    pub(crate) fn expect_tokens_recover<const N: usize>(&mut self, expected: [TokenKind; N]) {
+    pub(crate) fn expect_tokens_recover(&mut self, expected: impl AsRef<[TokenKind]>) {
+        let expected = expected.as_ref();
         debug_assert!(
             !expected.contains(&self.peek_token()),
             "should only be called on an error path ({:?} contains {:?})",
@@ -83,7 +84,7 @@ impl Parser {
             // to avoid infinte looping.
             if tok.is_eof()
                 || self.recovery.is_in_follow_set(tok)
-                || self.recovery.is_in_continuation_set(&expected, tok)
+                || self.recovery.is_in_continuation_set(expected, tok)
             {
                 // We found a recovery token at the next position.
                 // This means the token is simply missing. If tokens were
@@ -211,6 +212,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::PackagePathname
         | NodeKind::PackagePath
         | NodeKind::PartialPathname
+        | NodeKind::RecordElementList
         | NodeKind::RelativePathname
         | NodeKind::SignalListAll
         | NodeKind::SignalListList
@@ -218,8 +220,12 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         NodeKind::AccessTypeDefinition
         | NodeKind::Assertion
         | NodeKind::BindingIndication
+        | NodeKind::ElementArrayModeViewIndication
+        | NodeKind::ElementMode
+        | NodeKind::ElementRecordModeViewIndication
         | NodeKind::ElseExpression
-        | NodeKind::ConditionalExpressions
+        | NodeKind::ElseExpressionOrUnaffected
+        | NodeKind::WhenElseOrUnaffectedExpression
         | NodeKind::ElseWaveform
         | NodeKind::ConditionalWaveforms
         | NodeKind::ConstrainedArrayDefinition
@@ -247,6 +253,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::EntityClassEntryList
         | NodeKind::IndexSubtypeDefinitionList
         | NodeKind::InterfaceList
+        | NodeKind::InterfaceElementList
         | NodeKind::InterfacePackageGenericMapAspectAssociations
         | NodeKind::InterfacePackageGenericMapAspectBox
         | NodeKind::InterfacePackageGenericMapAspectDefault
@@ -286,6 +293,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::ElementDeclaration
         | NodeKind::IfGenerateElse
         | NodeKind::IfStatementElse
+        | NodeKind::ModeViewElementDefinition
         | NodeKind::RecordElementDeclarations
         | NodeKind::SecondaryUnitDeclaration
         | NodeKind::UnitDeclarations => &[Keyword(Kw::End)],
@@ -298,6 +306,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::ActualPartExpression
         | NodeKind::ActualPartOpen
         | NodeKind::ActualPartSubtypeIndication
+        | NodeKind::ArrayIndexIncompleteTypeList
         | NodeKind::AssociationElement
         | NodeKind::ElementAssociation
         | NodeKind::EntityClassEntry
@@ -309,7 +318,9 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::CaseStatementPreamble => &[Keyword(Kw::End), Keyword(Kw::When)],
         NodeKind::ConditionClause => &[Keyword(Kw::For), SemiColon],
         NodeKind::ElseWhenExpression
+        | NodeKind::ElseWhenExpressionOrUnaffected
         | NodeKind::WhenExpression
+        | NodeKind::WhenExpressionOrUnaffected
         | NodeKind::WhenWaveform
         | NodeKind::ElseWhenWaveform => &[Keyword(Kw::Else), SemiColon],
         NodeKind::EntityDesignator => &[Colon, Comma],
@@ -321,8 +332,13 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
             &[Keyword(Kw::Else), Keyword(Kw::End)]
         }
         NodeKind::InterfaceObjectDeclaration
+        | NodeKind::SimpleModeIndication
+        | NodeKind::RecordModeViewIndication
+        | NodeKind::ArrayModeViewIndication
+        | NodeKind::ModeViewSubtype
+        | NodeKind::InterfaceTypeDeclaration
+        | NodeKind::InterfaceTypeDefinition
         | NodeKind::InterfaceFileDeclaration
-        | NodeKind::InterfaceIncompleteTypeDeclaration
         | NodeKind::InterfacePackageDeclaration
         | NodeKind::InterfacePackageGenericMapAspect
         | NodeKind::InterfaceSubprogramDeclaration
@@ -333,7 +349,9 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
             &[Keyword(Kw::Generic), SemiColon]
         }
         NodeKind::ParameterSpecification => &[Keyword(Kw::Generate), Keyword(Kw::Loop)],
-        NodeKind::PrimaryUnitDeclaration => &[Identifier, Keyword(Kw::End)],
+        NodeKind::ModeViewDeclarationPreamble | NodeKind::PrimaryUnitDeclaration => {
+            &[Identifier, Keyword(Kw::End)]
+        }
         NodeKind::SelectedExpressionItem | NodeKind::SelectedWaveformItem => &[Comma, SemiColon],
         NodeKind::UnaffectedWaveform | NodeKind::WaveformElements => {
             &[Keyword(Kw::When), SemiColon]
@@ -355,9 +373,6 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement
         | NodeKind::ConcurrentSelectedSignalAssignment
         | NodeKind::ConcurrentSimpleSignalAssignment
-        | NodeKind::ConditionalForceAssignment
-        | NodeKind::ConditionalVariableAssignment
-        | NodeKind::ConditionalWaveformAssignment
         | NodeKind::ExitStatement
         | NodeKind::ForGenerateStatement
         | NodeKind::GenerateEpilogue
@@ -377,11 +392,16 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::ProcessEpilogue
         | NodeKind::ProcessStatementPart
         | NodeKind::ReportStatement
-        | NodeKind::ReturnStatement
+        | NodeKind::PlainReturnStatement
+        | NodeKind::ValueReturnStatement
+        | NodeKind::ConditionalSignalAssignment
         | NodeKind::SelectedForceAssignment
         | NodeKind::SelectedVariableAssignment
         | NodeKind::SelectedWaveformAssignment
         | NodeKind::SequenceOfStatements
+        | NodeKind::SequentialBlockEpilogue
+        | NodeKind::SequentialBlockStatement
+        | NodeKind::SequentialBlockStatementPart
         | NodeKind::SimpleForceAssignment
         | NodeKind::SimpleReleaseAssignment
         | NodeKind::SimpleVariableAssignment
@@ -529,6 +549,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::ProcessDeclarativePart
         | NodeKind::ProtectedTypeBodyDeclarativePart
         | NodeKind::ProtectedTypeDeclarativePart
+        | NodeKind::SequentialBlockDeclarativePart
         | NodeKind::SubprogramDeclarativePart
         | NodeKind::DisconnectionSpecification
         | NodeKind::FileDeclaration
@@ -536,6 +557,8 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::GroupDeclaration
         | NodeKind::GroupTemplateDeclaration
         | NodeKind::IncompleteTypeDeclaration
+        | NodeKind::ModeViewDeclaration
+        | NodeKind::ModeViewDeclarationEpilogue
         | NodeKind::PackageBodyDeclaration
         | NodeKind::PackageDeclarationItem
         | NodeKind::PackageInstantiationDeclarationItem
@@ -627,6 +650,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         NodeKind::ArchitecturePreamble
         | NodeKind::BlockHeader
         | NodeKind::ProcessPreamble
+        | NodeKind::SequentialBlockPreamble
         | NodeKind::SubprogramBodyPreamble => &[
             Keyword(Kw::Alias),
             Keyword(Kw::Attribute),
@@ -648,6 +672,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
             Keyword(Kw::Type),
             Keyword(Kw::Use),
             Keyword(Kw::Variable),
+            Keyword(Kw::View),
         ],
         NodeKind::PackageBodyPreamble
         | NodeKind::PackageHeader
@@ -673,6 +698,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
             Keyword(Kw::Type),
             Keyword(Kw::Use),
             Keyword(Kw::Variable),
+            Keyword(Kw::View),
         ],
         NodeKind::UseClause => &[
             CharacterLiteral,
@@ -743,6 +769,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
             Keyword(Kw::Type),
             Keyword(Kw::Use),
             Keyword(Kw::Variable),
+            Keyword(Kw::View),
         ],
         NodeKind::Choices => &[
             AbstractLiteral,
@@ -791,6 +818,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
             Keyword(Kw::Type),
             Keyword(Kw::Use),
             Keyword(Kw::Variable),
+            Keyword(Kw::View),
             SemiColon,
         ],
         NodeKind::ExpressionChoice | NodeKind::OthersChoice => &[

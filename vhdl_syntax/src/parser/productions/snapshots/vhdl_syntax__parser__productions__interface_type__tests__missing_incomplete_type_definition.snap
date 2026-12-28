@@ -1,0 +1,33 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+generic (type t is; a : type is);
+
+== tree ==
+GenericClause
+  Keyword(Generic)
+  LeftPar
+  InterfaceList
+    InterfaceElementList
+      InterfaceTypeDeclaration
+        Keyword(Type)
+        Identifier 't'
+        InterfaceTypeDefinition
+          Keyword(Is)
+      SemiColon
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'a'
+        Colon
+        SimpleModeIndication
+          UnspecifiedTypeIndication
+            Keyword(Type)
+            Keyword(Is)
+  RightPar
+  SemiColon
+
+== diagnostics ==
+1:19 expected 'private', '<>', '(', 'range', 'units', 'array', 'access' or 'file'
+1:32 expected 'private', '<>', '(', 'range', 'units', 'array', 'access' or 'file'

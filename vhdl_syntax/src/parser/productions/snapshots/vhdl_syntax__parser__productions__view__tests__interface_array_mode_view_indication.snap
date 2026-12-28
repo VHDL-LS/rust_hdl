@@ -1,0 +1,16 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::interface_declaration, \"signal foo : view (bar)\")"
+---
+InterfaceObjectDeclaration
+  Keyword(Signal)
+  IdentifierList
+    Identifier 'foo'
+  Colon
+  ArrayModeViewIndication
+    Keyword(View)
+    LeftPar
+    Name
+      NameDesignatorPrefix
+        Identifier 'bar'
+    RightPar

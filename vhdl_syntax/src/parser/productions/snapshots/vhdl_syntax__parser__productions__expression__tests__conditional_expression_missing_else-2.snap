@@ -1,0 +1,38 @@
+---
+source: vhdl_syntax/src/parser/productions/expression.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+(a when b else c when d)
+
+== tree ==
+ParenthesizedExpressionOrAggregate
+  LeftPar
+  ElementAssociationList
+    ElementAssociation
+      WhenElseExpression
+        WhenExpression
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'a'
+          Keyword(When)
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'b'
+        ElseWhenExpression
+          Keyword(Else)
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'c'
+          Keyword(When)
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'd'
+  RightPar
+
+== diagnostics ==
+1:24 expected 'else'

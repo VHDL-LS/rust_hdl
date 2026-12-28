@@ -33,9 +33,10 @@ ArchitectureBody
         AssociationList
           AssociationElement
             Formal
-              Name
-                NameDesignatorPrefix
-                  Identifier 'p'
+              FormalPart
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'p'
               RightArrow
             ActualPart
               ActualPartExpression

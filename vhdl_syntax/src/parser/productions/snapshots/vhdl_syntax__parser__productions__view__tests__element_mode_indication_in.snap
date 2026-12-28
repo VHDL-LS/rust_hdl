@@ -1,0 +1,6 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::element_mode_indication, mode)"
+---
+ElementMode
+  Keyword(In)

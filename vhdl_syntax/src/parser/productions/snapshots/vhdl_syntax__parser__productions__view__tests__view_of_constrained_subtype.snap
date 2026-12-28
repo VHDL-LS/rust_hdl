@@ -1,0 +1,56 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::mode_view_declaration,\n\"\\\nview foo of lib.pkg.bar(data(7 downto 0)) is\n    data: out;\nend view foo;\")"
+---
+ModeViewDeclaration
+  ModeViewDeclarationPreamble
+    Keyword(View)
+    Identifier 'foo'
+    Keyword(Of)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'lib'
+        SelectedName
+          Dot
+          Identifier 'pkg'
+        SelectedName
+          Dot
+          Identifier 'bar'
+        ParenthesizedName
+          LeftPar
+          AssociationList
+            AssociationElement
+              ActualPart
+                ActualPartExpression
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'data'
+                      ParenthesizedName
+                        LeftPar
+                        AssociationList
+                          AssociationElement
+                            ActualPart
+                              ActualPartExpression
+                                BinaryExpression
+                                  LiteralExpression
+                                    AbstractLiteral '7'
+                                  Keyword(Downto)
+                                  LiteralExpression
+                                    AbstractLiteral '0'
+                        RightPar
+          RightPar
+    Keyword(Is)
+  ModeViewElementDefinition
+    RecordElementList
+      Identifier 'data'
+    Colon
+    ElementMode
+      Keyword(Out)
+    SemiColon
+  ModeViewDeclarationEpilogue
+    Keyword(End)
+    Keyword(View)
+    Identifier 'foo'
+    SemiColon

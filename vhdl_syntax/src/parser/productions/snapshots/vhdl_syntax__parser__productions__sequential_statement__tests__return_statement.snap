@@ -2,6 +2,6 @@
 source: vhdl_syntax/src/parser/productions/sequential_statement.rs
 expression: "to_test_text(Parser::return_statement, \"return;\")"
 ---
-ReturnStatement
+PlainReturnStatement
   Keyword(Return)
   SemiColon

@@ -5,14 +5,23 @@
 // Copyright (c)  2025, Lukas Scheller lukasscheller@icloud.com
 
 use crate::parser::error::{display_errors, SyntaxErr};
-use crate::parser::{parse_syntax, parse_syntax_with_standard, Parser};
+use crate::parser::{parse_syntax_with_standard, Parser};
 use crate::standard::VHDLStandard;
 use crate::syntax::node::{SyntaxElement, SyntaxNode};
 use crate::syntax::validate::error::Validation;
 
 /// Returns the AST text for snapshot assertions.
 pub fn to_test_text<T>(func: impl FnOnce(&mut Parser) -> T, input: &str) -> String {
-    let (entity, diagnostics) = parse_syntax(input, func);
+    to_test_text_with_standard(VHDLStandard::default(), func, input)
+}
+
+/// Returns the AST text for snapshot assertions, tokenizing and parsing under `standard`.
+pub fn to_test_text_with_standard<T>(
+    standard: VHDLStandard,
+    func: impl FnOnce(&mut Parser) -> T,
+    input: &str,
+) -> String {
+    let (entity, diagnostics) = parse_syntax_with_standard(standard, input, func);
     assert!(
         diagnostics.is_empty(),
         "got diagnostics:\n{}",
@@ -38,6 +47,10 @@ pub fn to_test_text<T>(func: impl FnOnce(&mut Parser) -> T, input: &str) -> Stri
         panic!();
     }
     entity.test_text()
+}
+
+pub fn to_test_text_2019<T>(func: impl FnOnce(&mut Parser) -> T, input: &str) -> String {
+    to_test_text_with_standard(VHDLStandard::VHDL2019, func, input)
 }
 
 pub fn diagnostics_test_text(
@@ -80,26 +93,14 @@ pub fn render_recovery(code: &str, tree: &SyntaxNode, diags: &[SyntaxErr]) -> St
 }
 
 macro_rules! assert_recovery_snapshot {
-    ($code:expr, $parser:expr $(,)?) => {{
+    ($code:expr, $parser:expr $(,)?) => {
+        assert_recovery_snapshot!($crate::standard::VHDLStandard::default(), $code, $parser)
+    };
+    ($standard:expr, $code:expr, $parser:expr $(,)?) => {{
         let code = $code;
-        let (tree, diags) = $crate::parser::parse_syntax(code, $parser);
+        let (tree, diags) = $crate::parser::parse_syntax_with_standard($standard, code, $parser);
         insta::assert_snapshot!($crate::parser::test_utils::render_recovery(
             code, &tree, &diags
         ));
     }};
-}
-
-/// Returns the AST text for snapshot assertions, tokenizing and parsing under `standard`.
-pub fn to_test_text_with_standard<T>(
-    standard: VHDLStandard,
-    func: impl FnOnce(&mut Parser) -> T,
-    input: &str,
-) -> String {
-    let (entity, diagnostics) = parse_syntax_with_standard(standard, input.as_bytes(), func);
-    assert!(
-        diagnostics.is_empty(),
-        "got diagnostics:\n{}",
-        display_errors(&diagnostics)
-    );
-    entity.test_text()
 }

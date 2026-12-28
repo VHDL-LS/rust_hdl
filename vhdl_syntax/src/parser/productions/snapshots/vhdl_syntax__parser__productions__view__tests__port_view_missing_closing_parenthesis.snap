@@ -1,0 +1,39 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+port (a : view (foo; b : in bit);
+
+== tree ==
+PortClause
+  Keyword(Port)
+  LeftPar
+  InterfaceList
+    InterfaceElementList
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'a'
+        Colon
+        ArrayModeViewIndication
+          Keyword(View)
+          LeftPar
+          Name
+            NameDesignatorPrefix
+              Identifier 'foo'
+      SemiColon
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'b'
+        Colon
+        SimpleModeIndication
+          Keyword(In)
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'bit'
+  RightPar
+  SemiColon
+
+== diagnostics ==
+1:20 expected ')'

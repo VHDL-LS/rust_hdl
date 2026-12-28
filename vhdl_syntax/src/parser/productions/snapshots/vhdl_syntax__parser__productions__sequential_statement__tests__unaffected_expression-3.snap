@@ -1,0 +1,28 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text_requiring_2019(Parser::sequential_statement,\n\"foo <= force unaffected when a else b;\")"
+---
+SimpleForceAssignment
+  NameTarget
+    Name
+      NameDesignatorPrefix
+        Identifier 'foo'
+  LTE
+  Keyword(Force)
+  WhenElseOrUnaffectedExpression
+    WhenExpressionOrUnaffected
+      UnaffectedExpression
+        Keyword(Unaffected)
+      WhenClause
+        Keyword(When)
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'a'
+    ElseExpressionOrUnaffected
+      Keyword(Else)
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'b'
+  SemiColon

@@ -1,0 +1,30 @@
+---
+source: vhdl_syntax/src/parser/productions/interface.rs
+expression: "to_test_text_requiring_2019(Parser::association_list,\n\"foo[bit return bit] => bar\")"
+---
+AssociationList
+  AssociationElement
+    Formal
+      FormalPart
+        Name
+          NameDesignatorPrefix
+            Identifier 'foo'
+        Signature
+          LeftSquare
+          TypeMarkList
+            Name
+              NameDesignatorPrefix
+                Identifier 'bit'
+          ReturnType
+            Keyword(Return)
+            Name
+              NameDesignatorPrefix
+                Identifier 'bit'
+          RightSquare
+      RightArrow
+    ActualPart
+      ActualPartExpression
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'bar'

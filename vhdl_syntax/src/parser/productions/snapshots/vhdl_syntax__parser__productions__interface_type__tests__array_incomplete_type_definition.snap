@@ -1,0 +1,29 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::incomplete_type_definition,\n\"array (natural range <>, type is (<>)) of type is private\")"
+---
+ArrayIncompleteTypeDefinition
+  Keyword(Array)
+  LeftPar
+  ArrayIndexIncompleteTypeList
+    IndexSubtypeDefinition
+      Name
+        NameDesignatorPrefix
+          Identifier 'natural'
+      Keyword(Range)
+      BOX
+    Comma
+    UnspecifiedTypeIndication
+      Keyword(Type)
+      Keyword(Is)
+      DiscreteIncompleteTypeDefinition
+        LeftPar
+        BOX
+        RightPar
+  RightPar
+  Keyword(Of)
+  UnspecifiedTypeIndication
+    Keyword(Type)
+    Keyword(Is)
+    PrivateIncompleteTypeDefinition
+      Keyword(Private)

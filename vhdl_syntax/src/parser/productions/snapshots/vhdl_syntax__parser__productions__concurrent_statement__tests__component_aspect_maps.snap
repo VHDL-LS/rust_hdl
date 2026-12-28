@@ -24,9 +24,10 @@ ComponentInstantiationStatement
     AssociationList
       AssociationElement
         Formal
-          Name
-            NameDesignatorPrefix
-              Identifier 'const'
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'const'
           RightArrow
         ActualPart
           ActualPartExpression
@@ -40,9 +41,10 @@ ComponentInstantiationStatement
     AssociationList
       AssociationElement
         Formal
-          Name
-            NameDesignatorPrefix
-              Identifier 'clk'
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'clk'
           RightArrow
         ActualPart
           ActualPartExpression

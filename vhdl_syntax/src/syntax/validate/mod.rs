@@ -47,10 +47,11 @@ mod tests {
     use crate::syntax::validate::validator::check_node;
     use crate::syntax::{
         builder::RawNodeBuilder, AstNode, EntityDeclarationBuilder,
-        EntityDeclarationPreambleSyntax, InterfaceListSyntax, InterfaceObjectDeclarationSyntax,
+        EntityDeclarationPreambleSyntax, InterfaceElementListSyntax,
+        InterfaceObjectDeclarationSyntax,
     };
     use crate::syntax::{
-        EntityDeclarationEpilogueSyntax, InterfaceDeclarationSyntax, InterfaceListBuilder,
+        EntityDeclarationEpilogueSyntax, InterfaceDeclarationSyntax, InterfaceElementListBuilder,
     };
     use crate::tokens::{Keyword, Token, TokenKind, TriviaBuf};
 
@@ -103,7 +104,7 @@ mod tests {
 
     #[test]
     fn separated_list_with_multiple_elements_passes() {
-        // A port list `(clk : in bit; rst : in bit)` is an `InterfaceList`, which has a
+        // A port list `(clk : in bit; rst : in bit)` contains an `InterfaceElementList`, which has a
         // `Layout::List` and is therefore matched by `match_list`, not `match_children`.
         let (node, diagnostics) = parse(
             r#"
@@ -147,11 +148,11 @@ end configuration cfg;
 
     // --- separated-list tests ---
 
-    /// Build an `InterfaceList` from a compact spec: `e` is an element, `;` a separator,
+    /// Build an `InterfaceElementList` from a compact spec: `e` is an element, `;` a separator,
     /// `x` a token that neither slot accepts. The elements are deliberately not valid
     /// `InterfaceObjectDeclaration`s — these tests drive [`check_node`] directly so only
     /// the list's own alternation is under test.
-    fn interface_list(spec: &str) -> InterfaceListSyntax {
+    fn interface_element_list(spec: &str) -> InterfaceElementListSyntax {
         let mut b = RawNodeBuilder::new();
         for (i, ch) in spec.chars().enumerate() {
             match ch {
@@ -172,7 +173,7 @@ end configuration cfg;
 
     fn list_findings(spec: &str) -> Vec<Validation> {
         let mut err = crate::syntax::validate::error::ValidationError::new();
-        check_node(&interface_list(spec), &mut err);
+        check_node(&interface_element_list(spec), &mut err);
         err.items().to_vec()
     }
 
@@ -246,7 +247,7 @@ end configuration cfg;
         assert!(diagnostics.is_empty());
         let element = InterfaceDeclarationSyntax::cast(declaration).expect("an interface decl");
 
-        let list = InterfaceListBuilder::new(element.clone())
+        let list = InterfaceElementListBuilder::new(element.clone())
             .push(element)
             .build();
 

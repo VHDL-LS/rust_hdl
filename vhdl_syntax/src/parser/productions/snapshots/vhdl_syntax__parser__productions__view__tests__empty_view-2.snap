@@ -1,0 +1,19 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::mode_view_declaration,\n\"\\\nview foo of bar is\nend view foo;\")"
+---
+ModeViewDeclaration
+  ModeViewDeclarationPreamble
+    Keyword(View)
+    Identifier 'foo'
+    Keyword(Of)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'bar'
+    Keyword(Is)
+  ModeViewDeclarationEpilogue
+    Keyword(End)
+    Keyword(View)
+    Identifier 'foo'
+    SemiColon

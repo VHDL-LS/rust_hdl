@@ -1,0 +1,33 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::incomplete_type_definition,\n\"array ((0 to 7, 0 to 3)) of bit\")"
+---
+ArrayIncompleteTypeDefinition
+  Keyword(Array)
+  LeftPar
+  ArrayIndexIncompleteTypeList
+    ParenthesizedExpressionOrAggregate
+      LeftPar
+      ElementAssociationList
+        ElementAssociation
+          BinaryExpression
+            LiteralExpression
+              AbstractLiteral '0'
+            Keyword(To)
+            LiteralExpression
+              AbstractLiteral '7'
+        Comma
+        ElementAssociation
+          BinaryExpression
+            LiteralExpression
+              AbstractLiteral '0'
+            Keyword(To)
+            LiteralExpression
+              AbstractLiteral '3'
+      RightPar
+  RightPar
+  Keyword(Of)
+  SubtypeIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'bit'

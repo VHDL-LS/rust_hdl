@@ -10,14 +10,16 @@ GenericClause
   Keyword(Generic)
   LeftPar
   InterfaceList
-    InterfaceObjectDeclaration
-      IdentifierList
-        Identifier 'width'
-      Colon
-      SubtypeIndication
-        Name
-          NameDesignatorPrefix
-            Identifier 'integer'
+    InterfaceElementList
+      InterfaceObjectDeclaration
+        IdentifierList
+          Identifier 'width'
+        Colon
+        SimpleModeIndication
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'integer'
 
 == diagnostics ==
 1:25 expected ')'

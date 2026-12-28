@@ -1,0 +1,22 @@
+---
+source: vhdl_syntax/src/parser/productions/declarations.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+package pkg is
+  foo;
+end package;
+
+== tree ==
+PackageDeclaration
+  PackagePreamble
+    Keyword(Package)
+    Identifier 'pkg'
+    Keyword(Is)
+  PackageEpilogue
+    Identifier 'foo'
+    SemiColon
+
+== diagnostics ==
+1:15 expected 'type', 'subtype', 'component', 'impure', 'pure', 'function', 'procedure', 'package', 'for', 'file', 'shared', 'variable', 'constant', 'signal', 'attribute', 'use', 'alias', 'group', 'disconnect', 'view' or 'private'
+1:15 expected 'end'

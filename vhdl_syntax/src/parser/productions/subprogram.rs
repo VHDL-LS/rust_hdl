@@ -6,6 +6,7 @@
 
 use crate::parser::marker::{CompletedMarker, Precede};
 use crate::parser::Parser;
+use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
 use crate::syntax::{
     AstNode, NodeKind, SequentialStatementSyntax, SubprogramDeclarativeItemSyntax,
@@ -33,7 +34,7 @@ impl Parser {
     pub(crate) fn subprogram_instantiation_declaration_preamble(&mut self) {
         self.node(SubprogramInstantiationDeclarationPreamble, |p| {
             p.expect_one_of_tokens([Keyword(Kw::Function), Keyword(Kw::Procedure)]);
-            p.identifier();
+            p.designator();
             p.expect_tokens([Keyword(Kw::Is), Keyword(Kw::New)]);
             p.name();
             if p.next_is(LeftSquare) {
@@ -69,6 +70,15 @@ impl Parser {
         self.opt_parameter_list();
         if is_function {
             self.expect_kw(Kw::Return);
+            if self.standard >= VHDL2019
+                && self.next_is(Identifier)
+                && self.next_nth_is(Keyword(Kw::Of), 1)
+            {
+                self.node(ReturnIdentifier, |p| {
+                    p.identifier();
+                    p.expect_kw(Kw::Of);
+                });
+            }
             self.type_mark();
         }
         Some(marker.complete(self))
@@ -127,9 +137,7 @@ impl Parser {
         self.expect_kw(Kw::Is);
         preamble.complete(self);
         self.subprogram_declarative_part();
-        self.node(DeclarationStatementSeparator, |p| {
-            p.expect_kw(Kw::Begin);
-        });
+        self.declaration_statement_separator();
         self.subprogram_statement_part();
         self.subprogram_body_epilogue();
         marker.complete(self)
@@ -162,7 +170,8 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::{test_utils::to_test_text, Parser};
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
+    use crate::parser::Parser;
 
     #[test]
     pub(crate) fn parses_procedure_declaration() {
@@ -369,5 +378,17 @@ end procedure swap;"
             "function f(a : integer return integer;",
             Parser::subprogram_declaration
         );
+    }
+
+    #[test]
+    fn return_identifier() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::subprogram_declaration,
+            "function foo(a : bit) return r of lib.pkg.bar;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::subprogram_declaration,
+            "impure function \"+\"(a : bit) return r of bar;"
+        ));
     }
 }

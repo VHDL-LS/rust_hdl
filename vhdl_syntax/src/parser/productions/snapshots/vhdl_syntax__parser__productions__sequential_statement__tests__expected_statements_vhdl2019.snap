@@ -1,0 +1,15 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+foo:
+
+== tree ==
+SequenceOfStatements
+  StmtLabel
+    Identifier 'foo'
+    Colon
+
+== diagnostics ==
+1:5 expected 'wait', 'assert', 'report', 'if', 'case', 'for', 'loop', 'while', 'next', 'exit', 'return', 'null', 'with', Identifier, '(', '<<' or 'block'

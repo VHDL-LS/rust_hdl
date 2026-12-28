@@ -1,0 +1,6 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::incomplete_type_definition, input)"
+---
+ScalarIncompleteTypeDefinition
+  BOX

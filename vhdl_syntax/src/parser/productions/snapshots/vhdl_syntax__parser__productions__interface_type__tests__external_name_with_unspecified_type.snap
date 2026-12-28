@@ -1,0 +1,21 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::external_name,\n\"<< signal dut.foo : type is private >>\")"
+---
+ExternalSignalName
+  LtLt
+  Keyword(Signal)
+  RelativePathname
+    PartialPathname
+      PathnameElement
+        Identifier 'dut'
+      Dot
+      PathnameElement
+        Identifier 'foo'
+  Colon
+  UnspecifiedTypeIndication
+    Keyword(Type)
+    Keyword(Is)
+    PrivateIncompleteTypeDefinition
+      Keyword(Private)
+  GtGt

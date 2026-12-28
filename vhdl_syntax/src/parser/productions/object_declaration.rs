@@ -6,6 +6,7 @@
 /// Parsing of object declarations (LRM §6.4.2)
 use crate::parser::marker::CompletedMarker;
 use crate::parser::Parser;
+use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
 use crate::syntax::NodeKind;
 use crate::tokens::token_kind::Keyword as Kw;
@@ -58,11 +59,14 @@ impl Parser {
             p.identifier_list();
             p.expect_token(Colon);
             p.subtype_indication();
+            if p.standard >= VHDL2019 && object == Object::Variable {
+                p.opt_generic_map_aspect();
+            }
             p.opt_tokens([Keyword(Kw::Register), Keyword(Kw::Bus)]);
             if p.next_is(ColonEq) {
                 p.node(InitialValue, |p| {
                     p.skip(); // :=
-                    p.expression();
+                    p.conditional_expression();
                 });
             }
             p.expect_token(SemiColon);
@@ -101,7 +105,9 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::{test_utils::to_test_text, Parser};
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
+    use crate::parser::Parser;
+    use crate::standard::VHDLStandard::{VHDL2008, VHDL2019};
 
     #[test]
     fn constant_declaration() {
@@ -205,5 +211,43 @@ mod tests {
     #[test]
     fn variable_missing_identifier() {
         assert_recovery_snapshot!("variable : integer;", Parser::variable_declaration);
+    }
+
+    #[test]
+    fn variable_declaration_with_generic_map() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "shared variable v : t generic map (a => 1);"
+        ));
+        assert_recovery_snapshot!(
+            VHDL2008,
+            "shared variable v : t generic map (a => 1);",
+            Parser::variable_declaration
+        );
+    }
+
+    #[test]
+    fn constant_declaration_rejects_generic_map() {
+        assert_recovery_snapshot!(
+            VHDL2019,
+            "constant v : t generic map (a => 1) := 3;",
+            Parser::constant_declaration
+        );
+    }
+
+    #[test]
+    fn conditional_initial_value() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::declaration,
+            "constant v : bit := a when b else c;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::declaration,
+            "signal v : bit := a when b else c;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::declaration,
+            "shared variable v : bit := a when b else c;"
+        ));
     }
 }

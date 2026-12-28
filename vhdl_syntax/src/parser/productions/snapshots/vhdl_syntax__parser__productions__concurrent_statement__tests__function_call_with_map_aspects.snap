@@ -1,0 +1,47 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "to_test_text_requiring_2019(Parser::concurrent_statement,\n\"foo <= bar generic map (a => 1) parameter map (b);\")"
+---
+ConcurrentSimpleSignalAssignment
+  NameTarget
+    Name
+      NameDesignatorPrefix
+        Identifier 'foo'
+  LTE
+  WaveformElements
+    WaveformElement
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'bar'
+          GenericMapAspect
+            Keyword(Generic)
+            Keyword(Map)
+            LeftPar
+            AssociationList
+              AssociationElement
+                Formal
+                  FormalPart
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'a'
+                  RightArrow
+                ActualPart
+                  ActualPartExpression
+                    LiteralExpression
+                      AbstractLiteral '1'
+            RightPar
+          ParameterMapAspect
+            Keyword(Parameter)
+            Keyword(Map)
+            LeftPar
+            AssociationList
+              AssociationElement
+                ActualPart
+                  ActualPartExpression
+                    NameExpression
+                      Name
+                        NameDesignatorPrefix
+                          Identifier 'b'
+            RightPar
+  SemiColon

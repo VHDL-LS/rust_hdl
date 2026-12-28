@@ -24,7 +24,7 @@ impl Keyword {
         use VHDLStandard::*;
         match self {
             // VHDL 2019
-            Self::View | Self::Private | Self::Vpgk => VHDL2019,
+            Self::View | Self::Private | Self::Vpkg => VHDL2019,
             // VHDL 2008
             // Also introduces keywords "assume_guarantee" and "restrict_guarantee".
             // However as they only appear in this specific standard and are revoked later,

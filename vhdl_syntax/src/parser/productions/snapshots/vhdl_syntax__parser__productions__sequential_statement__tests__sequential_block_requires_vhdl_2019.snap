@@ -1,0 +1,14 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text_requiring_2019(Parser::sequence_of_statements,\n\"block begin end block;\")"
+---
+SequenceOfStatements
+  SequentialBlockStatement
+    SequentialBlockPreamble
+      Keyword(Block)
+    DeclarationStatementSeparator
+      Keyword(Begin)
+    SequentialBlockEpilogue
+      Keyword(End)
+      Keyword(Block)
+      SemiColon

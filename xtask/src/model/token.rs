@@ -271,7 +271,7 @@ pub enum Keyword {
     Use,
     Variable,
     View,
-    Vpgk,
+    Vpkg,
     Vmode,
     Vprop,
     Vunit,

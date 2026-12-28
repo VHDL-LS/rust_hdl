@@ -49,9 +49,10 @@ DesignFile
           AssociationList
             AssociationElement
               Formal
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'g'
+                FormalPart
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'g'
                 RightArrow
               ActualPart
                 ActualPartExpression

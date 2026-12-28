@@ -1,0 +1,20 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::interface_declaration,\n\"signal foo : view bar of baz\")"
+---
+InterfaceObjectDeclaration
+  Keyword(Signal)
+  IdentifierList
+    Identifier 'foo'
+  Colon
+  RecordModeViewIndication
+    Keyword(View)
+    Name
+      NameDesignatorPrefix
+        Identifier 'bar'
+    ModeViewSubtype
+      Keyword(Of)
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'baz'

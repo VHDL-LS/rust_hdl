@@ -4,9 +4,12 @@
 //
 // Copyright (c)  2025, Lukas Scheller lukasscheller@icloud.com
 
+use crate::parser::error::SyntaxErrKind;
 use crate::parser::marker::CompletedMarker;
 use crate::parser::util::{choice_options, StallGuard};
 use crate::parser::Parser;
+use crate::standard::VHDLStandard::VHDL2019;
+use crate::syntax::child::ChildKind;
 use crate::syntax::meta::Layout;
 use crate::syntax::NodeKind::{self, *};
 use crate::tokens::TokenKind::*;
@@ -52,6 +55,14 @@ impl Parser {
                     _ => {
                         if let Some(declaration) = p.declaration() {
                             p.check_node_is_allowed(&declaration, allowed_nodes);
+                            if p.standard() < VHDL2019
+                                && node_kind == ProtectedTypeDeclarativePart
+                                && declaration.kind() == AliasDeclaration
+                            {
+                                p.push_err(SyntaxErrKind::Unexpected(ChildKind::Node(
+                                    AliasDeclaration,
+                                )));
+                            }
                         }
                     }
                 }
@@ -83,8 +94,10 @@ impl Parser {
             Keyword(Kw::Alias) => self.alias_declaration(),
             Keyword(Kw::Group) => self.group_declaration_or_template_declaration(),
             Keyword(Kw::Disconnect) => self.disconnection_specification(),
+            Keyword(Kw::View) => self.mode_view_declaration(),
+            Keyword(Kw::Private) => self.private_variable_declaration(),
             _ => {
-                self.expect_tokens_recover([
+                let mut expected = vec![
                     Keyword(Kw::Type),
                     Keyword(Kw::Subtype),
                     Keyword(Kw::Component),
@@ -104,11 +117,23 @@ impl Parser {
                     Keyword(Kw::Alias),
                     Keyword(Kw::Group),
                     Keyword(Kw::Disconnect),
-                ]);
+                ];
+                if self.standard() >= VHDL2019 {
+                    expected.push(Keyword(Kw::View));
+                    expected.push(Keyword(Kw::Private));
+                }
+                self.expect_tokens_recover(expected);
                 return None;
             }
         };
         Some(marker)
+    }
+
+    pub(crate) fn private_variable_declaration(&mut self) -> CompletedMarker {
+        self.node(PrivateVariableDeclaration, |p| {
+            p.expect_kw(Kw::Private);
+            p.variable_declaration();
+        })
     }
 
     pub(crate) fn use_clause_declaration(&mut self) -> CompletedMarker {
@@ -222,6 +247,7 @@ impl Parser {
 #[cfg(test)]
 mod tests {
     use crate::parser::{test_utils::to_test_text, Parser};
+    use crate::standard::VHDLStandard::VHDL2019;
 
     #[test]
     fn package_instantiation() {
@@ -317,6 +343,30 @@ end package body;",
 package pkg is
   package body inner is
   end package body;
+end package;",
+            Parser::package
+        );
+    }
+
+    #[test]
+    fn expected_declarations_vhdl2019() {
+        assert_recovery_snapshot!(
+            VHDL2019,
+            "\
+package pkg is
+  foo;
+end package;",
+            Parser::package
+        );
+    }
+
+    #[test]
+    fn private_variable_outside_of_protected_type() {
+        assert_recovery_snapshot!(
+            VHDL2019,
+            "\
+package pkg is
+  private variable v : natural;
 end package;",
             Parser::package
         );

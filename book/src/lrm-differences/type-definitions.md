@@ -16,3 +16,17 @@ ScalarTypeDefinition =
 +| RangeConstraint
  | PhysicalTypeDefinition
 ```
+
+## Array Incomplete Type Definition
+
+```diff
+ArrayIndexIncompleteType =
+   IndexSubtypeDefinition
+-| IndexConstraint
++| Expression
+ | UnspecifiedTypeIndication
+```
+
+An `IndexConstraint` includes its own parentheses, but the `ArrayIncompleteTypeDefinition` already parenthesizes the list of indexes.
+Taken literally, the LRM would require `array ((index_type)) of element_type`, although its own examples write `array (index_type) of element_type`.
+Using an `Expression` accepts both.

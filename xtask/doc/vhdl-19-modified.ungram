@@ -1,7 +1,7 @@
-// The VHDL syntax as actually modelled by `vhdl_syntax`, in ungrammar form.
+// The VHDL-2019 syntax as actually modelled by `vhdl_syntax`, in ungrammar form.
 //
 // This is the input to `cargo xtask codegen`, which generates
-// `vhdl_syntax/src/syntax/generated/` from it. `vhdl-08.ungram` next to this
+// `vhdl_syntax/src/syntax/generated/` from it. `vhdl-19.ungram` next to this
 // file is the unmodified LRM grammar, kept for comparison.
 //
 // Legend:
@@ -198,6 +198,7 @@ BlockDeclarativeItem =
 | package_instantiation_declaration_item:PackageInstantiationDeclaration
 | TypeDeclaration
 | SubtypeDeclaration
+| ModeViewDeclaration
 | ConstantDeclaration
 | SignalDeclaration
 | VariableDeclaration
@@ -227,7 +228,7 @@ BlockDeclarativeItem =
 // because `Name` accepts a `ParenthesizedName` tail; analysis disambiguates
 // type conversions / resolution functions later.
 ActualPartBody =
-  actual_part_expression:Expression
+  actual_part_expression:ConditionalExpression
 | actual_part_subtype_indication:SubtypeIndication
 | actual_part_open:'open'
 
@@ -250,11 +251,8 @@ AliasDesignator =
   '#identifier' | '#character_literal' | OperatorSymbol
 
 FormalPart =
-  Name
+  Name Signature?
 
-// LRM has `name | name "(" formal_designator ")" | type_mark "(" formal_designator ")"`.
-// The `name "(" ... ")"` and `type_mark "(" ... ")"` forms reduce to a `Name`
-// with a `ParenthesizedName` tail, so a plain `Name` covers all cases.
 AssociationElement =
   formal:(FormalPart '=>')? ActualPart
 
@@ -271,14 +269,14 @@ ComponentDeclaration =
   component_declaration_preamble:('component' '#identifier' 'is'?)
   GenericClause?
   PortClause?
-  component_declaration_epilogue:('end' 'component' SimpleName? ';')
+  component_declaration_epilogue:('end' 'component'? SimpleName? ';')
 
 ConstantDeclaration =
   'constant'
   IdentifierList
   ':'
   SubtypeIndication
-  initial_value:(':=' Expression)?
+  initial_value:(':=' ConditionalExpression)?
   ';'
 
 ArrayElementResolution =
@@ -325,7 +323,59 @@ GroupTemplateDeclaration =
   'group' '#identifier' 'is' '(' EntityClassEntryList ')' ';'
 
 InterfaceTypeDeclaration =
-  InterfaceIncompleteTypeDeclaration
+  'type' '#identifier' interface_type_definition:('is' IncompleteTypeDefinition)?
+
+InterfaceTypeIndication =
+  SubtypeIndication | UnspecifiedTypeIndication
+
+UnspecifiedTypeIndication =
+  'type' 'is' IncompleteTypeDefinition
+
+IncompleteTypeDefinition =
+  private_incomplete_type_definition:'private'
+| scalar_incomplete_type_definition:'<>'
+| DiscreteIncompleteTypeDefinition
+| IntegerIncompleteTypeDefinition
+| PhysicalIncompleteTypeDefinition
+| FloatingIncompleteTypeDefinition
+| ArrayIncompleteTypeDefinition
+| AccessIncompleteTypeDefinition
+| FileIncompleteTypeDefinition
+
+DiscreteIncompleteTypeDefinition =
+  '(' '<>' ')'
+
+IntegerIncompleteTypeDefinition =
+  'range' '<>'
+
+PhysicalIncompleteTypeDefinition =
+  'units' '<>'
+
+FloatingIncompleteTypeDefinition =
+  'range' lhs_box:'<>' '.' rhs_box:'<>'
+
+ArrayIncompleteTypeDefinition =
+  'array' '(' ArrayIndexIncompleteTypeList ')' 'of' IncompleteSubtypeIndication
+
+ArrayIndexIncompleteTypeList =
+  ArrayIndexIncompleteType (',' ArrayIndexIncompleteType)*
+
+// The LRM has `IndexConstraint`, whose parentheses would be required in addition to those of the
+// `ArrayIncompleteTypeDefinition`. This contradicts the LRM's own examples.
+ArrayIndexIncompleteType =
+  IndexSubtypeDefinition | Expression | UnspecifiedTypeIndication
+
+AccessIncompleteTypeDefinition =
+  'access' IncompleteSubtypeIndication
+
+FileIncompleteTypeDefinition =
+  'file' 'of' IncompleteTypeMark
+
+IncompleteSubtypeIndication =
+  SubtypeIndication | UnspecifiedTypeIndication
+
+IncompleteTypeMark =
+  TypeMark | UnspecifiedTypeIndication
 
 InterfaceDeclaration =
   InterfaceObjectDeclaration
@@ -348,11 +398,8 @@ InterfaceFunctionSpecification =
   'return'
   TypeMark
 
-InterfaceIncompleteTypeDeclaration =
-  'type' '#identifier'
-
 InterfaceList =
-  InterfaceElement (';' InterfaceElement)*
+  interface_element_list:(InterfaceElement (';' InterfaceElement)*) ';'?
 
 InterfaceElement =
   InterfaceDeclaration
@@ -362,10 +409,7 @@ InterfaceObjectDeclaration =
   InterfaceObjectClass?
   IdentifierList
   ':'
-  Mode?
-  SubtypeIndication
-  'bus'?
-  initial_value:(':=' Expression)?
+  ModeIndication
 
 InterfaceObjectClass =
   'constant' | 'signal' | 'variable'
@@ -403,6 +447,47 @@ InterfaceSubprogramSpecification =
 Mode =
   'in' | 'out' | 'inout' | 'buffer' | 'linkage'
 
+ModeIndication =
+  SimpleModeIndication | ModeViewIndication
+
+SimpleModeIndication =
+  Mode?
+  InterfaceTypeIndication
+  'bus'?
+  initial_value:(':=' ConditionalExpression)?
+
+ModeViewIndication =
+  RecordModeViewIndication | ArrayModeViewIndication
+
+RecordModeViewIndication =
+  'view' Name mode_view_subtype:('of' SubtypeIndication)?
+
+ArrayModeViewIndication =
+  'view' '(' Name ')' mode_view_subtype:('of' SubtypeIndication)?
+
+ModeViewDeclaration =
+  mode_view_declaration_preamble:('view' '#identifier' 'of' SubtypeIndication 'is')
+  ModeViewElementDefinition*
+  mode_view_declaration_epilogue:('end' 'view' SimpleName? ';')
+
+ModeViewElementDefinition =
+  RecordElementList ':' ElementModeIndication ';'
+
+RecordElementList =
+  SimpleName (',' SimpleName)*
+
+ElementModeIndication =
+  element_mode:Mode | ElementModeViewIndication
+
+ElementModeViewIndication =
+  ElementRecordModeViewIndication | ElementArrayModeViewIndication
+
+ElementRecordModeViewIndication =
+  'view' Name
+
+ElementArrayModeViewIndication =
+  'view' '(' Name ')'
+
 PortList =
   InterfaceList
 
@@ -429,7 +514,7 @@ SignalDeclaration =
   ':'
   SubtypeIndication
   SignalKind?
-  initial_value:(':=' Expression)?
+  initial_value:(':=' ConditionalExpression)?
   ';'
 
 SignalKind =
@@ -453,6 +538,7 @@ TypeDefinition =
 | AccessTypeDefinition
 | FileTypeDefinition
 | ProtectedTypeDefinition
+| ProtectedTypeInstantiationDefinition
 
 VariableDeclaration =
   'shared'?
@@ -460,7 +546,8 @@ VariableDeclaration =
   IdentifierList
   ':'
   SubtypeIndication
-  initial_value:(':=' Expression)?
+  GenericMapAspect?
+  initial_value:(':=' ConditionalExpression)?
   ';'
 
 //==============================================================================
@@ -526,6 +613,7 @@ EntityDeclarativeItem =
 | package_instantiation_declaration_item:PackageInstantiationDeclaration
 | TypeDeclaration
 | SubtypeDeclaration
+| ModeViewDeclaration
 | ConstantDeclaration
 | SignalDeclaration
 | VariableDeclaration
@@ -613,7 +701,7 @@ Literal =
 
 ParenthesizedExpressionOrAggregate =
   '('
-  element_association_list:(ElementAssociation (',' ElementAssociation)*)
+  element_association_list:(ElementAssociation (',' ElementAssociation)*)?
   ')'
 
 UnaryOperator =
@@ -698,12 +786,12 @@ Aggregate =
   element_association_list:(ElementAssociation (',' ElementAssociation)*)
   ')'
 
-// LRM has `new subtype_indication | new qualified_expression`. Additionally:
+// LRM has `new subtype_indication [generic_map_aspect] | new qualified_expression`. Additionally:
 // "A subtype indication that is part of an allocator shall not include a resolution indication" (LRM 9.3.7)
 // Applying unification yields: `allocator ::= name`:
-// LRM: `allocator ::= new subtype_indication | new qualified_expression`.
+// LRM: `allocator ::= new subtype_indication [generic_map_aspect] | new qualified_expression`.
 // Both forms are subsumed by `Expression` (subtype_indication is reached as
-// `NameExpression` with optional constraints on the underlying `Name`);
+// `NameExpression` with optional constraints and generic map on the underlying `Name`);
 // analysis sorts the two cases out later.
 Allocator =
   'new' Expression
@@ -714,8 +802,10 @@ Choice =
 Choices =
   Choice ('|' Choice)*
 
+// `ConditionalExpression` is only legal in a parenthesized expression, not in an
+// aggregate. The two share `ParenthesizedExpressionOrAggregate`.
 ElementAssociation =
-  element_choices:(Choices '=>')? Expression
+  element_choices:(Choices '=>')? ConditionalExpression
 
 //==============================================================================
 // § 8: Names
@@ -729,21 +819,20 @@ AbsolutePathname =
 AttributeName =
   Signature? '\'' AttributeDesignator
 
-// `range` and `subtype` are reserved words yet are valid attribute designators.
 AttributeDesignator =
-  '#identifier' | 'range' | 'subtype'
+  '#identifier' | 'range' | 'subtype' | 'record' | 'signal'
 
 ExternalName =
   ExternalConstantName | ExternalSignalName | ExternalVariableName
 
 ExternalConstantName =
-  '<<' 'constant' ExternalPathname ':' SubtypeIndication '>>'
+  '<<' 'constant' ExternalPathname ':' InterfaceTypeIndication '>>'
 
 ExternalSignalName =
-  '<<' 'signal' ExternalPathname ':' SubtypeIndication '>>'
+  '<<' 'signal' ExternalPathname ':' InterfaceTypeIndication '>>'
 
 ExternalVariableName =
-  '<<' 'variable' ExternalPathname ':' SubtypeIndication '>>'
+  '<<' 'variable' ExternalPathname ':' InterfaceTypeIndication '>>'
 
 ExternalPathname =
   PackagePathname | AbsolutePathname | RelativePathname
@@ -792,8 +881,21 @@ SelectedName =
 ParenthesizedName =
   '(' AssociationList ')'
 
+// `GenericMapAspect` and `ParameterMapAspect` are the map aspects of a function or
+// procedure call (`foo generic map (...) parameter map (...)`). LRM:
+//   function_call        ::= name [generic_map_aspect] [parameter_map_aspect]
+//   parameter_map_aspect ::= ["parameter" "map"] "(" association_list ")"
+// Without the `parameter map` keywords, the latter is a `ParenthesizedName`.
+//
+// A `GenericMapAspect` is only a tail in expressions and procedure calls. Where the
+// production containing the name has a `GenericMapAspect` of its own
+// (instantiations, `SubtypeIndication GenericMapAspect?`, ...), it belongs to that
+// production. `label: foo generic map (...);` is a component instantiation.
 NameTail =
-  SelectedName | ParenthesizedName | AttributeName
+  SelectedName | ParenthesizedName | AttributeName | GenericMapAspect | ParameterMapAspect
+
+ParameterMapAspect =
+  'parameter' 'map' '(' AssociationList ')'
 
 //==============================================================================
 // § 12: Scope and Visibility
@@ -828,27 +930,28 @@ ConditionClause =
 Condition =
   Expression
 
-ConditionalExpressions =
+// LRM: `expression {"when" condition "else" expression}`. A plain expression is
+// an alternative of its own, so that it is not wrapped in an additional node.
+ConditionalExpression =
+  Expression | WhenElseExpression
+
+WhenElseExpression =
   when_expression:(Expression 'when' Condition)
   else_when_expression:('else' Expression 'when' Condition)*
-  else_expression:('else' Expression)?
+  else_expression:('else' Expression)
 
-ConditionalForceAssignment =
-  stmt_label:(Label ':')?
-  Target
-  '<='
-  'force'
-  ForceMode?
-  ConditionalExpressions
-  ';'
+ExpressionOrUnaffected =
+  Expression | unaffected_expression:'unaffected'
+
+ConditionalOrUnaffectedExpression =
+  ExpressionOrUnaffected | WhenElseOrUnaffectedExpression
+
+WhenElseOrUnaffectedExpression =
+  when_expression_or_unaffected:(ExpressionOrUnaffected when_clause:('when' Condition))
+  else_when_expression_or_unaffected:('else' ExpressionOrUnaffected when_clause:('when' Condition))*
+  else_expression_or_unaffected:('else' ExpressionOrUnaffected)?
 
 ConditionalSignalAssignment =
-  ConditionalWaveformAssignment | ConditionalForceAssignment
-
-ConditionalVariableAssignment =
-  stmt_label:(Label ':')? Target ':=' ConditionalExpressions ';'
-
-ConditionalWaveformAssignment =
   stmt_label:(Label ':')? Target '<=' DelayMechanism? ConditionalWaveforms ';'
 
 ConditionalWaveforms =
@@ -903,7 +1006,13 @@ ReportStatement =
   ';'
 
 ReturnStatement =
-  stmt_label:(Label ':')? 'return' Expression? ';'
+  PlainReturnStatement | ValueReturnStatement
+
+PlainReturnStatement =
+  stmt_label:(Label ':')? 'return' when_clause:('when' Condition)? ';'
+
+ValueReturnStatement =
+  stmt_label:(Label ':')? 'return' ConditionalOrUnaffectedExpression ';'
 
 SelectedExpressionItem =
   Expression 'when' Choices
@@ -964,6 +1073,20 @@ SequentialStatement =
 | ExitStatement
 | ReturnStatement
 | NullStatement
+| SequentialBlockStatement
+
+SequentialBlockStatement =
+  sequential_block_preamble:(stmt_label:(Label ':')? 'block' 'is'?)
+  SequentialBlockDeclarativePart
+  declaration_statement_separator:'begin'
+  SequentialBlockStatementPart
+  sequential_block_epilogue:('end' 'block'? Label? ';')
+
+SequentialBlockDeclarativePart =
+  ProcessDeclarativeItem*
+
+SequentialBlockStatementPart =
+  SequentialStatement*
 
 SignalAssignmentStatement =
   SimpleSignalAssignment
@@ -971,7 +1094,7 @@ SignalAssignmentStatement =
 | SelectedSignalAssignment
 
 SimpleForceAssignment =
-  stmt_label:(Label ':')? Target '<=' 'force' ForceMode? Expression ';'
+  stmt_label:(Label ':')? Target '<=' 'force' ForceMode? ConditionalOrUnaffectedExpression ';'
 
 SimpleReleaseAssignment =
   stmt_label:(Label ':')? Target '<=' 'release' ForceMode? ';'
@@ -983,7 +1106,7 @@ SimpleSignalAssignment =
   SimpleWaveformAssignment | SimpleForceAssignment | SimpleReleaseAssignment
 
 SimpleVariableAssignment =
-  stmt_label:(Label ':')? Target ':=' Expression ';'
+  stmt_label:(Label ':')? Target ':=' ConditionalOrUnaffectedExpression ';'
 
 Target =
   name_target:Name | aggregate_target:Aggregate
@@ -993,7 +1116,6 @@ TimeoutClause =
 
 VariableAssignmentStatement =
   SimpleVariableAssignment
-| ConditionalVariableAssignment
 | SelectedVariableAssignment
 
 WaitStatement =
@@ -1018,7 +1140,7 @@ SequenceOfStatements =
 // § 7: Specification
 //==============================================================================
 AttributeSpecification =
-  'attribute' '#identifier' 'of' EntitySpecification 'is' Expression ';'
+  'attribute' '#identifier' 'of' EntitySpecification 'is' ConditionalExpression ';'
 
 BindingIndication =
   binding_use_clause:('use' EntityAspect)? GenericMapAspect? PortMapAspect?
@@ -1065,6 +1187,7 @@ EntityClass =
 | 'file'
 | 'property'
 | 'sequence'
+| 'view'
 
 EntityDesignator =
   EntityTag Signature?
@@ -1130,6 +1253,7 @@ FunctionSpecification =
   SubprogramHeader
   parameter_list:('parameter'? parenthesized_interface_list:('(' FormalParameterList ')'))?
   'return'
+  return_identifier:('#identifier' 'of')?
   TypeMark
 
 SubprogramHeader =
@@ -1172,7 +1296,7 @@ SubprogramKind =
   'procedure' | 'function'
 
 SubprogramInstantiationDeclaration =
-  subprogram_instantiation_declaration_preamble:(SubprogramKind '#identifier' 'is' 'new' Name Signature?)
+  subprogram_instantiation_declaration_preamble:(SubprogramKind Designator 'is' 'new' Name Signature?)
   GenericMapAspect?
   ';'
 
@@ -1192,6 +1316,7 @@ PackageDeclarativeItem =
 | package_instantiation_declaration_item:PackageInstantiationDeclaration
 | TypeDeclaration
 | SubtypeDeclaration
+| ModeViewDeclaration
 | ConstantDeclaration
 | SignalDeclaration
 | VariableDeclaration
@@ -1250,7 +1375,7 @@ Signature =
 // § 5: Types
 //==============================================================================
 AccessTypeDefinition =
-  'access' SubtypeIndication
+  'access' SubtypeIndication GenericMapAspect?
 
 ArrayTypeDefinition =
   UnboundedArrayDefinition | ConstrainedArrayDefinition
@@ -1336,8 +1461,12 @@ ProtectedTypeBodyDeclarativeItem =
 
 ProtectedTypeDeclaration =
   protected_preamble:'protected'
+  ProtectedTypeHeader
   ProtectedTypeDeclarativePart
   protected_type_declaration_epilogue:('end' 'protected' SimpleName?)
+
+ProtectedTypeHeader =
+  (GenericClause generic_map:(GenericMapAspect ';')?)?
 
 ProtectedTypeDeclarativePart =
   ProtectedTypeDeclarativeItem*
@@ -1347,9 +1476,17 @@ ProtectedTypeDeclarativeItem =
 | SubprogramInstantiationDeclaration
 | AttributeSpecification
 | use_clause_declaration:UseClause
+| PrivateVariableDeclaration
+| AliasDeclaration
+
+PrivateVariableDeclaration =
+  'private' VariableDeclaration
 
 ProtectedTypeDefinition =
   ProtectedTypeDeclaration | ProtectedTypeBody
+
+ProtectedTypeInstantiationDefinition =
+  'new' SubtypeIndication GenericMapAspect?
 
 // `to`/`downto` are now `BinaryOperator`s, so an `a to b` range parses as a
 // `BinaryExpression`. `range_constraint` therefore takes a plain expression.
@@ -1358,7 +1495,7 @@ RangeConstraint =
 
 RecordTypeDefinition =
   record_type_definition_preamble:'record'
-  record_element_declarations:(ElementDeclaration ElementDeclaration*)
+  record_element_declarations:(ElementDeclaration ElementDeclaration*)?
   record_type_definition_epilogue:('end' 'record' SimpleName?)
 
 ScalarTypeDefinition =

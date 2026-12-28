@@ -5,6 +5,7 @@
 // Copyright (c)  2025, Lukas Scheller lukasscheller@icloud.com
 /// Parsing of composite types (LRM §5.3)
 use crate::parser::Parser;
+use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
 use crate::tokens::token_kind::Keyword as Kw;
 use crate::tokens::TokenKind::*;
@@ -43,7 +44,9 @@ impl Parser {
             });
 
             p.node(RecordElementDeclarations, |p| {
-                p.element_declaration();
+                if p.standard() < VHDL2019 {
+                    p.element_declaration();
+                }
                 while p.next_is(Identifier) {
                     p.element_declaration();
                 }
@@ -83,8 +86,9 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::test_utils::to_test_text;
+    use crate::parser::test_utils::{to_test_text, to_test_text_2019};
     use crate::parser::Parser;
+    use crate::standard::VHDLStandard::VHDL2008;
 
     #[test]
     fn array_type_declaration() {
@@ -181,6 +185,19 @@ end record;",
     fn array_missing_of() {
         assert_recovery_snapshot!(
             "type mem_t is array (0 to 255) integer;",
+            Parser::type_declaration
+        );
+    }
+
+    #[test]
+    fn empty_record() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::type_declaration,
+            "type r is record end record;"
+        ));
+        assert_recovery_snapshot!(
+            VHDL2008,
+            "type r is record end record;",
             Parser::type_declaration
         );
     }

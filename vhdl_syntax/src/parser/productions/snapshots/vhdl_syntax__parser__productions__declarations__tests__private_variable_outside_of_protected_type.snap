@@ -1,0 +1,35 @@
+---
+source: vhdl_syntax/src/parser/productions/declarations.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+package pkg is
+  private variable v : natural;
+end package;
+
+== tree ==
+PackageDeclaration
+  PackagePreamble
+    Keyword(Package)
+    Identifier 'pkg'
+    Keyword(Is)
+  PackageDeclarativePart
+    PrivateVariableDeclaration
+      Keyword(Private)
+      VariableDeclaration
+        Keyword(Variable)
+        IdentifierList
+          Identifier 'v'
+        Colon
+        SubtypeIndication
+          Name
+            NameDesignatorPrefix
+              Identifier 'natural'
+        SemiColon
+  PackageEpilogue
+    Keyword(End)
+    Keyword(Package)
+    SemiColon
+
+== diagnostics ==
+2:3..2:32 unexpected PrivateVariableDeclaration

@@ -6,8 +6,9 @@ InterfaceObjectDeclaration
   IdentifierList
     Identifier 'a'
   Colon
-  Keyword(Inout)
-  SubtypeIndication
-    Name
-      NameDesignatorPrefix
-        Identifier 'std_logic'
+  SimpleModeIndication
+    Keyword(Inout)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'std_logic'

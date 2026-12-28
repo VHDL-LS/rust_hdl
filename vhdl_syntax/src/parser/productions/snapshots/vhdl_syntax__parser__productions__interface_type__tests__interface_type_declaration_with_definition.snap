@@ -1,0 +1,45 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::generic_clause,\n\"\\\ngeneric (\n    type plain_type;\n    type element_type is private;\n    type array_type is array (type is (<>)) of element_type\n);\")"
+---
+GenericClause
+  Keyword(Generic)
+  LeftPar
+  InterfaceList
+    InterfaceElementList
+      InterfaceTypeDeclaration
+        Keyword(Type)
+        Identifier 'plain_type'
+      SemiColon
+      InterfaceTypeDeclaration
+        Keyword(Type)
+        Identifier 'element_type'
+        InterfaceTypeDefinition
+          Keyword(Is)
+          PrivateIncompleteTypeDefinition
+            Keyword(Private)
+      SemiColon
+      InterfaceTypeDeclaration
+        Keyword(Type)
+        Identifier 'array_type'
+        InterfaceTypeDefinition
+          Keyword(Is)
+          ArrayIncompleteTypeDefinition
+            Keyword(Array)
+            LeftPar
+            ArrayIndexIncompleteTypeList
+              UnspecifiedTypeIndication
+                Keyword(Type)
+                Keyword(Is)
+                DiscreteIncompleteTypeDefinition
+                  LeftPar
+                  BOX
+                  RightPar
+            RightPar
+            Keyword(Of)
+            SubtypeIndication
+              Name
+                NameDesignatorPrefix
+                  Identifier 'element_type'
+  RightPar
+  SemiColon

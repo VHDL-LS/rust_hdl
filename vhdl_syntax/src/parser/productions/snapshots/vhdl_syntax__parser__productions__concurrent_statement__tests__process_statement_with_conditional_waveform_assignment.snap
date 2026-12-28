@@ -12,7 +12,7 @@ ProcessStatement
   DeclarationStatementSeparator
     Keyword(Begin)
   ProcessStatementPart
-    ConditionalWaveformAssignment
+    ConditionalSignalAssignment
       NameTarget
         Name
           NameDesignatorPrefix

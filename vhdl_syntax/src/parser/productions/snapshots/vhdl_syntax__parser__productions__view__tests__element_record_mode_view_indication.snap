@@ -1,0 +1,12 @@
+---
+source: vhdl_syntax/src/parser/productions/view.rs
+expression: "to_test_text_2019(Parser::element_mode_indication, \"view foo.bar\")"
+---
+ElementRecordModeViewIndication
+  Keyword(View)
+  Name
+    NameDesignatorPrefix
+      Identifier 'foo'
+    SelectedName
+      Dot
+      Identifier 'bar'

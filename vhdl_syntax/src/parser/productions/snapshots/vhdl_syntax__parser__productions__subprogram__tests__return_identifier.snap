@@ -1,0 +1,37 @@
+---
+source: vhdl_syntax/src/parser/productions/subprogram.rs
+expression: "to_test_text_requiring_2019(Parser::subprogram_declaration,\n\"function foo(a : bit) return r of lib.pkg.bar;\")"
+---
+SubprogramDeclaration
+  FunctionSpecification
+    Keyword(Function)
+    Identifier 'foo'
+    ParameterList
+      ParenthesizedInterfaceList
+        LeftPar
+        InterfaceList
+          InterfaceElementList
+            InterfaceObjectDeclaration
+              IdentifierList
+                Identifier 'a'
+              Colon
+              SimpleModeIndication
+                SubtypeIndication
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'bit'
+        RightPar
+    Keyword(Return)
+    ReturnIdentifier
+      Identifier 'r'
+      Keyword(Of)
+    Name
+      NameDesignatorPrefix
+        Identifier 'lib'
+      SelectedName
+        Dot
+        Identifier 'pkg'
+      SelectedName
+        Dot
+        Identifier 'bar'
+  SemiColon

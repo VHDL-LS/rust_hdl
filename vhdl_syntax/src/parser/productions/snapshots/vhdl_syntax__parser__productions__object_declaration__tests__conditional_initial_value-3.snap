@@ -1,0 +1,34 @@
+---
+source: vhdl_syntax/src/parser/productions/object_declaration.rs
+expression: "to_test_text_requiring_2019(Parser::declaration,\n\"shared variable v : bit := a when b else c;\")"
+---
+VariableDeclaration
+  Keyword(Shared)
+  Keyword(Variable)
+  IdentifierList
+    Identifier 'v'
+  Colon
+  SubtypeIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'bit'
+  InitialValue
+    ColonEq
+    WhenElseExpression
+      WhenExpression
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'a'
+        Keyword(When)
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'b'
+      ElseExpression
+        Keyword(Else)
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'c'
+  SemiColon
