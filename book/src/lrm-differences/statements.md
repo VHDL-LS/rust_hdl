@@ -78,7 +78,7 @@ SimpleWaveformAssignment =
 ```
 
 ```diff
-ConditionalWaveformAssignment =
+ConditionalSignalAssignment =
 +  (Label ':')?
    Target
    '<='
@@ -94,18 +94,7 @@ SimpleForceAssignment =
    '<='
    'force'
    ForceMode?
-   Expression
-   ';'
-```
-
-```diff
-ConditionalForceAssignment =
-+  (Label ':')?
-   Target
-   '<='
-   'force'
-   ForceMode?
-   ConditionalExpressions
+   ConditionalOrUnaffectedExpression
    ';'
 ```
 
@@ -153,10 +142,8 @@ SelectedWaveformAssignment =
 ```diff
 VariableAssignmentStatement =
 -  (Label ':')? SimpleVariableAssignment
--| (Label ':')? ConditionalVariableAssignment
 -| (Label ':')? SelectedVariableAssignment
 +  SimpleVariableAssignment
-+| ConditionalVariableAssignment
 +| SelectedVariableAssignment
 ```
 
@@ -165,16 +152,7 @@ SimpleVariableAssignment =
 +  (Label ':')?
    Target
    ':='
-   Expression
-   ';'
-```
-
-```diff
-ConditionalVariableAssignment =
-+  (Label ':')?
-   Target
-   ':='
-   ConditionalExpressions
+   ConditionalOrUnaffectedExpression
    ';'
 ```
 

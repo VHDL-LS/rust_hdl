@@ -41,18 +41,16 @@ ComponentDeclaration
               Name
                 NameDesignatorPrefix
                   Identifier 'std_logic_vector'
-                ParenthesizedName
+              RegularArrayConstraint
+                IndexConstraint
                   LeftPar
-                  AssociationList
-                    AssociationElement
-                      ActualPart
-                        ActualPartExpression
-                          BinaryExpression
-                            LiteralExpression
-                              AbstractLiteral '7'
-                            Keyword(Downto)
-                            LiteralExpression
-                              AbstractLiteral '0'
+                  DiscreteRangeList
+                    BinaryExpression
+                      LiteralExpression
+                        AbstractLiteral '7'
+                      Keyword(Downto)
+                      LiteralExpression
+                        AbstractLiteral '0'
                   RightPar
     RightPar
     SemiColon

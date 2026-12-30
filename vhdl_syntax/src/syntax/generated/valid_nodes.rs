@@ -163,12 +163,21 @@ impl Valid<AllSensitivityListSyntax> {
         self.inner().all_token().expect("node must be valid")
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidAllocator {
+    SubtypeIndicationAllocator(Valid<SubtypeIndicationAllocatorSyntax>),
+    QualifiedExpressionAllocator(Valid<QualifiedExpressionAllocatorSyntax>),
+}
 impl Valid<AllocatorSyntax> {
-    pub fn new_token(&self) -> SyntaxToken {
-        self.inner().new_token().expect("node must be valid")
-    }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn alternative(&self) -> ValidAllocator {
+        match self.inner() {
+            AllocatorSyntax::SubtypeIndicationAllocator(inner) => {
+                ValidAllocator::SubtypeIndicationAllocator(Valid::new_unchecked(inner.clone()))
+            }
+            AllocatorSyntax::QualifiedExpressionAllocator(inner) => {
+                ValidAllocator::QualifiedExpressionAllocator(Valid::new_unchecked(inner.clone()))
+            }
+        }
     }
 }
 impl Valid<ArchitectureBodySyntax> {
@@ -257,6 +266,23 @@ impl Valid<ArchitectureStatementPartSyntax> {
             .map(Valid::new_unchecked)
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidArrayConstraint {
+    RegularArrayConstraint(Valid<RegularArrayConstraintSyntax>),
+    OpenArrayConstraint(Valid<OpenArrayConstraintSyntax>),
+}
+impl Valid<ArrayConstraintSyntax> {
+    pub fn alternative(&self) -> ValidArrayConstraint {
+        match self.inner() {
+            ArrayConstraintSyntax::RegularArrayConstraint(inner) => {
+                ValidArrayConstraint::RegularArrayConstraint(Valid::new_unchecked(inner.clone()))
+            }
+            ArrayConstraintSyntax::OpenArrayConstraint(inner) => {
+                ValidArrayConstraint::OpenArrayConstraint(Valid::new_unchecked(inner.clone()))
+            }
+        }
+    }
+}
 impl Valid<ArrayIncompleteTypeDefinitionSyntax> {
     pub fn array_token(&self) -> SyntaxToken {
         self.inner().array_token().expect("node must be valid")
@@ -288,7 +314,7 @@ impl Valid<ArrayIncompleteTypeDefinitionSyntax> {
 #[derive(Debug, Clone)]
 pub enum ValidArrayIndexIncompleteType {
     IndexSubtypeDefinition(Valid<IndexSubtypeDefinitionSyntax>),
-    Expression(Valid<ExpressionSyntax>),
+    DiscreteRange(Valid<DiscreteRangeSyntax>),
     UnspecifiedTypeIndication(Valid<UnspecifiedTypeIndicationSyntax>),
 }
 impl Valid<ArrayIndexIncompleteTypeSyntax> {
@@ -299,8 +325,8 @@ impl Valid<ArrayIndexIncompleteTypeSyntax> {
                     inner.clone(),
                 ))
             }
-            ArrayIndexIncompleteTypeSyntax::Expression(inner) => {
-                ValidArrayIndexIncompleteType::Expression(Valid::new_unchecked(inner.clone()))
+            ArrayIndexIncompleteTypeSyntax::DiscreteRange(inner) => {
+                ValidArrayIndexIncompleteType::DiscreteRange(Valid::new_unchecked(inner.clone()))
             }
             ArrayIndexIncompleteTypeSyntax::UnspecifiedTypeIndication(inner) => {
                 ValidArrayIndexIncompleteType::UnspecifiedTypeIndication(Valid::new_unchecked(
@@ -905,14 +931,14 @@ impl Valid<CaseStatementPreambleSyntax> {
 }
 #[derive(Debug, Clone)]
 pub enum ValidChoice {
-    ExpressionChoice(Valid<ExpressionChoiceSyntax>),
+    DiscreteRangeChoice(Valid<DiscreteRangeChoiceSyntax>),
     OthersChoice(Valid<OthersChoiceSyntax>),
 }
 impl Valid<ChoiceSyntax> {
     pub fn alternative(&self) -> ValidChoice {
         match self.inner() {
-            ChoiceSyntax::ExpressionChoice(inner) => {
-                ValidChoice::ExpressionChoice(Valid::new_unchecked(inner.clone()))
+            ChoiceSyntax::DiscreteRangeChoice(inner) => {
+                ValidChoice::DiscreteRangeChoice(Valid::new_unchecked(inner.clone()))
             }
             ChoiceSyntax::OthersChoice(inner) => {
                 ValidChoice::OthersChoice(Valid::new_unchecked(inner.clone()))
@@ -1583,6 +1609,27 @@ impl Valid<ConstrainedArrayDefinitionSyntax> {
         )
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidConstraint {
+    RangeConstraint(Valid<RangeConstraintSyntax>),
+    ArrayConstraint(Valid<ArrayConstraintSyntax>),
+    RecordConstraint(Valid<RecordConstraintSyntax>),
+}
+impl Valid<ConstraintSyntax> {
+    pub fn alternative(&self) -> ValidConstraint {
+        match self.inner() {
+            ConstraintSyntax::RangeConstraint(inner) => {
+                ValidConstraint::RangeConstraint(Valid::new_unchecked(inner.clone()))
+            }
+            ConstraintSyntax::ArrayConstraint(inner) => {
+                ValidConstraint::ArrayConstraint(Valid::new_unchecked(inner.clone()))
+            }
+            ConstraintSyntax::RecordConstraint(inner) => {
+                ValidConstraint::RecordConstraint(Valid::new_unchecked(inner.clone()))
+            }
+        }
+    }
+}
 impl Valid<ContextClauseSyntax> {
     pub fn context_items(&self) -> impl Iterator<Item = Valid<ContextItemSyntax>> + use<'_> {
         self.inner().context_items().map(Valid::new_unchecked)
@@ -1734,6 +1781,36 @@ impl Valid<DiscreteIncompleteTypeDefinitionSyntax> {
         self.inner().right_par_token().expect("node must be valid")
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidDiscreteRange {
+    SubtypeIndication(Valid<SubtypeIndicationSyntax>),
+    Expression(Valid<ExpressionSyntax>),
+}
+impl Valid<DiscreteRangeSyntax> {
+    pub fn alternative(&self) -> ValidDiscreteRange {
+        match self.inner() {
+            DiscreteRangeSyntax::SubtypeIndication(inner) => {
+                ValidDiscreteRange::SubtypeIndication(Valid::new_unchecked(inner.clone()))
+            }
+            DiscreteRangeSyntax::Expression(inner) => {
+                ValidDiscreteRange::Expression(Valid::new_unchecked(inner.clone()))
+            }
+        }
+    }
+}
+impl Valid<DiscreteRangeChoiceSyntax> {
+    pub fn discrete_range(&self) -> Valid<DiscreteRangeSyntax> {
+        Valid::new_unchecked(self.inner().discrete_range().expect("node must be valid"))
+    }
+}
+impl Valid<DiscreteRangeListSyntax> {
+    pub fn discrete_ranges(&self) -> impl Iterator<Item = Valid<DiscreteRangeSyntax>> + use<'_> {
+        self.inner().discrete_ranges().map(Valid::new_unchecked)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.inner().comma_token()
+    }
+}
 impl Valid<ElementArrayModeViewIndicationSyntax> {
     pub fn view_token(&self) -> SyntaxToken {
         self.inner().view_token().expect("node must be valid")
@@ -1780,6 +1857,23 @@ impl Valid<ElementChoicesSyntax> {
         self.inner()
             .right_arrow_token()
             .expect("node must be valid")
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ValidElementConstraint {
+    ArrayConstraint(Valid<ArrayConstraintSyntax>),
+    RecordConstraint(Valid<RecordConstraintSyntax>),
+}
+impl Valid<ElementConstraintSyntax> {
+    pub fn alternative(&self) -> ValidElementConstraint {
+        match self.inner() {
+            ElementConstraintSyntax::ArrayConstraint(inner) => {
+                ValidElementConstraint::ArrayConstraint(Valid::new_unchecked(inner.clone()))
+            }
+            ElementConstraintSyntax::RecordConstraint(inner) => {
+                ValidElementConstraint::RecordConstraint(Valid::new_unchecked(inner.clone()))
+            }
+        }
     }
 }
 impl Valid<ElementDeclarationSyntax> {
@@ -2385,19 +2479,6 @@ impl Valid<ExpressionSyntax> {
                 ValidExpression::QualifiedExpression(Valid::new_unchecked(inner.clone()))
             }
         }
-    }
-}
-impl Valid<ExpressionChoiceSyntax> {
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
-    }
-}
-impl Valid<ExpressionListSyntax> {
-    pub fn expressions(&self) -> impl Iterator<Item = Valid<ExpressionSyntax>> + use<'_> {
-        self.inner().expressions().map(Valid::new_unchecked)
-    }
-    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
-        self.inner().comma_token()
     }
 }
 #[derive(Debug, Clone)]
@@ -3220,8 +3301,12 @@ impl Valid<IndexConstraintSyntax> {
     pub fn left_par_token(&self) -> SyntaxToken {
         self.inner().left_par_token().expect("node must be valid")
     }
-    pub fn expression_list(&self) -> Valid<ExpressionListSyntax> {
-        Valid::new_unchecked(self.inner().expression_list().expect("node must be valid"))
+    pub fn discrete_range_list(&self) -> Valid<DiscreteRangeListSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .discrete_range_list()
+                .expect("node must be valid"),
+        )
     }
     pub fn right_par_token(&self) -> SyntaxToken {
         self.inner().right_par_token().expect("node must be valid")
@@ -3938,9 +4023,6 @@ impl Valid<NameSyntax> {
     pub fn name_tails(&self) -> impl Iterator<Item = Valid<NameTailSyntax>> + use<'_> {
         self.inner().name_tails().map(Valid::new_unchecked)
     }
-    pub fn range_constraint(&self) -> Option<Valid<RangeConstraintSyntax>> {
-        self.inner().range_constraint().map(Valid::new_unchecked)
-    }
 }
 impl Valid<NameDesignatorPrefixSyntax> {
     pub fn name_designator(&self) -> NameDesignatorSyntax {
@@ -4030,6 +4112,22 @@ impl Valid<NullStatementSyntax> {
 impl Valid<NumericTypeDefinitionSyntax> {
     pub fn range_constraint(&self) -> Valid<RangeConstraintSyntax> {
         Valid::new_unchecked(self.inner().range_constraint().expect("node must be valid"))
+    }
+}
+impl Valid<OpenArrayConstraintSyntax> {
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn open_token(&self) -> SyntaxToken {
+        self.inner().open_token().expect("node must be valid")
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+    pub fn array_element_constraint(&self) -> Option<Valid<ElementConstraintSyntax>> {
+        self.inner()
+            .array_element_constraint()
+            .map(Valid::new_unchecked)
     }
 }
 impl Valid<OthersChoiceSyntax> {
@@ -4493,8 +4591,8 @@ impl Valid<ParameterSpecificationSyntax> {
     pub fn in_token(&self) -> SyntaxToken {
         self.inner().in_token().expect("node must be valid")
     }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn discrete_range(&self) -> Valid<DiscreteRangeSyntax> {
+        Valid::new_unchecked(self.inner().discrete_range().expect("node must be valid"))
     }
 }
 impl Valid<ParenthesizedConditionSyntax> {
@@ -5355,6 +5453,18 @@ impl Valid<QualifiedExpressionSyntax> {
         )
     }
 }
+impl Valid<QualifiedExpressionAllocatorSyntax> {
+    pub fn new_token(&self) -> SyntaxToken {
+        self.inner().new_token().expect("node must be valid")
+    }
+    pub fn qualified_expression(&self) -> Valid<QualifiedExpressionSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .qualified_expression()
+                .expect("node must be valid"),
+        )
+    }
+}
 impl Valid<RangeConstraintSyntax> {
     pub fn range_token(&self) -> SyntaxToken {
         self.inner().range_token().expect("node must be valid")
@@ -5363,13 +5473,43 @@ impl Valid<RangeConstraintSyntax> {
         Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
     }
 }
-impl Valid<RecordElementDeclarationsSyntax> {
-    pub fn element_declarations(
+impl Valid<RecordConstraintSyntax> {
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn record_constraint_list(&self) -> Valid<RecordConstraintListSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .record_constraint_list()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+}
+impl Valid<RecordConstraintListSyntax> {
+    pub fn record_element_constraints(
         &self,
-    ) -> impl Iterator<Item = Valid<ElementDeclarationSyntax>> + use<'_> {
+    ) -> impl Iterator<Item = Valid<RecordElementConstraintSyntax>> + use<'_> {
         self.inner()
-            .element_declarations()
+            .record_element_constraints()
             .map(Valid::new_unchecked)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.inner().comma_token()
+    }
+}
+impl Valid<RecordElementConstraintSyntax> {
+    pub fn simple_name(&self) -> SyntaxToken {
+        self.inner().simple_name().expect("node must be valid")
+    }
+    pub fn element_constraint(&self) -> Valid<ElementConstraintSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .element_constraint()
+                .expect("node must be valid"),
+        )
     }
 }
 impl Valid<RecordElementListSyntax> {
@@ -5432,9 +5572,11 @@ impl Valid<RecordTypeDefinitionSyntax> {
                 .expect("node must be valid"),
         )
     }
-    pub fn record_element_declarations(&self) -> Option<Valid<RecordElementDeclarationsSyntax>> {
+    pub fn element_declarations(
+        &self,
+    ) -> impl Iterator<Item = Valid<ElementDeclarationSyntax>> + use<'_> {
         self.inner()
-            .record_element_declarations()
+            .element_declarations()
             .map(Valid::new_unchecked)
     }
     pub fn record_type_definition_epilogue(&self) -> Valid<RecordTypeDefinitionEpilogueSyntax> {
@@ -5459,6 +5601,16 @@ impl Valid<RecordTypeDefinitionEpilogueSyntax> {
 impl Valid<RecordTypeDefinitionPreambleSyntax> {
     pub fn record_token(&self) -> SyntaxToken {
         self.inner().record_token().expect("node must be valid")
+    }
+}
+impl Valid<RegularArrayConstraintSyntax> {
+    pub fn index_constraint(&self) -> Valid<IndexConstraintSyntax> {
+        Valid::new_unchecked(self.inner().index_constraint().expect("node must be valid"))
+    }
+    pub fn array_element_constraint(&self) -> Option<Valid<ElementConstraintSyntax>> {
+        self.inner()
+            .array_element_constraint()
+            .map(Valid::new_unchecked)
     }
 }
 impl Valid<RejectClauseSyntax> {
@@ -6594,6 +6746,24 @@ impl Valid<SubtypeIndicationSyntax> {
     }
     pub fn type_mark(&self) -> Valid<NameSyntax> {
         Valid::new_unchecked(self.inner().type_mark().expect("node must be valid"))
+    }
+    pub fn constraint(&self) -> Option<Valid<ConstraintSyntax>> {
+        self.inner().constraint().map(Valid::new_unchecked)
+    }
+}
+impl Valid<SubtypeIndicationAllocatorSyntax> {
+    pub fn new_token(&self) -> SyntaxToken {
+        self.inner().new_token().expect("node must be valid")
+    }
+    pub fn subtype_indication(&self) -> Valid<SubtypeIndicationSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .subtype_indication()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn generic_map_aspect(&self) -> Option<Valid<GenericMapAspectSyntax>> {
+        self.inner().generic_map_aspect().map(Valid::new_unchecked)
     }
 }
 #[derive(Debug, Clone)]

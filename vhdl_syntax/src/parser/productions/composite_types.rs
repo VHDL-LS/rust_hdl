@@ -43,14 +43,12 @@ impl Parser {
                 p.expect_kw(Kw::Record);
             });
 
-            p.node(RecordElementDeclarations, |p| {
-                if p.standard() < VHDL2019 {
-                    p.element_declaration();
-                }
-                while p.next_is(Identifier) {
-                    p.element_declaration();
-                }
-            });
+            if p.standard() < VHDL2019 {
+                p.element_declaration();
+            }
+            while p.next_is(Identifier) {
+                p.element_declaration();
+            }
 
             p.node(RecordTypeDefinitionEpilogue, |p| {
                 p.expect_tokens([Keyword(Kw::End), Keyword(Kw::Record)]);
@@ -78,7 +76,7 @@ impl Parser {
     pub(crate) fn index_constraint(&mut self) {
         self.node(IndexConstraint, |p| {
             p.expect_token(LeftPar);
-            p.separated_list(ExpressionList, Parser::expression, Comma);
+            p.separated_list(DiscreteRangeList, Parser::discrete_range, Comma);
             p.expect_token(RightPar);
         });
     }
@@ -200,5 +198,13 @@ end record;",
             "type r is record end record;",
             Parser::type_declaration
         );
+    }
+
+    #[test]
+    fn array_type_declaration_with_constrained_index() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::type_declaration,
+            "type t is array (natural range 0 to 3) of bit;"
+        ));
     }
 }

@@ -1,0 +1,37 @@
+---
+source: vhdl_syntax/src/parser/productions/subtype.rs
+expression: "to_test_text_2019(Parser::subtype_indication, \"arr(f(1))(7 downto 0)\")"
+---
+SubtypeIndication
+  Name
+    NameDesignatorPrefix
+      Identifier 'arr'
+  RegularArrayConstraint
+    IndexConstraint
+      LeftPar
+      DiscreteRangeList
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'f'
+            ParenthesizedName
+              LeftPar
+              AssociationList
+                AssociationElement
+                  ActualPart
+                    ActualPartExpression
+                      LiteralExpression
+                        AbstractLiteral '1'
+              RightPar
+      RightPar
+    RegularArrayConstraint
+      IndexConstraint
+        LeftPar
+        DiscreteRangeList
+          BinaryExpression
+            LiteralExpression
+              AbstractLiteral '7'
+            Keyword(Downto)
+            LiteralExpression
+              AbstractLiteral '0'
+        RightPar

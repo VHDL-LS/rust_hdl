@@ -4,7 +4,7 @@
 //
 // Copyright (c)  2025, Lukas Scheller lukasscheller@icloud.com
 
-use crate::parser::marker::CompletedMarker;
+use crate::parser::marker::{CompletedMarker, Precede};
 use crate::parser::Parser;
 use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
@@ -147,6 +147,29 @@ impl Parser {
             p.subtype_indication();
             p.expect_token(SemiColon);
         })
+    }
+
+    pub(crate) fn discrete_range(&mut self) {
+        // LRM 5.3.2.1: a subtype indication used as a discrete range
+        // shall not contain a resolution indication.
+        if !self.next_is_one_of([Identifier, StringLiteral, CharacterLiteral, LtLt]) {
+            self.expression();
+            return;
+        }
+        let name = self.callable_name();
+        self.continue_discrete_range_after_name(name);
+    }
+
+    /// Finish a discrete range whose leading name has already been parsed.
+    pub(crate) fn continue_discrete_range_after_name(&mut self, name: CompletedMarker) {
+        if self.next_is(Keyword(Kw::Range)) {
+            let subtype = name.precede(self, SubtypeIndication);
+            self.range_constraint();
+            subtype.complete(self);
+        } else {
+            let primary = self.continue_primary_after_name(name);
+            self.expression_from_primary(primary);
+        }
     }
 }
 

@@ -327,7 +327,13 @@ impl Parser {
                 ) {
                     let resolution = name.precede(p, NameResolutionIndication).complete(p);
                     let subtype = resolution.precede(p, SubtypeIndication);
-                    p.name(); // type_mark
+                    p.type_mark();
+                    p.opt_constraint();
+                    let subtype = subtype.complete(p);
+                    subtype.precede(p, ActualPartSubtypeIndication).complete(p);
+                } else if matches!(p.peek_token(), Keyword(Kw::Range)) {
+                    let subtype = name.precede(p, SubtypeIndication);
+                    p.opt_constraint();
                     let subtype = subtype.complete(p);
                     subtype.precede(p, ActualPartSubtypeIndication).complete(p);
                 } else {
@@ -431,10 +437,6 @@ mod tests {
 
     #[test]
     fn actual_part_subtype_with_range_constraint() {
-        // `integer range 0 to 7` — bare type_mark with a range constraint.
-        // `name()` greedily consumes the trailing range, so this is
-        // broadened into an `ActualPartExpression` whose `Name` carries a
-        // `RangeConstraint` tail; analysis recognizes the subtype shape.
         insta::assert_snapshot!(to_test_text(Parser::actual_part, "integer range 0 to 7"));
     }
 

@@ -2,23 +2,21 @@
 source: vhdl_syntax/src/parser/productions/expression.rs
 expression: "expr_to_test_text(\"new integer_vector(foo'range)\")"
 ---
-Allocator
+SubtypeIndicationAllocator
   Keyword(New)
-  NameExpression
+  SubtypeIndication
     Name
       NameDesignatorPrefix
         Identifier 'integer_vector'
-      ParenthesizedName
+    RegularArrayConstraint
+      IndexConstraint
         LeftPar
-        AssociationList
-          AssociationElement
-            ActualPart
-              ActualPartExpression
-                NameExpression
-                  Name
-                    NameDesignatorPrefix
-                      Identifier 'foo'
-                    AttributeName
-                      Tick
-                      Keyword(Range)
+        DiscreteRangeList
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'foo'
+              AttributeName
+                Tick
+                Keyword(Range)
         RightPar

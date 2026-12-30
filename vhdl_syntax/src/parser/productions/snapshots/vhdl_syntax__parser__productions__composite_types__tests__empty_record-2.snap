@@ -19,4 +19,4 @@ FullTypeDeclaration
   SemiColon
 
 == diagnostics ==
-1:17 expected RecordElementDeclarations
+1:17 expected ElementDeclaration

@@ -250,4 +250,68 @@ mod tests {
             "shared variable v : bit := a when b else c;"
         ));
     }
+
+    #[test]
+    fn resolved_variable_declaration_with_generic_map() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "shared variable v : resolved t generic map (a => 1);"
+        ));
+    }
+
+    #[test]
+    fn resolved_variable_declaration_with_generic_map_in_type_mark() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "variable v : resolved f generic map (t => integer) (x)'subtype;"
+        ));
+    }
+
+    #[test]
+    fn resolved_variable_declaration_with_parameter_map_in_type_mark() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "variable v : resolved f parameter map (x)'subtype;"
+        ));
+    }
+
+    #[test]
+    fn resolved_variable_declaration_with_generic_and_parameter_map_in_type_mark() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "variable v : resolved f generic map (t => integer) parameter map (x)'subtype;"
+        ));
+    }
+
+    #[test]
+    fn variable_declaration_with_generic_map_in_type_mark() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "variable v : f generic map (t => integer) (x)'subtype;"
+        ));
+    }
+
+    #[test]
+    fn resolved_variable_declaration_with_constrained_index_attribute() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "variable v : resolved a'index(1) range 0 to 3;"
+        ));
+    }
+
+    #[test]
+    fn resolved_variable_declaration_with_uppercase_index_attribute() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "variable v : resolved a'INDEX(1) range 0 to 3;"
+        ));
+    }
+
+    #[test]
+    fn resolved_variable_declaration_with_call_as_first_index() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::variable_declaration,
+            "variable v : resolved arr(f(1), 0 to 3);"
+        ));
+    }
 }

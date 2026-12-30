@@ -1,24 +1,7 @@
 # Subtype Indication
 
-The constraint that the LRM permits after an arbitrary `Name` (`TypeMark` is just an alias for a name) can be indistinguishable from a `ParenthesizedName`.
-Therefore, the `Constraint` was merged into the name.
-The `RangeConstraint` is the only constraint that can still be parsed unambiguously, since it is introduced by the `range` keyword, so it was attached to the `Name` as a trailing element.
-Every other constraint is parenthesized and is therefore already covered by a name tail.
-
-```diff
-SubtypeIndication =
-   ResolutionIndication?
-   TypeMark
--  Constraint?
-```
-
-Those other constraints are completely absorbed by the name and were removed:
-
-```diff
-- ArrayConstraint
-- ArrayElementConstraint
-- Constraint
-- ElementConstraint
-- RecordConstraint
-- RecordElementConstraint
-```
+A `SubtypeIndication` is grammatically identical to the LRM.
+However, certain constraints may be part of the previous `TypeMark` (which is an alias for a `Name`), rather than being part of the `Constraint`. These cases are left to analysis. Examples:
+- In an association list, `foo(7 downto 0)` can be a subtype or a slice and is part of the name.
+- In a discrete range, a simple name such as `integer` can be a type or an object, and is also part of the name.
+- In `arr(foo(bar))`, `foo(bar)` can be a record element constraint, or a call that returns a range. It is parsed as record element constraint.

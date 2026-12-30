@@ -1,0 +1,27 @@
+---
+source: vhdl_syntax/src/parser/productions/subtype.rs
+expression: "to_test_text(Parser::subtype_indication, \"resolved arr(open)(3 downto 0)\")"
+---
+SubtypeIndication
+  NameResolutionIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'resolved'
+  Name
+    NameDesignatorPrefix
+      Identifier 'arr'
+  OpenArrayConstraint
+    LeftPar
+    Keyword(Open)
+    RightPar
+    RegularArrayConstraint
+      IndexConstraint
+        LeftPar
+        DiscreteRangeList
+          BinaryExpression
+            LiteralExpression
+              AbstractLiteral '3'
+            Keyword(Downto)
+            LiteralExpression
+              AbstractLiteral '0'
+        RightPar

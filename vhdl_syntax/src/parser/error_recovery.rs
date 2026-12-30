@@ -260,7 +260,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::RecordResolution
         | NodeKind::RecordResolutionElementResolution
         | NodeKind::SensitivityList
-        | NodeKind::ExpressionList
+        | NodeKind::DiscreteRangeList
         | NodeKind::EnumerationList
         | NodeKind::ElementAssociationList => &[RightPar],
         NodeKind::ArchitectureBody
@@ -294,7 +294,6 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::IfGenerateElse
         | NodeKind::IfStatementElse
         | NodeKind::ModeViewElementDefinition
-        | NodeKind::RecordElementDeclarations
         | NodeKind::SecondaryUnitDeclaration
         | NodeKind::UnitDeclarations => &[Keyword(Kw::End)],
         NodeKind::EntitySpecification => &[Keyword(Kw::Is)],
@@ -821,7 +820,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
             Keyword(Kw::View),
             SemiColon,
         ],
-        NodeKind::ExpressionChoice | NodeKind::OthersChoice => &[
+        NodeKind::DiscreteRangeChoice | NodeKind::OthersChoice => &[
             AbstractLiteral,
             Bar,
             BitStringLiteral,
@@ -1117,7 +1116,8 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
             RightArrow,
             StringLiteral,
         ],
-        NodeKind::Allocator
+        NodeKind::SubtypeIndicationAllocator
+        | NodeKind::QualifiedExpressionAllocator
         | NodeKind::AttributeName
         | NodeKind::BinaryExpression
         | NodeKind::LiteralExpression

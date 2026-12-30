@@ -1,0 +1,25 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text(Parser::sequential_statement, \"x := new integer range 0 to 3;\")"
+---
+SimpleVariableAssignment
+  NameTarget
+    Name
+      NameDesignatorPrefix
+        Identifier 'x'
+  ColonEq
+  SubtypeIndicationAllocator
+    Keyword(New)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'integer'
+      RangeConstraint
+        Keyword(Range)
+        BinaryExpression
+          LiteralExpression
+            AbstractLiteral '0'
+          Keyword(To)
+          LiteralExpression
+            AbstractLiteral '3'
+  SemiColon

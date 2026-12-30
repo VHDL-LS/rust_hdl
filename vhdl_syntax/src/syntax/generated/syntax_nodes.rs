@@ -267,7 +267,8 @@ impl AstNode for ActualPartExpressionSyntax {
                 NodeKind::UnaryExpression,
                 NodeKind::BinaryExpression,
                 NodeKind::ParenthesizedExpressionOrAggregate,
-                NodeKind::Allocator,
+                NodeKind::SubtypeIndicationAllocator,
+                NodeKind::QualifiedExpressionAllocator,
                 NodeKind::NameExpression,
                 NodeKind::QualifiedExpression,
                 NodeKind::WhenElseExpression,
@@ -374,7 +375,8 @@ impl AstNode for AfterClauseSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -685,53 +687,41 @@ impl AllSensitivityListSyntax {
     }
 }
 #[derive(Debug, Clone)]
-pub struct AllocatorSyntax(pub(crate) SyntaxNode);
+pub enum AllocatorSyntax {
+    SubtypeIndicationAllocator(SubtypeIndicationAllocatorSyntax),
+    QualifiedExpressionAllocator(QualifiedExpressionAllocatorSyntax),
+}
 impl AstNode for AllocatorSyntax {
-    const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::Allocator,
-        items: &[
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "new",
-                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::New)),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "expression",
-                kind: LayoutItemKind::NodeChoice(&[
-                    NodeKind::LiteralExpression,
-                    NodeKind::PhysicalLiteralExpression,
-                    NodeKind::UnaryExpression,
-                    NodeKind::BinaryExpression,
-                    NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
-                    NodeKind::NameExpression,
-                    NodeKind::QualifiedExpression,
-                ]),
-            },
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::SubtypeIndicationAllocator,
+            NodeKind::QualifiedExpressionAllocator,
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
-        AllocatorSyntax(node)
+        if SubtypeIndicationAllocatorSyntax::can_cast(&node) {
+            return AllocatorSyntax::SubtypeIndicationAllocator(
+                SubtypeIndicationAllocatorSyntax::cast_unchecked(node),
+            );
+        }
+        if QualifiedExpressionAllocatorSyntax::can_cast(&node) {
+            return AllocatorSyntax::QualifiedExpressionAllocator(
+                QualifiedExpressionAllocatorSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
     }
 }
 impl Deref for AllocatorSyntax {
     type Target = SyntaxNode;
     fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-impl AllocatorSyntax {
-    pub fn new_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Keyword(Kw::New))
-            .nth(0)
-    }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+        match self {
+            AllocatorSyntax::SubtypeIndicationAllocator(inner) => inner.deref(),
+            AllocatorSyntax::QualifiedExpressionAllocator(inner) => inner.deref(),
+        }
     }
 }
 #[derive(Debug, Clone)]
@@ -1059,6 +1049,44 @@ impl ArchitectureStatementPartSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub enum ArrayConstraintSyntax {
+    RegularArrayConstraint(RegularArrayConstraintSyntax),
+    OpenArrayConstraint(OpenArrayConstraintSyntax),
+}
+impl AstNode for ArrayConstraintSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::RegularArrayConstraint,
+            NodeKind::OpenArrayConstraint,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if RegularArrayConstraintSyntax::can_cast(&node) {
+            return ArrayConstraintSyntax::RegularArrayConstraint(
+                RegularArrayConstraintSyntax::cast_unchecked(node),
+            );
+        }
+        if OpenArrayConstraintSyntax::can_cast(&node) {
+            return ArrayConstraintSyntax::OpenArrayConstraint(
+                OpenArrayConstraintSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ArrayConstraintSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ArrayConstraintSyntax::RegularArrayConstraint(inner) => inner.deref(),
+            ArrayConstraintSyntax::OpenArrayConstraint(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct ArrayIncompleteTypeDefinitionSyntax(pub(crate) SyntaxNode);
 impl AstNode for ArrayIncompleteTypeDefinitionSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -1156,19 +1184,21 @@ impl ArrayIncompleteTypeDefinitionSyntax {
 #[derive(Debug, Clone)]
 pub enum ArrayIndexIncompleteTypeSyntax {
     IndexSubtypeDefinition(IndexSubtypeDefinitionSyntax),
-    Expression(ExpressionSyntax),
+    DiscreteRange(DiscreteRangeSyntax),
     UnspecifiedTypeIndication(UnspecifiedTypeIndicationSyntax),
 }
 impl AstNode for ArrayIndexIncompleteTypeSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
         options: &[
             NodeKind::IndexSubtypeDefinition,
+            NodeKind::SubtypeIndication,
             NodeKind::LiteralExpression,
             NodeKind::PhysicalLiteralExpression,
             NodeKind::UnaryExpression,
             NodeKind::BinaryExpression,
             NodeKind::ParenthesizedExpressionOrAggregate,
-            NodeKind::Allocator,
+            NodeKind::SubtypeIndicationAllocator,
+            NodeKind::QualifiedExpressionAllocator,
             NodeKind::NameExpression,
             NodeKind::QualifiedExpression,
             NodeKind::UnspecifiedTypeIndication,
@@ -1180,10 +1210,10 @@ impl AstNode for ArrayIndexIncompleteTypeSyntax {
                 IndexSubtypeDefinitionSyntax::cast_unchecked(node),
             );
         }
-        if ExpressionSyntax::can_cast(&node) {
-            return ArrayIndexIncompleteTypeSyntax::Expression(ExpressionSyntax::cast_unchecked(
-                node,
-            ));
+        if DiscreteRangeSyntax::can_cast(&node) {
+            return ArrayIndexIncompleteTypeSyntax::DiscreteRange(
+                DiscreteRangeSyntax::cast_unchecked(node),
+            );
         }
         if UnspecifiedTypeIndicationSyntax::can_cast(&node) {
             return ArrayIndexIncompleteTypeSyntax::UnspecifiedTypeIndication(
@@ -1201,7 +1231,7 @@ impl Deref for ArrayIndexIncompleteTypeSyntax {
     fn deref(&self) -> &Self::Target {
         match self {
             ArrayIndexIncompleteTypeSyntax::IndexSubtypeDefinition(inner) => inner.deref(),
-            ArrayIndexIncompleteTypeSyntax::Expression(inner) => inner.deref(),
+            ArrayIndexIncompleteTypeSyntax::DiscreteRange(inner) => inner.deref(),
             ArrayIndexIncompleteTypeSyntax::UnspecifiedTypeIndication(inner) => inner.deref(),
         }
     }
@@ -1217,12 +1247,14 @@ impl AstNode for ArrayIndexIncompleteTypeListSyntax {
             name: "array_index_incomplete_types",
             kind: LayoutItemKind::NodeChoice(&[
                 NodeKind::IndexSubtypeDefinition,
+                NodeKind::SubtypeIndication,
                 NodeKind::LiteralExpression,
                 NodeKind::PhysicalLiteralExpression,
                 NodeKind::UnaryExpression,
                 NodeKind::BinaryExpression,
                 NodeKind::ParenthesizedExpressionOrAggregate,
-                NodeKind::Allocator,
+                NodeKind::SubtypeIndicationAllocator,
+                NodeKind::QualifiedExpressionAllocator,
                 NodeKind::NameExpression,
                 NodeKind::QualifiedExpression,
                 NodeKind::UnspecifiedTypeIndication,
@@ -1396,7 +1428,8 @@ impl AstNode for AssertionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -1785,7 +1818,8 @@ impl AstNode for AttributeSpecificationSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::WhenElseExpression,
@@ -1869,7 +1903,8 @@ impl AstNode for BinaryExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -1925,7 +1960,8 @@ impl AstNode for BinaryExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -3067,7 +3103,8 @@ impl AstNode for CaseGeneratePreambleSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -3443,7 +3480,8 @@ impl AstNode for CaseStatementPreambleSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -3494,16 +3532,18 @@ impl CaseStatementPreambleSyntax {
 }
 #[derive(Debug, Clone)]
 pub enum ChoiceSyntax {
-    ExpressionChoice(ExpressionChoiceSyntax),
+    DiscreteRangeChoice(DiscreteRangeChoiceSyntax),
     OthersChoice(OthersChoiceSyntax),
 }
 impl AstNode for ChoiceSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
-        options: &[NodeKind::ExpressionChoice, NodeKind::OthersChoice],
+        options: &[NodeKind::DiscreteRangeChoice, NodeKind::OthersChoice],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
-        if ExpressionChoiceSyntax::can_cast(&node) {
-            return ChoiceSyntax::ExpressionChoice(ExpressionChoiceSyntax::cast_unchecked(node));
+        if DiscreteRangeChoiceSyntax::can_cast(&node) {
+            return ChoiceSyntax::DiscreteRangeChoice(DiscreteRangeChoiceSyntax::cast_unchecked(
+                node,
+            ));
         }
         if OthersChoiceSyntax::can_cast(&node) {
             return ChoiceSyntax::OthersChoice(OthersChoiceSyntax::cast_unchecked(node));
@@ -3518,7 +3558,7 @@ impl Deref for ChoiceSyntax {
     type Target = SyntaxNode;
     fn deref(&self) -> &Self::Target {
         match self {
-            ChoiceSyntax::ExpressionChoice(inner) => inner.deref(),
+            ChoiceSyntax::DiscreteRangeChoice(inner) => inner.deref(),
             ChoiceSyntax::OthersChoice(inner) => inner.deref(),
         }
     }
@@ -3532,7 +3572,10 @@ impl AstNode for ChoicesSyntax {
             optional: true,
             repeated: true,
             name: "choices",
-            kind: LayoutItemKind::NodeChoice(&[NodeKind::ExpressionChoice, NodeKind::OthersChoice]),
+            kind: LayoutItemKind::NodeChoice(&[
+                NodeKind::DiscreteRangeChoice,
+                NodeKind::OthersChoice,
+            ]),
         },
         separator: &LayoutItem {
             optional: true,
@@ -4826,7 +4869,8 @@ impl AstNode for ConditionClauseSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -4867,7 +4911,8 @@ impl AstNode for ConditionalExpressionSyntax {
             NodeKind::UnaryExpression,
             NodeKind::BinaryExpression,
             NodeKind::ParenthesizedExpressionOrAggregate,
-            NodeKind::Allocator,
+            NodeKind::SubtypeIndicationAllocator,
+            NodeKind::QualifiedExpressionAllocator,
             NodeKind::NameExpression,
             NodeKind::QualifiedExpression,
             NodeKind::WhenElseExpression,
@@ -4910,7 +4955,8 @@ impl AstNode for ConditionalOrUnaffectedExpressionSyntax {
             NodeKind::UnaryExpression,
             NodeKind::BinaryExpression,
             NodeKind::ParenthesizedExpressionOrAggregate,
-            NodeKind::Allocator,
+            NodeKind::SubtypeIndicationAllocator,
+            NodeKind::QualifiedExpressionAllocator,
             NodeKind::NameExpression,
             NodeKind::QualifiedExpression,
             NodeKind::UnaffectedExpression,
@@ -5642,6 +5688,49 @@ impl ConstrainedArrayDefinitionSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub enum ConstraintSyntax {
+    RangeConstraint(RangeConstraintSyntax),
+    ArrayConstraint(ArrayConstraintSyntax),
+    RecordConstraint(RecordConstraintSyntax),
+}
+impl AstNode for ConstraintSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::RangeConstraint,
+            NodeKind::RegularArrayConstraint,
+            NodeKind::OpenArrayConstraint,
+            NodeKind::RecordConstraint,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if RangeConstraintSyntax::can_cast(&node) {
+            return ConstraintSyntax::RangeConstraint(RangeConstraintSyntax::cast_unchecked(node));
+        }
+        if ArrayConstraintSyntax::can_cast(&node) {
+            return ConstraintSyntax::ArrayConstraint(ArrayConstraintSyntax::cast_unchecked(node));
+        }
+        if RecordConstraintSyntax::can_cast(&node) {
+            return ConstraintSyntax::RecordConstraint(RecordConstraintSyntax::cast_unchecked(
+                node,
+            ));
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ConstraintSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ConstraintSyntax::RangeConstraint(inner) => inner.deref(),
+            ConstraintSyntax::ArrayConstraint(inner) => inner.deref(),
+            ConstraintSyntax::RecordConstraint(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct ContextClauseSyntax(pub(crate) SyntaxNode);
 impl AstNode for ContextClauseSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -6161,7 +6250,8 @@ impl AstNode for DisconnectionSpecificationSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -6270,6 +6360,140 @@ impl DiscreteIncompleteTypeDefinitionSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub enum DiscreteRangeSyntax {
+    SubtypeIndication(SubtypeIndicationSyntax),
+    Expression(ExpressionSyntax),
+}
+impl AstNode for DiscreteRangeSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::SubtypeIndication,
+            NodeKind::LiteralExpression,
+            NodeKind::PhysicalLiteralExpression,
+            NodeKind::UnaryExpression,
+            NodeKind::BinaryExpression,
+            NodeKind::ParenthesizedExpressionOrAggregate,
+            NodeKind::SubtypeIndicationAllocator,
+            NodeKind::QualifiedExpressionAllocator,
+            NodeKind::NameExpression,
+            NodeKind::QualifiedExpression,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if SubtypeIndicationSyntax::can_cast(&node) {
+            return DiscreteRangeSyntax::SubtypeIndication(
+                SubtypeIndicationSyntax::cast_unchecked(node),
+            );
+        }
+        if ExpressionSyntax::can_cast(&node) {
+            return DiscreteRangeSyntax::Expression(ExpressionSyntax::cast_unchecked(node));
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for DiscreteRangeSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            DiscreteRangeSyntax::SubtypeIndication(inner) => inner.deref(),
+            DiscreteRangeSyntax::Expression(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct DiscreteRangeChoiceSyntax(pub(crate) SyntaxNode);
+impl AstNode for DiscreteRangeChoiceSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::DiscreteRangeChoice,
+        items: &[LayoutItem {
+            optional: false,
+            repeated: false,
+            name: "discrete_range",
+            kind: LayoutItemKind::NodeChoice(&[
+                NodeKind::SubtypeIndication,
+                NodeKind::LiteralExpression,
+                NodeKind::PhysicalLiteralExpression,
+                NodeKind::UnaryExpression,
+                NodeKind::BinaryExpression,
+                NodeKind::ParenthesizedExpressionOrAggregate,
+                NodeKind::SubtypeIndicationAllocator,
+                NodeKind::QualifiedExpressionAllocator,
+                NodeKind::NameExpression,
+                NodeKind::QualifiedExpression,
+            ]),
+        }],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        DiscreteRangeChoiceSyntax(node)
+    }
+}
+impl Deref for DiscreteRangeChoiceSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl DiscreteRangeChoiceSyntax {
+    pub fn discrete_range(&self) -> Option<DiscreteRangeSyntax> {
+        self.0
+            .children()
+            .filter_map(DiscreteRangeSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct DiscreteRangeListSyntax(pub(crate) SyntaxNode);
+impl AstNode for DiscreteRangeListSyntax {
+    const META: &'static Layout = &Layout::List(List {
+        kind: NodeKind::DiscreteRangeList,
+        element: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "discrete_ranges",
+            kind: LayoutItemKind::NodeChoice(&[
+                NodeKind::SubtypeIndication,
+                NodeKind::LiteralExpression,
+                NodeKind::PhysicalLiteralExpression,
+                NodeKind::UnaryExpression,
+                NodeKind::BinaryExpression,
+                NodeKind::ParenthesizedExpressionOrAggregate,
+                NodeKind::SubtypeIndicationAllocator,
+                NodeKind::QualifiedExpressionAllocator,
+                NodeKind::NameExpression,
+                NodeKind::QualifiedExpression,
+            ]),
+        },
+        separator: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "comma",
+            kind: LayoutItemKind::Token(TokenKind::Comma),
+        },
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        DiscreteRangeListSyntax(node)
+    }
+}
+impl Deref for DiscreteRangeListSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl DiscreteRangeListSyntax {
+    pub fn discrete_ranges(&self) -> impl Iterator<Item = DiscreteRangeSyntax> + use<'_> {
+        self.0.children().filter_map(DiscreteRangeSyntax::cast)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Comma)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct ElementArrayModeViewIndicationSyntax(pub(crate) SyntaxNode);
 impl AstNode for ElementArrayModeViewIndicationSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -6356,7 +6580,8 @@ impl AstNode for ElementAssociationSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::WhenElseExpression,
@@ -6465,6 +6690,45 @@ impl ElementChoicesSyntax {
             .tokens()
             .filter(|token| token.kind() == TokenKind::RightArrow)
             .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub enum ElementConstraintSyntax {
+    ArrayConstraint(ArrayConstraintSyntax),
+    RecordConstraint(RecordConstraintSyntax),
+}
+impl AstNode for ElementConstraintSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::RegularArrayConstraint,
+            NodeKind::OpenArrayConstraint,
+            NodeKind::RecordConstraint,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if ArrayConstraintSyntax::can_cast(&node) {
+            return ElementConstraintSyntax::ArrayConstraint(
+                ArrayConstraintSyntax::cast_unchecked(node),
+            );
+        }
+        if RecordConstraintSyntax::can_cast(&node) {
+            return ElementConstraintSyntax::RecordConstraint(
+                RecordConstraintSyntax::cast_unchecked(node),
+            );
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for ElementConstraintSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            ElementConstraintSyntax::ArrayConstraint(inner) => inner.deref(),
+            ElementConstraintSyntax::RecordConstraint(inner) => inner.deref(),
+        }
     }
 }
 #[derive(Debug, Clone)]
@@ -6783,7 +7047,8 @@ impl AstNode for ElseExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -6833,7 +7098,8 @@ impl AstNode for ElseExpressionOrUnaffectedSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::UnaffectedExpression,
@@ -6931,7 +7197,8 @@ impl AstNode for ElseWhenExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -6952,7 +7219,8 @@ impl AstNode for ElseWhenExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -7011,7 +7279,8 @@ impl AstNode for ElseWhenExpressionOrUnaffectedSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::UnaffectedExpression,
@@ -7089,7 +7358,8 @@ impl AstNode for ElseWhenWaveformSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -8609,7 +8879,8 @@ impl AstNode for ExpressionSyntax {
             NodeKind::UnaryExpression,
             NodeKind::BinaryExpression,
             NodeKind::ParenthesizedExpressionOrAggregate,
-            NodeKind::Allocator,
+            NodeKind::SubtypeIndicationAllocator,
+            NodeKind::QualifiedExpressionAllocator,
             NodeKind::NameExpression,
             NodeKind::QualifiedExpression,
         ],
@@ -8671,89 +8942,6 @@ impl Deref for ExpressionSyntax {
     }
 }
 #[derive(Debug, Clone)]
-pub struct ExpressionChoiceSyntax(pub(crate) SyntaxNode);
-impl AstNode for ExpressionChoiceSyntax {
-    const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::ExpressionChoice,
-        items: &[LayoutItem {
-            optional: false,
-            repeated: false,
-            name: "expression",
-            kind: LayoutItemKind::NodeChoice(&[
-                NodeKind::LiteralExpression,
-                NodeKind::PhysicalLiteralExpression,
-                NodeKind::UnaryExpression,
-                NodeKind::BinaryExpression,
-                NodeKind::ParenthesizedExpressionOrAggregate,
-                NodeKind::Allocator,
-                NodeKind::NameExpression,
-                NodeKind::QualifiedExpression,
-            ]),
-        }],
-    });
-    fn cast_unchecked(node: SyntaxNode) -> Self {
-        ExpressionChoiceSyntax(node)
-    }
-}
-impl Deref for ExpressionChoiceSyntax {
-    type Target = SyntaxNode;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-impl ExpressionChoiceSyntax {
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
-    }
-}
-#[derive(Debug, Clone)]
-pub struct ExpressionListSyntax(pub(crate) SyntaxNode);
-impl AstNode for ExpressionListSyntax {
-    const META: &'static Layout = &Layout::List(List {
-        kind: NodeKind::ExpressionList,
-        element: &LayoutItem {
-            optional: true,
-            repeated: true,
-            name: "expressions",
-            kind: LayoutItemKind::NodeChoice(&[
-                NodeKind::LiteralExpression,
-                NodeKind::PhysicalLiteralExpression,
-                NodeKind::UnaryExpression,
-                NodeKind::BinaryExpression,
-                NodeKind::ParenthesizedExpressionOrAggregate,
-                NodeKind::Allocator,
-                NodeKind::NameExpression,
-                NodeKind::QualifiedExpression,
-            ]),
-        },
-        separator: &LayoutItem {
-            optional: true,
-            repeated: true,
-            name: "comma",
-            kind: LayoutItemKind::Token(TokenKind::Comma),
-        },
-    });
-    fn cast_unchecked(node: SyntaxNode) -> Self {
-        ExpressionListSyntax(node)
-    }
-}
-impl Deref for ExpressionListSyntax {
-    type Target = SyntaxNode;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-impl ExpressionListSyntax {
-    pub fn expressions(&self) -> impl Iterator<Item = ExpressionSyntax> + use<'_> {
-        self.0.children().filter_map(ExpressionSyntax::cast)
-    }
-    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Comma)
-    }
-}
-#[derive(Debug, Clone)]
 pub enum ExpressionOrUnaffectedSyntax {
     Expression(ExpressionSyntax),
     UnaffectedExpression(UnaffectedExpressionSyntax),
@@ -8766,7 +8954,8 @@ impl AstNode for ExpressionOrUnaffectedSyntax {
             NodeKind::UnaryExpression,
             NodeKind::BinaryExpression,
             NodeKind::ParenthesizedExpressionOrAggregate,
-            NodeKind::Allocator,
+            NodeKind::SubtypeIndicationAllocator,
+            NodeKind::QualifiedExpressionAllocator,
             NodeKind::NameExpression,
             NodeKind::QualifiedExpression,
             NodeKind::UnaffectedExpression,
@@ -9366,7 +9555,8 @@ impl AstNode for FileOpenInformationSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -9422,7 +9612,8 @@ impl AstNode for FileOpenKindSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -10930,7 +11121,8 @@ impl AstNode for IfGenerateElsifSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -11013,7 +11205,8 @@ impl AstNode for IfGenerateIfSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -11285,7 +11478,8 @@ impl AstNode for IfStatementElsifSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -11433,7 +11627,8 @@ impl AstNode for IfStatementPreambleSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -11718,8 +11913,8 @@ impl AstNode for IndexConstraintSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "expression_list",
-                kind: LayoutItemKind::Node(NodeKind::ExpressionList),
+                name: "discrete_range_list",
+                kind: LayoutItemKind::Node(NodeKind::DiscreteRangeList),
             },
             LayoutItem {
                 optional: false,
@@ -11746,10 +11941,10 @@ impl IndexConstraintSyntax {
             .filter(|token| token.kind() == TokenKind::LeftPar)
             .nth(0)
     }
-    pub fn expression_list(&self) -> Option<ExpressionListSyntax> {
+    pub fn discrete_range_list(&self) -> Option<DiscreteRangeListSyntax> {
         self.0
             .children()
-            .filter_map(ExpressionListSyntax::cast)
+            .filter_map(DiscreteRangeListSyntax::cast)
             .nth(0)
     }
     pub fn right_par_token(&self) -> Option<SyntaxToken> {
@@ -11920,7 +12115,8 @@ impl AstNode for InitialValueSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::WhenElseExpression,
@@ -14341,12 +14537,6 @@ impl AstNode for NameSyntax {
                     NodeKind::ParameterMapAspect,
                 ]),
             },
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "range_constraint",
-                kind: LayoutItemKind::Node(NodeKind::RangeConstraint),
-            },
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
@@ -14365,12 +14555,6 @@ impl NameSyntax {
     }
     pub fn name_tails(&self) -> impl Iterator<Item = NameTailSyntax> + use<'_> {
         self.0.children().filter_map(NameTailSyntax::cast)
-    }
-    pub fn range_constraint(&self) -> Option<RangeConstraintSyntax> {
-        self.0
-            .children()
-            .filter_map(RangeConstraintSyntax::cast)
-            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -14759,6 +14943,78 @@ impl NumericTypeDefinitionSyntax {
         self.0
             .children()
             .filter_map(RangeConstraintSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct OpenArrayConstraintSyntax(pub(crate) SyntaxNode);
+impl AstNode for OpenArrayConstraintSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::OpenArrayConstraint,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "open",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Open)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "array_element_constraint",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::RegularArrayConstraint,
+                    NodeKind::OpenArrayConstraint,
+                    NodeKind::RecordConstraint,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        OpenArrayConstraintSyntax(node)
+    }
+}
+impl Deref for OpenArrayConstraintSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl OpenArrayConstraintSyntax {
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn open_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Open))
+            .nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+    pub fn array_element_constraint(&self) -> Option<ElementConstraintSyntax> {
+        self.0
+            .children()
+            .filter_map(ElementConstraintSyntax::cast)
             .nth(0)
     }
 }
@@ -16141,14 +16397,16 @@ impl AstNode for ParameterSpecificationSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "expression",
+                name: "discrete_range",
                 kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SubtypeIndication,
                     NodeKind::LiteralExpression,
                     NodeKind::PhysicalLiteralExpression,
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -16178,8 +16436,11 @@ impl ParameterSpecificationSyntax {
             .filter(|token| token.kind() == TokenKind::Keyword(Kw::In))
             .nth(0)
     }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    pub fn discrete_range(&self) -> Option<DiscreteRangeSyntax> {
+        self.0
+            .children()
+            .filter_map(DiscreteRangeSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -16204,7 +16465,8 @@ impl AstNode for ParenthesizedConditionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -16324,7 +16586,8 @@ impl AstNode for ParenthesizedExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -18974,6 +19237,50 @@ impl QualifiedExpressionSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct QualifiedExpressionAllocatorSyntax(pub(crate) SyntaxNode);
+impl AstNode for QualifiedExpressionAllocatorSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::QualifiedExpressionAllocator,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "new",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::New)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "qualified_expression",
+                kind: LayoutItemKind::Node(NodeKind::QualifiedExpression),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        QualifiedExpressionAllocatorSyntax(node)
+    }
+}
+impl Deref for QualifiedExpressionAllocatorSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl QualifiedExpressionAllocatorSyntax {
+    pub fn new_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::New))
+            .nth(0)
+    }
+    pub fn qualified_expression(&self) -> Option<QualifiedExpressionSyntax> {
+        self.0
+            .children()
+            .filter_map(QualifiedExpressionSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct RangeConstraintSyntax(pub(crate) SyntaxNode);
 impl AstNode for RangeConstraintSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -18995,7 +19302,8 @@ impl AstNode for RangeConstraintSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -19024,30 +19332,149 @@ impl RangeConstraintSyntax {
     }
 }
 #[derive(Debug, Clone)]
-pub struct RecordElementDeclarationsSyntax(pub(crate) SyntaxNode);
-impl AstNode for RecordElementDeclarationsSyntax {
+pub struct RecordConstraintSyntax(pub(crate) SyntaxNode);
+impl AstNode for RecordConstraintSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::RecordElementDeclarations,
-        items: &[LayoutItem {
-            optional: false,
-            repeated: true,
-            name: "element_declarations",
-            kind: LayoutItemKind::Node(NodeKind::ElementDeclaration),
-        }],
+        kind: NodeKind::RecordConstraint,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "record_constraint_list",
+                kind: LayoutItemKind::Node(NodeKind::RecordConstraintList),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+        ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
-        RecordElementDeclarationsSyntax(node)
+        RecordConstraintSyntax(node)
     }
 }
-impl Deref for RecordElementDeclarationsSyntax {
+impl Deref for RecordConstraintSyntax {
     type Target = SyntaxNode;
     fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
-impl RecordElementDeclarationsSyntax {
-    pub fn element_declarations(&self) -> impl Iterator<Item = ElementDeclarationSyntax> + use<'_> {
-        self.0.children().filter_map(ElementDeclarationSyntax::cast)
+impl RecordConstraintSyntax {
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn record_constraint_list(&self) -> Option<RecordConstraintListSyntax> {
+        self.0
+            .children()
+            .filter_map(RecordConstraintListSyntax::cast)
+            .nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct RecordConstraintListSyntax(pub(crate) SyntaxNode);
+impl AstNode for RecordConstraintListSyntax {
+    const META: &'static Layout = &Layout::List(List {
+        kind: NodeKind::RecordConstraintList,
+        element: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "record_element_constraints",
+            kind: LayoutItemKind::Node(NodeKind::RecordElementConstraint),
+        },
+        separator: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "comma",
+            kind: LayoutItemKind::Token(TokenKind::Comma),
+        },
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        RecordConstraintListSyntax(node)
+    }
+}
+impl Deref for RecordConstraintListSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl RecordConstraintListSyntax {
+    pub fn record_element_constraints(
+        &self,
+    ) -> impl Iterator<Item = RecordElementConstraintSyntax> + use<'_> {
+        self.0
+            .children()
+            .filter_map(RecordElementConstraintSyntax::cast)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Comma)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct RecordElementConstraintSyntax(pub(crate) SyntaxNode);
+impl AstNode for RecordElementConstraintSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::RecordElementConstraint,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "simple_name",
+                kind: LayoutItemKind::Token(TokenKind::Identifier),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "element_constraint",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::RegularArrayConstraint,
+                    NodeKind::OpenArrayConstraint,
+                    NodeKind::RecordConstraint,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        RecordElementConstraintSyntax(node)
+    }
+}
+impl Deref for RecordElementConstraintSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl RecordElementConstraintSyntax {
+    pub fn simple_name(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Identifier)
+            .nth(0)
+    }
+    pub fn element_constraint(&self) -> Option<ElementConstraintSyntax> {
+        self.0
+            .children()
+            .filter_map(ElementConstraintSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -19276,9 +19703,9 @@ impl AstNode for RecordTypeDefinitionSyntax {
             },
             LayoutItem {
                 optional: true,
-                repeated: false,
-                name: "record_element_declarations",
-                kind: LayoutItemKind::Node(NodeKind::RecordElementDeclarations),
+                repeated: true,
+                name: "element_declarations",
+                kind: LayoutItemKind::Node(NodeKind::ElementDeclaration),
             },
             LayoutItem {
                 optional: false,
@@ -19305,11 +19732,8 @@ impl RecordTypeDefinitionSyntax {
             .filter_map(RecordTypeDefinitionPreambleSyntax::cast)
             .nth(0)
     }
-    pub fn record_element_declarations(&self) -> Option<RecordElementDeclarationsSyntax> {
-        self.0
-            .children()
-            .filter_map(RecordElementDeclarationsSyntax::cast)
-            .nth(0)
+    pub fn element_declarations(&self) -> impl Iterator<Item = ElementDeclarationSyntax> + use<'_> {
+        self.0.children().filter_map(ElementDeclarationSyntax::cast)
     }
     pub fn record_type_definition_epilogue(&self) -> Option<RecordTypeDefinitionEpilogueSyntax> {
         self.0
@@ -19405,6 +19829,54 @@ impl RecordTypeDefinitionPreambleSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct RegularArrayConstraintSyntax(pub(crate) SyntaxNode);
+impl AstNode for RegularArrayConstraintSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::RegularArrayConstraint,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "index_constraint",
+                kind: LayoutItemKind::Node(NodeKind::IndexConstraint),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "array_element_constraint",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::RegularArrayConstraint,
+                    NodeKind::OpenArrayConstraint,
+                    NodeKind::RecordConstraint,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        RegularArrayConstraintSyntax(node)
+    }
+}
+impl Deref for RegularArrayConstraintSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl RegularArrayConstraintSyntax {
+    pub fn index_constraint(&self) -> Option<IndexConstraintSyntax> {
+        self.0
+            .children()
+            .filter_map(IndexConstraintSyntax::cast)
+            .nth(0)
+    }
+    pub fn array_element_constraint(&self) -> Option<ElementConstraintSyntax> {
+        self.0
+            .children()
+            .filter_map(ElementConstraintSyntax::cast)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct RejectClauseSyntax(pub(crate) SyntaxNode);
 impl AstNode for RejectClauseSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -19426,7 +19898,8 @@ impl AstNode for RejectClauseSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -19517,7 +19990,8 @@ impl AstNode for ReportClauseSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -19573,7 +20047,8 @@ impl AstNode for ReportStatementSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -20050,7 +20525,8 @@ impl AstNode for SelectedAssignmentPreambleSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -20118,7 +20594,8 @@ impl AstNode for SelectedExpressionItemSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -21290,7 +21767,8 @@ impl AstNode for SeverityClauseSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -21816,7 +22294,8 @@ impl AstNode for SimpleForceAssignmentSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::UnaffectedExpression,
@@ -22124,7 +22603,8 @@ impl AstNode for SimpleVariableAssignmentSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::UnaffectedExpression,
@@ -23289,6 +23769,17 @@ impl AstNode for SubtypeIndicationSyntax {
                 name: "type_mark",
                 kind: LayoutItemKind::Node(NodeKind::Name),
             },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "constraint",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::RangeConstraint,
+                    NodeKind::RegularArrayConstraint,
+                    NodeKind::OpenArrayConstraint,
+                    NodeKind::RecordConstraint,
+                ]),
+            },
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
@@ -23310,6 +23801,65 @@ impl SubtypeIndicationSyntax {
     }
     pub fn type_mark(&self) -> Option<NameSyntax> {
         self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+    pub fn constraint(&self) -> Option<ConstraintSyntax> {
+        self.0.children().filter_map(ConstraintSyntax::cast).nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct SubtypeIndicationAllocatorSyntax(pub(crate) SyntaxNode);
+impl AstNode for SubtypeIndicationAllocatorSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::SubtypeIndicationAllocator,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "new",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::New)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "subtype_indication",
+                kind: LayoutItemKind::Node(NodeKind::SubtypeIndication),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "generic_map_aspect",
+                kind: LayoutItemKind::Node(NodeKind::GenericMapAspect),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        SubtypeIndicationAllocatorSyntax(node)
+    }
+}
+impl Deref for SubtypeIndicationAllocatorSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl SubtypeIndicationAllocatorSyntax {
+    pub fn new_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::New))
+            .nth(0)
+    }
+    pub fn subtype_indication(&self) -> Option<SubtypeIndicationSyntax> {
+        self.0
+            .children()
+            .filter_map(SubtypeIndicationSyntax::cast)
+            .nth(0)
+    }
+    pub fn generic_map_aspect(&self) -> Option<GenericMapAspectSyntax> {
+        self.0
+            .children()
+            .filter_map(GenericMapAspectSyntax::cast)
+            .nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -23391,7 +23941,8 @@ impl AstNode for TimeoutClauseSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -23694,7 +24245,8 @@ impl AstNode for UnaryExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -24160,7 +24712,8 @@ impl AstNode for ValueReturnStatementSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::UnaffectedExpression,
@@ -24642,7 +25195,8 @@ impl AstNode for WaveformElementSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -24733,7 +25287,8 @@ impl AstNode for WhenClauseSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -24889,7 +25444,8 @@ impl AstNode for WhenExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -24910,7 +25466,8 @@ impl AstNode for WhenExpressionSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -24957,7 +25514,8 @@ impl AstNode for WhenExpressionOrUnaffectedSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                     NodeKind::UnaffectedExpression,
@@ -25023,7 +25581,8 @@ impl AstNode for WhenWaveformSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),
@@ -25076,7 +25635,8 @@ impl AstNode for WhileSchemeSyntax {
                     NodeKind::UnaryExpression,
                     NodeKind::BinaryExpression,
                     NodeKind::ParenthesizedExpressionOrAggregate,
-                    NodeKind::Allocator,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
                     NodeKind::NameExpression,
                     NodeKind::QualifiedExpression,
                 ]),

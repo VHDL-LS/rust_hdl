@@ -514,7 +514,7 @@ impl Parser {
         self.node(ParameterSpecification, |p| {
             p.identifier();
             p.expect_kw(Kw::In);
-            p.expression();
+            p.discrete_range();
         });
     }
 

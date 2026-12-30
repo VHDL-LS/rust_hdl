@@ -18,10 +18,7 @@ InterfaceObjectDeclaration =
 +  InterfaceObjectClass?
 +  IdentifierList
 +  ':'
-+  Mode?
-+  SubtypeIndication
-+  'bus'?
-+  (':=' Expression)?
++  ModeIndication
 ```
 
 A file cannot be merged in the same way, so the `InterfaceFileDeclaration` was lifted out and became an alternative of the `InterfaceDeclaration`:

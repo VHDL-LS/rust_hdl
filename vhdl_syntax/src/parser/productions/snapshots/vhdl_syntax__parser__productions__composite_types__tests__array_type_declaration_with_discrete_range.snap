@@ -10,7 +10,7 @@ FullTypeDeclaration
     Keyword(Array)
     IndexConstraint
       LeftPar
-      ExpressionList
+      DiscreteRangeList
         BinaryExpression
           LiteralExpression
             AbstractLiteral '0'

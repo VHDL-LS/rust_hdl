@@ -11,18 +11,16 @@ AliasDeclaration
       Name
         NameDesignatorPrefix
           Identifier 'vector'
-        ParenthesizedName
+      RegularArrayConstraint
+        IndexConstraint
           LeftPar
-          AssociationList
-            AssociationElement
-              ActualPart
-                ActualPartExpression
-                  BinaryExpression
-                    LiteralExpression
-                      AbstractLiteral '0'
-                    Keyword(To)
-                    LiteralExpression
-                      AbstractLiteral '1'
+          DiscreteRangeList
+            BinaryExpression
+              LiteralExpression
+                AbstractLiteral '0'
+              Keyword(To)
+              LiteralExpression
+                AbstractLiteral '1'
           RightPar
   Keyword(Is)
   Name

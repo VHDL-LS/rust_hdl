@@ -8,6 +8,7 @@ use crate::parser::marker::CompletedMarker;
 use crate::parser::Parser;
 use crate::standard::VHDLStandard::VHDL2019;
 use crate::syntax::node_kind::NodeKind::*;
+use crate::syntax::TokenKind;
 use crate::tokens::Keyword as Kw;
 use crate::tokens::TokenKind::*;
 
@@ -42,6 +43,99 @@ fn is_start_of_attribute_name(parser: &mut Parser) -> bool {
     }
 }
 
+struct NameParts<'a> {
+    parser: &'a Parser,
+    peek_idx: usize,
+}
+
+impl<'a> NameParts<'a> {
+    pub fn new(parser: &'a Parser) -> Self {
+        NameParts {
+            parser,
+            peek_idx: 0,
+        }
+    }
+
+    fn peek(&self) -> TokenKind {
+        self.parser.peek_nth_token(self.peek_idx)
+    }
+
+    fn skip_par(&mut self, left_par: TokenKind, right_par: TokenKind) {
+        if self.peek() != left_par {
+            return;
+        }
+        self.peek_idx += 1;
+        let mut stack = 1usize;
+        loop {
+            // TODO: more syncs for unbalanced parentheses
+            if matches!(self.peek(), Eof) {
+                return;
+            }
+            if self.peek() == right_par && stack == 1 {
+                self.peek_idx += 1;
+                return;
+            }
+            if self.peek() == right_par {
+                stack -= 1;
+            }
+            if self.peek() == left_par {
+                stack += 1;
+            }
+            self.peek_idx += 1;
+        }
+    }
+}
+
+enum NamePart {
+    // .suffix
+    Selected,
+    // [signature]'designator
+    Attribute,
+    // (stuff)
+    Parenthesized,
+    // generic map (...) or parameter map (...)
+    MapAspect,
+}
+
+impl<'a> Iterator for NameParts<'a> {
+    type Item = NamePart;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let peeked = self.peek();
+        match peeked {
+            Dot => {
+                self.peek_idx += 2;
+                Some(NamePart::Selected)
+            }
+            LeftSquare => {
+                self.skip_par(LeftSquare, RightSquare);
+                // TODO: peek_idx += 2 is only true in the error-free case.
+                // Think about more robust solution
+                if self.peek() == Tick {
+                    self.peek_idx += 2;
+                    Some(NamePart::Attribute)
+                } else {
+                    None
+                }
+            }
+            Tick => {
+                self.peek_idx += 2;
+                Some(NamePart::Attribute)
+            }
+            LeftPar => {
+                self.skip_par(LeftPar, RightPar);
+                Some(NamePart::Parenthesized)
+            }
+            Keyword(Kw::Generic | Kw::Parameter) if self.parser.standard() >= VHDL2019 => {
+                self.peek_idx += 2;
+                self.skip_par(LeftPar, RightPar);
+                Some(NamePart::MapAspect)
+            }
+            _ => None,
+        }
+    }
+}
+
 impl Parser {
     /// A name without map aspects. A `generic map` that follows belongs to the
     /// enclosing production (instantiation, variable declaration, ...).
@@ -62,28 +156,48 @@ impl Parser {
         // In contrast to the LRM, this parsing routine is greedy. Meaning, it will consume trailing parenthesized
         // expressions even if the belong to an outer grammar rule!
         self.node(Name, |p| {
-            if p.next_is(LtLt) {
-                p.external_name();
-            } else {
-                p.node(NameDesignatorPrefix, |p| {
-                    p.expect_one_of_tokens([Identifier, StringLiteral, CharacterLiteral]);
-                });
-            }
-
+            p.name_prefix();
             while p.opt_name_tail(allow_map_aspects) {}
-
-            // Ambiguity: `range <>` is the tail of an index subtype definition.
-            // This wires through name due to the starting `type_mark`.
-            // TODO: consider alternative: broaden language to make "<>" a valid expression.
-            // Creates less ambiguity here.
-            if p.next_is(Keyword(Kw::Range)) && !p.next_nth_is(BOX, 1) {
-                p.range_constraint();
-            }
         })
     }
 
     pub(crate) fn type_mark(&mut self) -> CompletedMarker {
-        self.name()
+        // Parentheses belong to the type mark only if an attribute follows later in the
+        // same name, or if they are the parameter of `'index` (LRM §16.2.3).
+        self.node(Name, |p| {
+            p.name_prefix();
+            while p.opt_type_mark_tail() {}
+        })
+    }
+
+    fn name_prefix(&mut self) {
+        if self.next_is(LtLt) {
+            self.external_name();
+        } else {
+            self.node(NameDesignatorPrefix, |p| {
+                p.expect_one_of_tokens([Identifier, StringLiteral, CharacterLiteral]);
+            });
+        }
+    }
+
+    fn opt_type_mark_tail(&mut self) -> bool {
+        match self.peek_token() {
+            LeftPar | Keyword(Kw::Generic | Kw::Parameter) if !self.attribute_follows_in_name() => {
+                false
+            }
+            _ if is_start_of_attribute_name(self) => {
+                let is_index = self.attribute_name();
+                if is_index && self.next_is(LeftPar) {
+                    self.parenthesized_name();
+                }
+                true
+            }
+            _ => self.opt_name_tail(self.standard >= VHDL2019),
+        }
+    }
+
+    fn attribute_follows_in_name(&self) -> bool {
+        NameParts::new(self).any(|part| matches!(part, NamePart::Attribute))
     }
 
     pub(crate) fn opt_designator(&mut self) {
@@ -135,11 +249,7 @@ impl Parser {
                 true
             }
             LeftPar => {
-                self.node(ParenthesizedName, |p| {
-                    p.expect_token(LeftPar);
-                    p.association_list();
-                    p.expect_token(RightPar);
-                });
+                self.parenthesized_name();
                 true
             }
             Keyword(Kw::Generic) if allow_map_aspects => {
@@ -152,19 +262,42 @@ impl Parser {
             }
             _ => {
                 if is_start_of_attribute_name(self) {
-                    self.node(AttributeName, |p| {
-                        if p.next_is(LeftSquare) {
-                            p.signature();
-                        }
-                        p.expect_token(Tick);
-                        p.attribute_designator();
-                    });
+                    self.attribute_name();
                     true
                 } else {
                     false
                 }
             }
         }
+    }
+
+    /// Returns whether the attribute is `'index`.
+    fn attribute_name(&mut self) -> bool {
+        let mut is_index = false;
+        self.node(AttributeName, |p| {
+            if p.next_is(LeftSquare) {
+                p.signature();
+            }
+            p.expect_token(Tick);
+            is_index = p.next_is_index_designator();
+            p.attribute_designator();
+        });
+        is_index
+    }
+
+    fn parenthesized_name(&mut self) {
+        self.node(ParenthesizedName, |p| {
+            p.expect_token(LeftPar);
+            p.association_list();
+            p.expect_token(RightPar);
+        });
+    }
+
+    /// `'index` is the only attribute denoting a subtype that takes a parameter.
+    fn next_is_index_designator(&self) -> bool {
+        self.token_stream
+            .peek(0)
+            .is_some_and(|tok| tok.kind() == Identifier && tok.text().eq_ignore_case(b"index"))
     }
 
     fn attribute_designator(&mut self) {
@@ -265,11 +398,8 @@ impl Parser {
             });
             return;
         }
-        // `expression` now subsumes the old `range` (`to`/`downto` are binary
-        // operators); `choice = expression | discrete_range | others` collapses
-        // to "either an expression or `others`" at the parser level.
-        self.node(ExpressionChoice, |p| {
-            p.expression();
+        self.node(DiscreteRangeChoice, |p| {
+            p.discrete_range();
         });
     }
 }

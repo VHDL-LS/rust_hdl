@@ -1,0 +1,26 @@
+---
+source: vhdl_syntax/src/parser/productions/subtype.rs
+expression: "to_test_text(Parser::subtype_indication, \"resolved a'subtype(1 to 3)\")"
+---
+SubtypeIndication
+  NameResolutionIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'resolved'
+  Name
+    NameDesignatorPrefix
+      Identifier 'a'
+    AttributeName
+      Tick
+      Keyword(Subtype)
+  RegularArrayConstraint
+    IndexConstraint
+      LeftPar
+      DiscreteRangeList
+        BinaryExpression
+          LiteralExpression
+            AbstractLiteral '1'
+          Keyword(To)
+          LiteralExpression
+            AbstractLiteral '3'
+      RightPar

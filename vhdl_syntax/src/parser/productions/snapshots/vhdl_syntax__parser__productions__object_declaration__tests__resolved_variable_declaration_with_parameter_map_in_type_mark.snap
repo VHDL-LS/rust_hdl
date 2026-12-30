@@ -1,0 +1,34 @@
+---
+source: vhdl_syntax/src/parser/productions/object_declaration.rs
+expression: "to_test_text_2019(Parser::variable_declaration,\n\"variable v : resolved f parameter map (x)'subtype;\")"
+---
+VariableDeclaration
+  Keyword(Variable)
+  IdentifierList
+    Identifier 'v'
+  Colon
+  SubtypeIndication
+    NameResolutionIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'resolved'
+    Name
+      NameDesignatorPrefix
+        Identifier 'f'
+      ParameterMapAspect
+        Keyword(Parameter)
+        Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            ActualPart
+              ActualPartExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'x'
+        RightPar
+      AttributeName
+        Tick
+        Keyword(Subtype)
+  SemiColon

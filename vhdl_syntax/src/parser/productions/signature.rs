@@ -17,13 +17,13 @@ impl Parser {
             p.expect_token(LeftSquare);
 
             if !p.next_is_one_of([Keyword(Kw::Return), RightSquare]) {
-                p.separated_list(TypeMarkList, Parser::name, Comma);
+                p.separated_list(TypeMarkList, Parser::type_mark, Comma);
             }
 
             if p.next_is(Keyword(Kw::Return)) {
                 p.node(ReturnType, |p| {
                     p.skip(); // Kw::Return
-                    p.name();
+                    p.type_mark();
                 });
             }
 

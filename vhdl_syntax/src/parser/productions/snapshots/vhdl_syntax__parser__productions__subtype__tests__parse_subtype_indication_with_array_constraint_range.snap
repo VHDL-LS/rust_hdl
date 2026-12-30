@@ -6,20 +6,18 @@ SubtypeIndication
   Name
     NameDesignatorPrefix
       Identifier 'integer_vector'
-    ParenthesizedName
+  RegularArrayConstraint
+    IndexConstraint
       LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              BinaryExpression
-                BinaryExpression
-                  LiteralExpression
-                    AbstractLiteral '2'
-                  Minus
-                  LiteralExpression
-                    AbstractLiteral '1'
-                Keyword(Downto)
-                LiteralExpression
-                  AbstractLiteral '0'
+      DiscreteRangeList
+        BinaryExpression
+          BinaryExpression
+            LiteralExpression
+              AbstractLiteral '2'
+            Minus
+            LiteralExpression
+              AbstractLiteral '1'
+          Keyword(Downto)
+          LiteralExpression
+            AbstractLiteral '0'
       RightPar

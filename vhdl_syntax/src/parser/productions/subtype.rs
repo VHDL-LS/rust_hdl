@@ -4,8 +4,10 @@
 //
 // Copyright (c)  2025, Lukas Scheller lukasscheller@icloud.com
 
+use crate::parser::marker::CompletedMarker;
 use crate::parser::marker::Precede;
 use crate::parser::Parser;
+use crate::syntax::NodeKind;
 use crate::syntax::NodeKind::*;
 use crate::tokens::Keyword as Kw;
 use crate::tokens::TokenKind::*;
@@ -57,25 +59,97 @@ impl Parser {
         self.separated_list(RecordResolution, Parser::record_element_resolution, Comma);
     }
 
+    pub(crate) fn opt_constraint(&mut self) {
+        if self.next_is(Keyword(Kw::Range)) {
+            self.range_constraint();
+        } else if self.next_is(LeftPar) {
+            self.element_constraint();
+        }
+    }
+
+    pub(crate) fn record_element_constraint(&mut self) {
+        self.node(NodeKind::RecordElementConstraint, |p| {
+            p.identifier();
+            p.element_constraint();
+        });
+    }
+
+    pub(crate) fn opt_array_element_constraint(&mut self) {
+        if self.next_is(LeftPar) {
+            self.element_constraint();
+        }
+    }
+
+    /// Distinguishes `rec(a(1 to 2), b(open))` from `arr(f(1) to 3)` and `arr(f(1), 0 to 3)`.
+    ///
+    /// `arr(f(1))` is ambiguous since VHDL-2019, where `f(1)` can be a range. It is parsed as a
+    /// record constraint, unless an element constraint follows as in `arr(f(1))(7 downto 0)`.
+    fn next_is_record_constraint_list(&mut self) -> bool {
+        let mut offset = 0;
+        loop {
+            if !self.next_nth_is(Identifier, offset) || !self.next_nth_is(LeftPar, offset + 1) {
+                return false;
+            }
+            offset += 1;
+            while self.next_nth_is(LeftPar, offset) {
+                let Ok((_, index)) = self.lookahead_skip_n(offset + 1, [RightPar]) else {
+                    return false;
+                };
+                offset = index - self.token_index() + 1;
+            }
+            match self.peek_nth_token(offset) {
+                Comma => offset += 1,
+                RightPar => return !self.next_nth_is(LeftPar, offset + 1),
+                _ => return false,
+            }
+        }
+    }
+
+    pub(crate) fn element_constraint(&mut self) -> CompletedMarker {
+        let unknown = self.start_unknown();
+        self.expect_token(LeftPar);
+        if self.next_is_record_constraint_list() {
+            self.separated_list(
+                NodeKind::RecordConstraintList,
+                Parser::record_element_constraint,
+                Comma,
+            );
+            let constraint = unknown.resolve(self, NodeKind::RecordConstraint);
+            self.expect_token(RightPar);
+            constraint.complete(self)
+        } else if self.next_is(Keyword(Kw::Open)) {
+            self.skip(); // 'open'
+            self.expect_token(RightPar);
+            self.opt_array_element_constraint();
+            unknown.complete(self, OpenArrayConstraint)
+        } else {
+            self.separated_list(NodeKind::DiscreteRangeList, Parser::discrete_range, Comma);
+            self.expect_token(RightPar);
+            let constraint = unknown.complete(self, NodeKind::IndexConstraint);
+            self.opt_array_element_constraint();
+            constraint
+                .precede(self, NodeKind::RegularArrayConstraint)
+                .complete(self)
+        }
+    }
+
     pub(crate) fn subtype_indication(&mut self) {
-        // subtype_indication ::= [resolution_indication] name
-        // Constraints (range/index/record) are now `NameTail`s on the type-mark
-        // `Name`, so no separate constraint slot is needed here.
         self.node(SubtypeIndication, |p| {
             if p.next_is(LeftPar) {
                 p.resolution_indication();
-                p.name();
+                p.type_mark();
             } else {
                 // Bare-name `resolution_indication` is only detectable when a
-                // second name follows. Mark the position, parse the first name,
+                // second name follows. Parse the first name,
                 // and if another name follows wrap the first retroactively as a
                 // `NameResolutionIndication`.
-                let name = p.name();
+                let name = p.type_mark();
                 if is_start_of_name(p) {
                     name.precede(p, NameResolutionIndication).complete(p);
-                    p.name();
+                    p.type_mark();
                 }
             }
+            p.opt_constraint();
         });
     }
 
@@ -92,7 +166,10 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::{test_utils::to_test_text, Parser};
+    use crate::parser::{
+        test_utils::{to_test_text, to_test_text_2019},
+        Parser,
+    };
 
     #[test]
     fn parse_subtype_indication_without_constraint() {
@@ -227,5 +304,103 @@ mod tests {
     #[test]
     fn test_subtype_indication_with_subtype_attribute() {
         insta::assert_snapshot!(to_test_text(Parser::subtype_indication, "obj'subtype"));
+    }
+
+    #[test]
+    fn resolved_subtype_indication_with_array_constraint() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::subtype_indication,
+            "resolved slv(7 downto 0)"
+        ));
+    }
+
+    #[test]
+    fn element_resolved_subtype_indication_with_array_constraint() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::subtype_indication,
+            "(resolved) slv(7 downto 0)"
+        ));
+    }
+
+    #[test]
+    fn resolved_subtype_indication_with_array_element_constraint() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::subtype_indication,
+            "resolved arr(0 to 1)(3 downto 0)"
+        ));
+    }
+
+    #[test]
+    fn resolved_subtype_indication_with_open_array_constraint() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::subtype_indication,
+            "resolved arr(open)(3 downto 0)"
+        ));
+    }
+
+    #[test]
+    fn resolved_subtype_indication_with_record_constraint() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::subtype_indication,
+            "resolved rec(a(1 to 2), b(3 downto 0))"
+        ));
+    }
+
+    #[test]
+    fn resolved_subtype_indication_with_call_in_array_constraint() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::subtype_indication,
+            "resolved arr(f(1) to 3)"
+        ));
+    }
+
+    #[test]
+    fn subtype_indication_with_call_as_range_and_element_constraint() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::subtype_indication,
+            "arr(f(1))(7 downto 0)"
+        ));
+    }
+
+    #[test]
+    fn record_constraint_with_call_as_range_and_element_constraint() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::subtype_indication,
+            "rec(a(f(1))(7 downto 0), b(1 to 2))"
+        ));
+    }
+
+    #[test]
+    fn resolved_subtype_indication_with_constrained_subtype_attribute() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::subtype_indication,
+            "resolved a'subtype(1 to 3)"
+        ));
+    }
+
+    #[test]
+    fn resolved_subtype_indication_with_index_attribute() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::subtype_indication,
+            "resolved a'index(1)"
+        ));
+    }
+
+    #[test]
+    fn resolved_subtype_indication_with_constrained_subtype_attribute_2019() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::subtype_indication,
+            "resolved a'subtype(1 to 3)"
+        ));
+    }
+
+    // Only `'index` takes a parameter in a type mark. After any other attribute, including
+    // unknown ones, parentheses are a constraint.
+    #[test]
+    fn resolved_subtype_indication_with_misspelled_index_attribute() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::subtype_indication,
+            "resolved a'idnex(1)"
+        ));
     }
 }

@@ -72,11 +72,11 @@ ConcurrentSelectedSignalAssignment
                     Identifier 'ns'
       Keyword(When)
       Choices
-        ExpressionChoice
+        DiscreteRangeChoice
           LiteralExpression
             AbstractLiteral '0'
         Bar
-        ExpressionChoice
+        DiscreteRangeChoice
           LiteralExpression
             AbstractLiteral '1'
   SemiColon

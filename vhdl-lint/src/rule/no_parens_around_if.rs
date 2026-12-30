@@ -1,6 +1,7 @@
 use vhdl_syntax::syntax::{
-    valid_nodes::ValidExpression, validate::valid_node::Valid, ExpressionSyntax, IfStatementSyntax,
-    ParenthesizedExpressionOrAggregateSyntax,
+    valid_nodes::{ValidConditionalExpression, ValidExpression},
+    validate::valid_node::Valid,
+    ExpressionSyntax, IfStatementSyntax, ParenthesizedExpressionOrAggregateSyntax,
 };
 
 use crate::{
@@ -45,6 +46,13 @@ fn emit_redundant_parens(
         return;
     }
     if association.element_choices().is_some() {
+        return;
+    }
+    // `if (a when b else c) then` requires the parentheses
+    if matches!(
+        association.conditional_expression().alternative(),
+        ValidConditionalExpression::WhenElseExpression(_)
+    ) {
         return;
     }
     let edits = ctx.edits();
@@ -95,6 +103,7 @@ impl AstRule for NoParensAroundIf {
 mod tests {
     use annotate_snippets::Renderer;
     use insta::assert_snapshot;
+    use vhdl_syntax::standard::VHDLStandard;
 
     use crate::{
         diagnostic::render_diagnostics,
@@ -132,6 +141,10 @@ mod tests {
     }
 
     fn assert_no_diagnostics(expr: &str) {
+        assert_no_diagnostics_with(expr, FileSettings::default());
+    }
+
+    fn assert_no_diagnostics_with(expr: &str, settings: FileSettings) {
         let file = format!(
             "\
             architecture a of e is
@@ -144,7 +157,7 @@ mod tests {
         "
         );
         let id = FileId(0);
-        let file = File::new("<inline>", file.into_bytes(), FileSettings::default());
+        let file = File::new("<inline>", file.into_bytes(), settings);
         match parse_and_analyze_file(&file, id, &ActiveRules::single(&NoParensAroundIf)) {
             AnalysisResult::Lints(diagnostics) => assert!(
                 diagnostics.is_empty(),
@@ -178,6 +191,16 @@ end if;
         // The parentheses only cover part of the condition
         assert_no_diagnostics("if (a) = b then end if;");
         assert_no_diagnostics("if a then elsif (b) and c then end if;");
+    }
+
+    #[test]
+    fn parentheses_around_conditional_expression_are_kept() {
+        let settings = FileSettings {
+            standard: VHDLStandard::VHDL2019,
+            ..FileSettings::default()
+        };
+        assert_no_diagnostics_with("if (a when b else c) then end if;", settings);
+        assert_no_diagnostics_with("if a then elsif (a when b else c) then end if;", settings);
     }
 
     #[test]

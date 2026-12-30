@@ -1196,4 +1196,48 @@ end block name;"
     fn expected_statements_vhdl2019() {
         assert_recovery_snapshot!(VHDL2019, "foo:", Parser::sequence_of_statements);
     }
+
+    #[test]
+    fn for_loop_statement_with_constrained_subtype() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::sequential_statement,
+            "for i in integer range 0 to 3 loop end loop;"
+        ));
+    }
+
+    #[test]
+    fn case_statement_with_constrained_subtype_choice() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::sequential_statement,
+            "case x is when natural range 0 to 3 => null; end case;"
+        ));
+    }
+
+    #[test]
+    fn allocator_with_range_constraint() {
+        insta::assert_snapshot!(to_test_text(
+            Parser::sequential_statement,
+            "x := new integer range 0 to 3;"
+        ));
+    }
+
+    #[test]
+    fn allocator_with_empty_qualified_expression() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "x := new t'();"
+        ));
+    }
+
+    #[test]
+    fn allocator_with_generic_map_in_type_mark() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "x := new f generic map (t => integer) (x)'subtype;"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::sequential_statement,
+            "x := new f generic map (t => integer)'subtype;"
+        ));
+    }
 }

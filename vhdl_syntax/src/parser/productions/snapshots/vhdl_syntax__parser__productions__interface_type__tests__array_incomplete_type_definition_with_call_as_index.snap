@@ -1,0 +1,27 @@
+---
+source: vhdl_syntax/src/parser/productions/interface_type.rs
+expression: "to_test_text_2019(Parser::incomplete_type_definition, \"array (f(1)) of bit\")"
+---
+ArrayIncompleteTypeDefinition
+  Keyword(Array)
+  LeftPar
+  ArrayIndexIncompleteTypeList
+    NameExpression
+      Name
+        NameDesignatorPrefix
+          Identifier 'f'
+        ParenthesizedName
+          LeftPar
+          AssociationList
+            AssociationElement
+              ActualPart
+                ActualPartExpression
+                  LiteralExpression
+                    AbstractLiteral '1'
+          RightPar
+  RightPar
+  Keyword(Of)
+  SubtypeIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'bit'
