@@ -17,30 +17,23 @@ ModeViewDeclaration
         SelectedName
           Dot
           Identifier 'bar'
-        ParenthesizedName
-          LeftPar
-          AssociationList
-            AssociationElement
-              ActualPart
-                ActualPartExpression
-                  NameExpression
-                    Name
-                      NameDesignatorPrefix
-                        Identifier 'data'
-                      ParenthesizedName
-                        LeftPar
-                        AssociationList
-                          AssociationElement
-                            ActualPart
-                              ActualPartExpression
-                                BinaryExpression
-                                  LiteralExpression
-                                    AbstractLiteral '7'
-                                  Keyword(Downto)
-                                  LiteralExpression
-                                    AbstractLiteral '0'
-                        RightPar
-          RightPar
+      RecordConstraint
+        LeftPar
+        RecordConstraintList
+          RecordElementConstraint
+            Identifier 'data'
+            RegularArrayConstraint
+              IndexConstraint
+                LeftPar
+                DiscreteRangeList
+                  BinaryExpression
+                    LiteralExpression
+                      AbstractLiteral '7'
+                    Keyword(Downto)
+                    LiteralExpression
+                      AbstractLiteral '0'
+                RightPar
+        RightPar
     Keyword(Is)
   ModeViewElementDefinition
     RecordElementList

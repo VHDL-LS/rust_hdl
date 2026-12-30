@@ -1,0 +1,38 @@
+---
+source: vhdl_syntax/src/parser/productions/object_declaration.rs
+expression: "to_test_text_2019(Parser::variable_declaration,\n\"variable v : resolved a'index(1) range 0 to 3;\")"
+---
+VariableDeclaration
+  Keyword(Variable)
+  IdentifierList
+    Identifier 'v'
+  Colon
+  SubtypeIndication
+    NameResolutionIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'resolved'
+    Name
+      NameDesignatorPrefix
+        Identifier 'a'
+      AttributeName
+        Tick
+        Identifier 'index'
+      ParenthesizedName
+        LeftPar
+        AssociationList
+          AssociationElement
+            ActualPart
+              ActualPartExpression
+                LiteralExpression
+                  AbstractLiteral '1'
+        RightPar
+    RangeConstraint
+      Keyword(Range)
+      BinaryExpression
+        LiteralExpression
+          AbstractLiteral '0'
+        Keyword(To)
+        LiteralExpression
+          AbstractLiteral '3'
+  SemiColon

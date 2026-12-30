@@ -41,8 +41,8 @@ Expression
 ```
 
 This shape is correct for the LRM, and it allows an elegant encoding of the precedence in the grammar.
-`vhdl_syntax` takes a different approach: the precedence is enforced in the parser and the produced tree is lean.
-The same expression produces the following tree:
+`vhdl_syntax`, however, takes a different approach: the precedence is enforced in the parser and the produced tree is lean.
+The same expression produces the following tree in `vhdl_syntax`:
 
 ```
 Expression
@@ -68,11 +68,10 @@ Expression =
 +| QualifiedExpression
 ```
 
-Two expression kinds in `vhdl_syntax` replace the LRM cascade:
+A single `BinaryExpression` replaces most of the LRM cascade:
 
 ```diff
 + BinaryExpression
-+ UnaryExpression
 - Factor
 - LogicalExpression
 - Primary
@@ -82,29 +81,10 @@ Two expression kinds in `vhdl_syntax` replace the LRM cascade:
 - SimpleExpression
 ```
 
-with their operators subsuming the LRM's individual operators:
-
-```diff
-+ BinaryOperator
-+ UnaryOperator
-- AddingOperator
-- ConditionOperator
-- LogicalOperator
-- MiscellaneousOperator
-- MultiplyingOperator
-- RelationalOperator
-- ShiftOperator
-- Sign
-```
-
-`BinaryExpression` and `UnaryExpression` are defined as:
-
+which is defined as
 ```
 BinaryExpression =
   Lhs BinaryOperator Rhs
-
-UnaryExpression =
-  UnaryOperator Expression
 ```
 
 with `Lhs` and `Rhs` being aliases of `Expression` that distinguish the left-hand side from the right-hand side of a binary expression:
@@ -114,26 +94,43 @@ with `Lhs` and `Rhs` being aliases of `Expression` that distinguish the left-han
 + Rhs
 ```
 
-## Allocator
-
-The LRM's `Allocator` carries either a `SubtypeIndication` or a `QualifiedExpression`, which are almost indistinguishable:
-parsing `new foo'bar(baz)` from the grammar alone does not yield an unambiguous result.
-As part of the [name broadening strategy](./name.md), a plain `Name` can represent both forms, and the rest is handled by the `Expression` syntax:
+A `UnaryExpression` is part of the LRM, but was redefined for the purpose outlined above:
 
 ```diff
-Allocator =
--  'new' SubtypeIndication
--| 'new' QualifiedExpression
-+  'new'
+UnaryExpression =
+-  Primary
+-| 'abs' Primary
+-| 'not' Primary
+-| LogicalOperator Primary
++  UnaryOperator
 +  Expression
 ```
 
-The qualified expression was broadened in a similar way, with `ParenthesizedExpressionOrAggregate` subsuming the two alternatives:
+Their operators subsume the LRM's individual operators:
+
+```diff
++ BinaryOperator
++ UnaryOperator
+- AddingOperator
+- ConditionOperator
+- LogicalOperator
+- MiscellaneousOperator
+- UnaryMiscellaneousOperator
+- MultiplyingOperator
+- RelationalOperator
+- ShiftOperator
+- Sign
+```
+
+## Qualified Expression
+
+As part of the [name broadening strategy](./name.md), the qualified expression was broadened, with `ParenthesizedExpressionOrAggregate` subsuming all the alternatives:
 
 ```diff
 QualifiedExpression =
 -  TypeMark ''' '(' Expression ')'
 -| TypeMark ''' Aggregate
+-| TypeMark ''' '(' ')'
 +  TypeMark
 +  '''
 +  ParenthesizedExpressionOrAggregate
@@ -141,15 +138,24 @@ QualifiedExpression =
 
 ## Choice
 
-Similarly, every alternative of a choice except the `others` keyword is already covered by a plain `Expression`, which replaces `SimpleExpression`, `DiscreteRange` and `SimpleName`:
+Similarly, every alternative of a choice except the `others` keyword is already covered by a plain `DiscreteRange`, which already covers `SimpleExpression`, and `SimpleName`:
 
 ```diff
 Choice =
 -  SimpleExpression
 -| DiscreteRange
 -| SimpleName
-+  Expression
++  DiscreteRange
  | 'others'
+```
+
+Since the modified grammar has no separate parenthesized expression (only `ParenthesizedExpressionOrAggregate`), the `Expression` in the `ElementAssociation` was upgraded to a `ConditionalExpression`.
+
+```diff
+ElementAssociation =
+   (Choices '=>')?
+-  Expression
++  ConditionalExpression
 ```
 
 ## Ranges
@@ -166,39 +172,28 @@ BinaryOperator =
 | 'downto'
 ```
 
-Therefore, the LRM's `Range`, `DiscreteRange` and `Direction` no longer exist; they are entirely absorbed by `Expression`:
+Therefore, the LRM's `Range`, `Direction`, and `SimpleRange` no longer exist; they are entirely absorbed by `Expression`:
 
 ```diff
 - Range
-- DiscreteRange
 - Direction
+- SimpleRange
 ```
 
-As a consequence, the productions that previously referenced them were updated to take a plain `Expression` instead:
+A `DiscreteRange`'s `Range` alternative is thus subsumed by an `Expression` as is a `RangeConstraint`'s `Range`:
+
+```diff
+DiscreteRange =
+   SubtypeIndication
+-| Range
++| Expression
+```
 
 ```diff
 RangeConstraint =
    'range'
 -  Range
 +  Expression
-```
-
-```diff
-ParameterSpecification =
-   '#identifier'
-   'in'
--  DiscreteRange
-+  Expression
-```
-
-```diff
-IndexConstraint =
-   '('
--  DiscreteRange
--  (',' DiscreteRange)*
-+  Expression
-+  (',' Expression)*
-   ')'
 ```
 
 ## Aggregates
@@ -243,6 +238,30 @@ Expression =
 | UnaryExpression
 | BinaryExpression
 ...
+```
+
+## Conditional Expressions
+
+Since an expression is a direct alternative, the modified syntax avoids having another wrapper node so that it isn't wrapped in an additional node.
+
+```diff
+ConditionalExpression =
+   Expression
+-  ('when' Condition 'else' Expression)*
++| WhenElseExpression
+```
+
+```diff
+ConditionalOrUnaffectedExpression =
+   ExpressionOrUnaffected
+-  ('when' Condition 'else' ExpressionOrUnaffected)*
+-  ('when' Condition)?
++| WhenElseOrUnaffectedExpression
+```
+
+```diff
++ WhenElseExpression
++ WhenElseOrUnaffectedExpression
 ```
 
 ## Miscellaneous

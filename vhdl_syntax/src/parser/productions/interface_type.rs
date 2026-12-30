@@ -109,20 +109,17 @@ impl Parser {
             Keyword(Kw::Type) => self.unspecified_type_indication(),
             Identifier | StringLiteral | CharacterLiteral | LtLt => {
                 // Only `range <>` after the name distinguishes an index subtype definition
-                // from an expression.
+                // from a discrete range.
                 let name = self.callable_name();
-                if self.next_is(Keyword(Kw::Range)) {
-                    let index_subtype = name.precede(self, IndexSubtypeDefinition);
-                    self.expect_tokens([Keyword(Kw::Range), BOX]);
-                    index_subtype.complete(self);
+                if self.next_is(Keyword(Kw::Range)) && self.next_nth_is(BOX, 1) {
+                    let subtype = name.precede(self, IndexSubtypeDefinition);
+                    self.skip_n(2);
+                    subtype.complete(self);
                 } else {
-                    let primary = self.continue_primary_after_name(name);
-                    self.expression_from_primary(primary);
+                    self.continue_discrete_range_after_name(name);
                 }
             }
-            _ => {
-                self.expression();
-            }
+            _ => self.discrete_range(),
         }
     }
 
@@ -283,5 +280,37 @@ generic (
             "port (a : type is range <>.; b : bit);",
             Parser::port_clause
         );
+    }
+
+    #[test]
+    fn array_incomplete_type_definition_with_call_as_index() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::incomplete_type_definition,
+            "array (f(1)) of bit"
+        ));
+    }
+
+    #[test]
+    fn array_incomplete_type_definition_with_call_in_range() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::incomplete_type_definition,
+            "array (f(1) to 3) of bit"
+        ));
+    }
+
+    #[test]
+    fn array_incomplete_type_definition_with_selected_call_in_range() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::incomplete_type_definition,
+            "array (f(1).b to 3) of bit"
+        ));
+    }
+
+    #[test]
+    fn array_incomplete_type_definition_with_attribute_parameter_in_range() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::incomplete_type_definition,
+            "array (a'length(1) to 3) of bit"
+        ));
     }
 }

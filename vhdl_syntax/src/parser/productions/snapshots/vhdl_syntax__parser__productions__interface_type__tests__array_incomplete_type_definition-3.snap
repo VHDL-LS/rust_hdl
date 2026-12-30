@@ -31,18 +31,18 @@ ArrayIncompleteTypeDefinition
         LiteralExpression
           AbstractLiteral '1'
     Comma
-    NameExpression
+    SubtypeIndication
       Name
         NameDesignatorPrefix
           Identifier 'natural'
-        RangeConstraint
-          Keyword(Range)
-          BinaryExpression
-            LiteralExpression
-              AbstractLiteral '0'
-            Keyword(To)
-            LiteralExpression
-              AbstractLiteral '3'
+      RangeConstraint
+        Keyword(Range)
+        BinaryExpression
+          LiteralExpression
+            AbstractLiteral '0'
+          Keyword(To)
+          LiteralExpression
+            AbstractLiteral '3'
   RightPar
   Keyword(Of)
   SubtypeIndication

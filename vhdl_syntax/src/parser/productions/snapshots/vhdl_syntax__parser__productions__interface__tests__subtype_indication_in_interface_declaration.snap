@@ -11,16 +11,14 @@ InterfaceObjectDeclaration
       Name
         NameDesignatorPrefix
           Identifier 'std_ulogic_vector'
-        ParenthesizedName
+      RegularArrayConstraint
+        IndexConstraint
           LeftPar
-          AssociationList
-            AssociationElement
-              ActualPart
-                ActualPartExpression
-                  BinaryExpression
-                    LiteralExpression
-                      AbstractLiteral '31'
-                    Keyword(Downto)
-                    LiteralExpression
-                      AbstractLiteral '0'
+          DiscreteRangeList
+            BinaryExpression
+              LiteralExpression
+                AbstractLiteral '31'
+              Keyword(Downto)
+              LiteralExpression
+                AbstractLiteral '0'
           RightPar

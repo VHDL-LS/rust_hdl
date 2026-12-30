@@ -1,0 +1,51 @@
+---
+source: vhdl_syntax/src/parser/productions/object_declaration.rs
+expression: "to_test_text_2019(Parser::variable_declaration,\n\"variable v : resolved f generic map (t => integer) (x)'subtype;\")"
+---
+VariableDeclaration
+  Keyword(Variable)
+  IdentifierList
+    Identifier 'v'
+  Colon
+  SubtypeIndication
+    NameResolutionIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'resolved'
+    Name
+      NameDesignatorPrefix
+        Identifier 'f'
+      GenericMapAspect
+        Keyword(Generic)
+        Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            Formal
+              FormalPart
+                Name
+                  NameDesignatorPrefix
+                    Identifier 't'
+              RightArrow
+            ActualPart
+              ActualPartExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'integer'
+        RightPar
+      ParenthesizedName
+        LeftPar
+        AssociationList
+          AssociationElement
+            ActualPart
+              ActualPartExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'x'
+        RightPar
+      AttributeName
+        Tick
+        Keyword(Subtype)
+  SemiColon

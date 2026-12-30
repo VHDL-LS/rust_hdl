@@ -16,34 +16,33 @@ FullTypeDeclaration
   RecordTypeDefinition
     RecordTypeDefinitionPreamble
       Keyword(Record)
-    RecordElementDeclarations
-      ElementDeclaration
-        IdentifierList
-          Identifier 'r'
-        Colon
-        SubtypeIndication
-          Name
-            NameDesignatorPrefix
-              Identifier 'integer'
-        SemiColon
-      ElementDeclaration
-        IdentifierList
-          Identifier 'g'
-        Colon
-        SubtypeIndication
-          Name
-            NameDesignatorPrefix
-              Identifier 'integer'
-        SemiColon
-      ElementDeclaration
-        IdentifierList
-          Identifier 'b'
-        Colon
-        SubtypeIndication
-          Name
-            NameDesignatorPrefix
-              Identifier 'integer'
-        SemiColon
+    ElementDeclaration
+      IdentifierList
+        Identifier 'r'
+      Colon
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'integer'
+      SemiColon
+    ElementDeclaration
+      IdentifierList
+        Identifier 'g'
+      Colon
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'integer'
+      SemiColon
+    ElementDeclaration
+      IdentifierList
+        Identifier 'b'
+      Colon
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'integer'
+      SemiColon
 
 == diagnostics ==
 4:15 expected RecordTypeDefinitionEpilogue

@@ -20,16 +20,14 @@ InterfaceObjectDeclaration
         Name
           NameDesignatorPrefix
             Identifier 'baz'
-          ParenthesizedName
+        RegularArrayConstraint
+          IndexConstraint
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    BinaryExpression
-                      LiteralExpression
-                        AbstractLiteral '0'
-                      Keyword(To)
-                      LiteralExpression
-                        AbstractLiteral '3'
+            DiscreteRangeList
+              BinaryExpression
+                LiteralExpression
+                  AbstractLiteral '0'
+                Keyword(To)
+                LiteralExpression
+                  AbstractLiteral '3'
             RightPar

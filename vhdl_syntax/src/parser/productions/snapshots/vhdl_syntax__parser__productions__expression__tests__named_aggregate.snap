@@ -8,7 +8,7 @@ ParenthesizedExpressionOrAggregate
     ElementAssociation
       ElementChoices
         Choices
-          ExpressionChoice
+          DiscreteRangeChoice
             LiteralExpression
               AbstractLiteral '1'
         RightArrow

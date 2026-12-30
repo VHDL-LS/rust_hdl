@@ -363,7 +363,9 @@ ArrayIndexIncompleteTypeList =
 // The LRM has `IndexConstraint`, whose parentheses would be required in addition to those of the
 // `ArrayIncompleteTypeDefinition`. This contradicts the LRM's own examples.
 ArrayIndexIncompleteType =
-  IndexSubtypeDefinition | Expression | UnspecifiedTypeIndication
+  IndexSubtypeDefinition
+| DiscreteRange // TODO: check if this should be a list of discrete ranges. The LRM is ambiguous.
+| UnspecifiedTypeIndication
 
 AccessIncompleteTypeDefinition =
   'access' IncompleteSubtypeIndication
@@ -523,11 +525,8 @@ SignalKind =
 SubtypeDeclaration =
   'subtype' '#identifier' 'is' SubtypeIndication ';'
 
-// LRM has `[resolution_indication] type_mark [constraint]`. Here `type_mark`
-// becomes `Name`, and constraints (range/index/record) are absorbed as
-// `NameTail` items, so no explicit `Constraint` slot is needed.
 SubtypeIndication =
-  ResolutionIndication? TypeMark
+  ResolutionIndication? TypeMark Constraint?
 
 TypeDeclaration =
   FullTypeDeclaration | IncompleteTypeDeclaration
@@ -786,18 +785,12 @@ Aggregate =
   element_association_list:(ElementAssociation (',' ElementAssociation)*)
   ')'
 
-// LRM has `new subtype_indication [generic_map_aspect] | new qualified_expression`. Additionally:
-// "A subtype indication that is part of an allocator shall not include a resolution indication" (LRM 9.3.7)
-// Applying unification yields: `allocator ::= name`:
-// LRM: `allocator ::= new subtype_indication [generic_map_aspect] | new qualified_expression`.
-// Both forms are subsumed by `Expression` (subtype_indication is reached as
-// `NameExpression` with optional constraints and generic map on the underlying `Name`);
-// analysis sorts the two cases out later.
 Allocator =
-  'new' Expression
+  subtype_indication_allocator:('new' SubtypeIndication GenericMapAspect?)
+| qualified_expression_allocator:('new' QualifiedExpression)
 
 Choice =
-  expression_choice:Expression | others_choice:'others'
+  discrete_range_choice:DiscreteRange | others_choice:'others'
 
 Choices =
   Choice ('|' Choice)*
@@ -814,8 +807,7 @@ AbsolutePathname =
   '.' PartialPathname
 
 // `(expression)` after the attribute designator becomes a separate
-// `ParenthesizedName` tail on the enclosing `Name`. The signature brackets
-// are also a name tail position; analysis associates them with this attribute.
+// `ParenthesizedName` tail on the enclosing `Name`
 AttributeName =
   Signature? '\'' AttributeDesignator
 
@@ -861,10 +853,6 @@ NameDesignator =
 Name =
   Prefix
   NameTail*
-  // `RangeConstraint` appears here so the constraint of a `subtype_indication`
-  // (e.g. `integer range 1 to 10`) parses as a `Name` followed by a tail —
-  // see the comment on `SubtypeIndication`.
-  RangeConstraint?
 
 Prefix =
   ExternalName | name_designator_prefix:NameDesignator
@@ -930,8 +918,6 @@ ConditionClause =
 Condition =
   Expression
 
-// LRM: `expression {"when" condition "else" expression}`. A plain expression is
-// an alternative of its own, so that it is not wrapped in an additional node.
 ConditionalExpression =
   Expression | WhenElseExpression
 
@@ -991,7 +977,7 @@ NullStatement =
   stmt_label:(Label ':')? 'null' ';'
 
 ParameterSpecification =
-  '#identifier' 'in' Expression
+  '#identifier' 'in' DiscreteRange
 
 ProcedureCall = Name
 
@@ -1386,17 +1372,6 @@ CompositeTypeDefinition =
 ConstrainedArrayDefinition =
   'array' IndexConstraint 'of' SubtypeIndication
 
-// DiscreteRange
-// LRM 5.3.2.1: "If a subtype indication appears as a discrete range, the subtype indication shall not contain a resolution indication."
-// Without a resolution indication, discrete_range collapses into a simple `expression`:
-//
-// discrete_range ::= discrete_subtype_indication | range
-//
-// - discrete_subtype_indication ::= type_mark [ constraint ]
-//   * type_mark is the same as a name
-//   * As part of the broadening strategy, name absorbs constraint (due to ambiguity)
-// - range ::= range_attribute_name | simple_expression direction simple_expression
-//   * As part of the broadening strategy, the second form (expression direction expression) is absorbed into expression
 ElementDeclaration =
   IdentifierList ':' ElementSubtypeDefinition ';'
 
@@ -1488,14 +1463,37 @@ ProtectedTypeDefinition =
 ProtectedTypeInstantiationDefinition =
   'new' SubtypeIndication GenericMapAspect?
 
+Constraint =
+  RangeConstraint | ArrayConstraint | RecordConstraint
+
+ElementConstraint =
+  ArrayConstraint | RecordConstraint
+
+ArrayConstraint =
+  regular_array_constraint:(IndexConstraint ArrayElementConstraint?)
+| open_array_constraint:('(' 'open' ')' ArrayElementConstraint?)
+
+
+ArrayElementConstraint =
+  ElementConstraint
+
+RecordConstraint =
+  '(' record_constraint_list:(RecordElementConstraint (',' RecordElementConstraint)*) ')'
+
+RecordElementConstraint =
+  SimpleName ElementConstraint
+
 // `to`/`downto` are now `BinaryOperator`s, so an `a to b` range parses as a
 // `BinaryExpression`. `range_constraint` therefore takes a plain expression.
 RangeConstraint =
   'range' Expression
 
+// TODO: Refactor Expression -> Range
+DiscreteRange = SubtypeIndication | Expression
+
 RecordTypeDefinition =
   record_type_definition_preamble:'record'
-  record_element_declarations:(ElementDeclaration ElementDeclaration*)?
+  ElementDeclaration*
   record_type_definition_epilogue:('end' 'record' SimpleName?)
 
 ScalarTypeDefinition =
@@ -1507,7 +1505,7 @@ SecondaryUnitDeclaration =
   '#identifier' '=' PhysicalLiteral ';'
 
 IndexConstraint =
-  '(' expression_list:(Expression (',' Expression)*) ')'
+  '(' discrete_range_list:(DiscreteRange (',' DiscreteRange)*) ')'
 
 UnboundedArrayDefinition =
   'array'

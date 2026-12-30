@@ -1,0 +1,38 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text(Parser::sequential_statement,\n\"case x is when natural range 0 to 3 => null; end case;\")"
+---
+CaseStatement
+  CaseStatementPreamble
+    Keyword(Case)
+    NameExpression
+      Name
+        NameDesignatorPrefix
+          Identifier 'x'
+    Keyword(Is)
+  CaseStatementAlternative
+    CaseStatementAlternativePreamble
+      Keyword(When)
+      Choices
+        DiscreteRangeChoice
+          SubtypeIndication
+            Name
+              NameDesignatorPrefix
+                Identifier 'natural'
+            RangeConstraint
+              Keyword(Range)
+              BinaryExpression
+                LiteralExpression
+                  AbstractLiteral '0'
+                Keyword(To)
+                LiteralExpression
+                  AbstractLiteral '3'
+      RightArrow
+    SequenceOfStatements
+      NullStatement
+        Keyword(Null)
+        SemiColon
+  CaseStatementEpilogue
+    Keyword(End)
+    Keyword(Case)
+    SemiColon

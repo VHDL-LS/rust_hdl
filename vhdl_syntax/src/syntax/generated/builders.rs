@@ -497,41 +497,6 @@ impl From<AllSensitivityListBuilder> for AllSensitivityListSyntax {
         value.build()
     }
 }
-pub struct AllocatorBuilder {
-    new_token: Token,
-    expression: ExpressionSyntax,
-}
-impl AllocatorBuilder {
-    pub fn new(expression: impl Into<ExpressionSyntax>) -> Self {
-        Self {
-            new_token: Kw::New.canonical_token(),
-            expression: expression.into(),
-        }
-    }
-    pub fn with_new_token(mut self, t: impl Into<Token>) -> Self {
-        self.new_token = t.into();
-        self
-    }
-    pub fn with_new_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.new_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
-        self
-    }
-    pub fn build(self) -> AllocatorSyntax {
-        RawNodeBuilder::new()
-            .push_token(self.new_token)
-            .push_node(self.expression)
-            .finish()
-    }
-}
-impl From<AllocatorBuilder> for AllocatorSyntax {
-    fn from(value: AllocatorBuilder) -> Self {
-        value.build()
-    }
-}
 pub struct ArchitectureBodyBuilder {
     architecture_preamble: ArchitecturePreambleSyntax,
     architecture_declarative_part: Option<ArchitectureDeclarativePartSyntax>,
@@ -4228,6 +4193,30 @@ impl From<DiscreteIncompleteTypeDefinitionBuilder> for DiscreteIncompleteTypeDef
         value.build()
     }
 }
+pub struct DiscreteRangeChoiceBuilder {
+    discrete_range: DiscreteRangeSyntax,
+}
+impl DiscreteRangeChoiceBuilder {
+    pub fn new(discrete_range: impl Into<DiscreteRangeSyntax>) -> Self {
+        Self {
+            discrete_range: discrete_range.into(),
+        }
+    }
+    pub fn with_discrete_range(mut self, n: impl Into<DiscreteRangeSyntax>) -> Self {
+        self.discrete_range = n.into();
+        self
+    }
+    pub fn build(self) -> DiscreteRangeChoiceSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.discrete_range)
+            .finish()
+    }
+}
+impl From<DiscreteRangeChoiceBuilder> for DiscreteRangeChoiceSyntax {
+    fn from(value: DiscreteRangeChoiceBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct ElementArrayModeViewIndicationBuilder {
     view_token: Token,
     left_par_token: Token,
@@ -5516,28 +5505,6 @@ impl ExitStatementBuilder {
 }
 impl From<ExitStatementBuilder> for ExitStatementSyntax {
     fn from(value: ExitStatementBuilder) -> Self {
-        value.build()
-    }
-}
-pub struct ExpressionChoiceBuilder {
-    expression: ExpressionSyntax,
-}
-impl ExpressionChoiceBuilder {
-    pub fn new(expression: impl Into<ExpressionSyntax>) -> Self {
-        Self {
-            expression: expression.into(),
-        }
-    }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
-        self
-    }
-    pub fn build(self) -> ExpressionChoiceSyntax {
-        RawNodeBuilder::new().push_node(self.expression).finish()
-    }
-}
-impl From<ExpressionChoiceBuilder> for ExpressionChoiceSyntax {
-    fn from(value: ExpressionChoiceBuilder) -> Self {
         value.build()
     }
 }
@@ -7623,14 +7590,14 @@ impl From<IncompleteTypeDeclarationBuilder> for IncompleteTypeDeclarationSyntax 
 }
 pub struct IndexConstraintBuilder {
     left_par_token: Token,
-    expression_list: ExpressionListSyntax,
+    discrete_range_list: DiscreteRangeListSyntax,
     right_par_token: Token,
 }
 impl IndexConstraintBuilder {
-    pub fn new(expression_list: impl Into<ExpressionListSyntax>) -> Self {
+    pub fn new(discrete_range_list: impl Into<DiscreteRangeListSyntax>) -> Self {
         Self {
             left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
-            expression_list: expression_list.into(),
+            discrete_range_list: discrete_range_list.into(),
             right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
         }
     }
@@ -7642,8 +7609,8 @@ impl IndexConstraintBuilder {
         self.left_par_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_expression_list(mut self, n: impl Into<ExpressionListSyntax>) -> Self {
-        self.expression_list = n.into();
+    pub fn with_discrete_range_list(mut self, n: impl Into<DiscreteRangeListSyntax>) -> Self {
+        self.discrete_range_list = n.into();
         self
     }
     pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
@@ -7657,7 +7624,7 @@ impl IndexConstraintBuilder {
     pub fn build(self) -> IndexConstraintSyntax {
         RawNodeBuilder::new()
             .push_token(self.left_par_token)
-            .push_node(self.expression_list)
+            .push_node(self.discrete_range_list)
             .push_token(self.right_par_token)
             .finish()
     }
@@ -9263,14 +9230,12 @@ impl From<ModeViewSubtypeBuilder> for ModeViewSubtypeSyntax {
 pub struct NameBuilder {
     prefix: PrefixSyntax,
     name_tails: Vec<NameTailSyntax>,
-    range_constraint: Option<RangeConstraintSyntax>,
 }
 impl NameBuilder {
     pub fn new(prefix: impl Into<PrefixSyntax>) -> Self {
         Self {
             prefix: prefix.into(),
             name_tails: Vec::new(),
-            range_constraint: None,
         }
     }
     pub fn with_prefix(mut self, n: impl Into<PrefixSyntax>) -> Self {
@@ -9281,15 +9246,10 @@ impl NameBuilder {
         self.name_tails.push(n.into());
         self
     }
-    pub fn with_range_constraint(mut self, n: impl Into<RangeConstraintSyntax>) -> Self {
-        self.range_constraint = Some(n.into());
-        self
-    }
     pub fn build(self) -> NameSyntax {
         RawNodeBuilder::new()
             .push_node(self.prefix)
             .push_nodes(self.name_tails)
-            .push_opt_node(self.range_constraint)
             .finish()
     }
 }
@@ -9525,6 +9485,68 @@ impl NumericTypeDefinitionBuilder {
 }
 impl From<NumericTypeDefinitionBuilder> for NumericTypeDefinitionSyntax {
     fn from(value: NumericTypeDefinitionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct OpenArrayConstraintBuilder {
+    left_par_token: Token,
+    open_token: Token,
+    right_par_token: Token,
+    array_element_constraint: Option<ElementConstraintSyntax>,
+}
+impl Default for OpenArrayConstraintBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl OpenArrayConstraintBuilder {
+    pub fn new() -> Self {
+        Self {
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            open_token: Kw::Open.canonical_token(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+            array_element_constraint: None,
+        }
+    }
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
+        self
+    }
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_open_token(mut self, t: impl Into<Token>) -> Self {
+        self.open_token = t.into();
+        self
+    }
+    pub fn with_open_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.open_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_array_element_constraint(mut self, n: impl Into<ElementConstraintSyntax>) -> Self {
+        self.array_element_constraint = Some(n.into());
+        self
+    }
+    pub fn build(self) -> OpenArrayConstraintSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.left_par_token)
+            .push_token(self.open_token)
+            .push_token(self.right_par_token)
+            .push_opt_node(self.array_element_constraint)
+            .finish()
+    }
+}
+impl From<OpenArrayConstraintBuilder> for OpenArrayConstraintSyntax {
+    fn from(value: OpenArrayConstraintBuilder) -> Self {
         value.build()
     }
 }
@@ -10362,17 +10384,17 @@ impl From<ParameterMapAspectBuilder> for ParameterMapAspectSyntax {
 pub struct ParameterSpecificationBuilder {
     identifier_token: Token,
     in_token: Token,
-    expression: ExpressionSyntax,
+    discrete_range: DiscreteRangeSyntax,
 }
 impl ParameterSpecificationBuilder {
     pub fn new(
         identifier_token: impl Into<crate::builder::Identifier>,
-        expression: impl Into<ExpressionSyntax>,
+        discrete_range: impl Into<DiscreteRangeSyntax>,
     ) -> Self {
         Self {
             identifier_token: identifier_token.into().into(),
             in_token: Kw::In.canonical_token(),
-            expression: expression.into(),
+            discrete_range: discrete_range.into(),
         }
     }
     pub fn with_identifier_token(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
@@ -10391,15 +10413,15 @@ impl ParameterSpecificationBuilder {
         self.in_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
+    pub fn with_discrete_range(mut self, n: impl Into<DiscreteRangeSyntax>) -> Self {
+        self.discrete_range = n.into();
         self
     }
     pub fn build(self) -> ParameterSpecificationSyntax {
         RawNodeBuilder::new()
             .push_token(self.identifier_token)
             .push_token(self.in_token)
-            .push_node(self.expression)
+            .push_node(self.discrete_range)
             .finish()
     }
 }
@@ -12260,6 +12282,41 @@ impl From<QualifiedExpressionBuilder> for QualifiedExpressionSyntax {
         value.build()
     }
 }
+pub struct QualifiedExpressionAllocatorBuilder {
+    new_token: Token,
+    qualified_expression: QualifiedExpressionSyntax,
+}
+impl QualifiedExpressionAllocatorBuilder {
+    pub fn new(qualified_expression: impl Into<QualifiedExpressionSyntax>) -> Self {
+        Self {
+            new_token: Kw::New.canonical_token(),
+            qualified_expression: qualified_expression.into(),
+        }
+    }
+    pub fn with_new_token(mut self, t: impl Into<Token>) -> Self {
+        self.new_token = t.into();
+        self
+    }
+    pub fn with_new_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.new_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_qualified_expression(mut self, n: impl Into<QualifiedExpressionSyntax>) -> Self {
+        self.qualified_expression = n.into();
+        self
+    }
+    pub fn build(self) -> QualifiedExpressionAllocatorSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.new_token)
+            .push_node(self.qualified_expression)
+            .finish()
+    }
+}
+impl From<QualifiedExpressionAllocatorBuilder> for QualifiedExpressionAllocatorSyntax {
+    fn from(value: QualifiedExpressionAllocatorBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct RangeConstraintBuilder {
     range_token: Token,
     expression: ExpressionSyntax,
@@ -12295,27 +12352,87 @@ impl From<RangeConstraintBuilder> for RangeConstraintSyntax {
         value.build()
     }
 }
-pub struct RecordElementDeclarationsBuilder {
-    element_declarations: Vec<ElementDeclarationSyntax>,
+pub struct RecordConstraintBuilder {
+    left_par_token: Token,
+    record_constraint_list: RecordConstraintListSyntax,
+    right_par_token: Token,
 }
-impl RecordElementDeclarationsBuilder {
-    pub fn new(element_declarations: impl Into<ElementDeclarationSyntax>) -> Self {
+impl RecordConstraintBuilder {
+    pub fn new(record_constraint_list: impl Into<RecordConstraintListSyntax>) -> Self {
         Self {
-            element_declarations: vec![element_declarations.into()],
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            record_constraint_list: record_constraint_list.into(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
         }
     }
-    pub fn add_element_declarations(mut self, n: impl Into<ElementDeclarationSyntax>) -> Self {
-        self.element_declarations.push(n.into());
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
         self
     }
-    pub fn build(self) -> RecordElementDeclarationsSyntax {
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_record_constraint_list(mut self, n: impl Into<RecordConstraintListSyntax>) -> Self {
+        self.record_constraint_list = n.into();
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> RecordConstraintSyntax {
         RawNodeBuilder::new()
-            .push_nodes(self.element_declarations)
+            .push_token(self.left_par_token)
+            .push_node(self.record_constraint_list)
+            .push_token(self.right_par_token)
             .finish()
     }
 }
-impl From<RecordElementDeclarationsBuilder> for RecordElementDeclarationsSyntax {
-    fn from(value: RecordElementDeclarationsBuilder) -> Self {
+impl From<RecordConstraintBuilder> for RecordConstraintSyntax {
+    fn from(value: RecordConstraintBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct RecordElementConstraintBuilder {
+    simple_name: Token,
+    element_constraint: ElementConstraintSyntax,
+}
+impl RecordElementConstraintBuilder {
+    pub fn new(
+        simple_name: impl Into<crate::builder::Identifier>,
+        element_constraint: impl Into<ElementConstraintSyntax>,
+    ) -> Self {
+        Self {
+            simple_name: simple_name.into().into(),
+            element_constraint: element_constraint.into(),
+        }
+    }
+    pub fn with_simple_name(mut self, t: impl Into<crate::builder::Identifier>) -> Self {
+        self.simple_name = t.into().into();
+        self
+    }
+    pub fn with_simple_name_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.simple_name.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_element_constraint(mut self, n: impl Into<ElementConstraintSyntax>) -> Self {
+        self.element_constraint = n.into();
+        self
+    }
+    pub fn build(self) -> RecordElementConstraintSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.simple_name)
+            .push_node(self.element_constraint)
+            .finish()
+    }
+}
+impl From<RecordElementConstraintBuilder> for RecordElementConstraintSyntax {
+    fn from(value: RecordElementConstraintBuilder) -> Self {
         value.build()
     }
 }
@@ -12425,7 +12542,7 @@ impl From<RecordResolutionElementResolutionBuilder> for RecordResolutionElementR
 }
 pub struct RecordTypeDefinitionBuilder {
     record_type_definition_preamble: RecordTypeDefinitionPreambleSyntax,
-    record_element_declarations: Option<RecordElementDeclarationsSyntax>,
+    element_declarations: Vec<ElementDeclarationSyntax>,
     record_type_definition_epilogue: RecordTypeDefinitionEpilogueSyntax,
 }
 impl Default for RecordTypeDefinitionBuilder {
@@ -12437,7 +12554,7 @@ impl RecordTypeDefinitionBuilder {
     pub fn new() -> Self {
         Self {
             record_type_definition_preamble: RecordTypeDefinitionPreambleBuilder::default().build(),
-            record_element_declarations: None,
+            element_declarations: Vec::new(),
             record_type_definition_epilogue: RecordTypeDefinitionEpilogueBuilder::default().build(),
         }
     }
@@ -12448,11 +12565,8 @@ impl RecordTypeDefinitionBuilder {
         self.record_type_definition_preamble = n.into();
         self
     }
-    pub fn with_record_element_declarations(
-        mut self,
-        n: impl Into<RecordElementDeclarationsSyntax>,
-    ) -> Self {
-        self.record_element_declarations = Some(n.into());
+    pub fn add_element_declarations(mut self, n: impl Into<ElementDeclarationSyntax>) -> Self {
+        self.element_declarations.push(n.into());
         self
     }
     pub fn with_record_type_definition_epilogue(
@@ -12465,7 +12579,7 @@ impl RecordTypeDefinitionBuilder {
     pub fn build(self) -> RecordTypeDefinitionSyntax {
         RawNodeBuilder::new()
             .push_node(self.record_type_definition_preamble)
-            .push_opt_node(self.record_element_declarations)
+            .push_nodes(self.element_declarations)
             .push_node(self.record_type_definition_epilogue)
             .finish()
     }
@@ -12560,6 +12674,37 @@ impl RecordTypeDefinitionPreambleBuilder {
 }
 impl From<RecordTypeDefinitionPreambleBuilder> for RecordTypeDefinitionPreambleSyntax {
     fn from(value: RecordTypeDefinitionPreambleBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct RegularArrayConstraintBuilder {
+    index_constraint: IndexConstraintSyntax,
+    array_element_constraint: Option<ElementConstraintSyntax>,
+}
+impl RegularArrayConstraintBuilder {
+    pub fn new(index_constraint: impl Into<IndexConstraintSyntax>) -> Self {
+        Self {
+            index_constraint: index_constraint.into(),
+            array_element_constraint: None,
+        }
+    }
+    pub fn with_index_constraint(mut self, n: impl Into<IndexConstraintSyntax>) -> Self {
+        self.index_constraint = n.into();
+        self
+    }
+    pub fn with_array_element_constraint(mut self, n: impl Into<ElementConstraintSyntax>) -> Self {
+        self.array_element_constraint = Some(n.into());
+        self
+    }
+    pub fn build(self) -> RegularArrayConstraintSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.index_constraint)
+            .push_opt_node(self.array_element_constraint)
+            .finish()
+    }
+}
+impl From<RegularArrayConstraintBuilder> for RegularArrayConstraintSyntax {
+    fn from(value: RegularArrayConstraintBuilder) -> Self {
         value.build()
     }
 }
@@ -14957,12 +15102,14 @@ impl From<SubtypeDeclarationBuilder> for SubtypeDeclarationSyntax {
 pub struct SubtypeIndicationBuilder {
     resolution_indication: Option<ResolutionIndicationSyntax>,
     type_mark: NameSyntax,
+    constraint: Option<ConstraintSyntax>,
 }
 impl SubtypeIndicationBuilder {
     pub fn new(type_mark: impl Into<NameSyntax>) -> Self {
         Self {
             resolution_indication: None,
             type_mark: type_mark.into(),
+            constraint: None,
         }
     }
     pub fn with_resolution_indication(mut self, n: impl Into<ResolutionIndicationSyntax>) -> Self {
@@ -14973,15 +15120,62 @@ impl SubtypeIndicationBuilder {
         self.type_mark = n.into();
         self
     }
+    pub fn with_constraint(mut self, n: impl Into<ConstraintSyntax>) -> Self {
+        self.constraint = Some(n.into());
+        self
+    }
     pub fn build(self) -> SubtypeIndicationSyntax {
         RawNodeBuilder::new()
             .push_opt_node(self.resolution_indication)
             .push_node(self.type_mark)
+            .push_opt_node(self.constraint)
             .finish()
     }
 }
 impl From<SubtypeIndicationBuilder> for SubtypeIndicationSyntax {
     fn from(value: SubtypeIndicationBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct SubtypeIndicationAllocatorBuilder {
+    new_token: Token,
+    subtype_indication: SubtypeIndicationSyntax,
+    generic_map_aspect: Option<GenericMapAspectSyntax>,
+}
+impl SubtypeIndicationAllocatorBuilder {
+    pub fn new(subtype_indication: impl Into<SubtypeIndicationSyntax>) -> Self {
+        Self {
+            new_token: Kw::New.canonical_token(),
+            subtype_indication: subtype_indication.into(),
+            generic_map_aspect: None,
+        }
+    }
+    pub fn with_new_token(mut self, t: impl Into<Token>) -> Self {
+        self.new_token = t.into();
+        self
+    }
+    pub fn with_new_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.new_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_subtype_indication(mut self, n: impl Into<SubtypeIndicationSyntax>) -> Self {
+        self.subtype_indication = n.into();
+        self
+    }
+    pub fn with_generic_map_aspect(mut self, n: impl Into<GenericMapAspectSyntax>) -> Self {
+        self.generic_map_aspect = Some(n.into());
+        self
+    }
+    pub fn build(self) -> SubtypeIndicationAllocatorSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.new_token)
+            .push_node(self.subtype_indication)
+            .push_opt_node(self.generic_map_aspect)
+            .finish()
+    }
+}
+impl From<SubtypeIndicationAllocatorBuilder> for SubtypeIndicationAllocatorSyntax {
+    fn from(value: SubtypeIndicationAllocatorBuilder) -> Self {
         value.build()
     }
 }
@@ -16209,6 +16403,46 @@ impl From<ChoicesBuilder> for ChoicesSyntax {
         value.build()
     }
 }
+pub struct DiscreteRangeListBuilder {
+    elements: Vec<DiscreteRangeSyntax>,
+}
+impl DiscreteRangeListBuilder {
+    pub fn new(first: impl Into<DiscreteRangeSyntax>) -> Self {
+        Self {
+            elements: vec![first.into()],
+        }
+    }
+    pub fn push(mut self, element: impl Into<DiscreteRangeSyntax>) -> Self {
+        self.elements.push(element.into());
+        self
+    }
+    pub fn extend(
+        mut self,
+        elements: impl IntoIterator<Item = impl Into<DiscreteRangeSyntax>>,
+    ) -> Self {
+        self.elements.extend(elements.into_iter().map(|e| e.into()));
+        self
+    }
+    pub fn build(self) -> DiscreteRangeListSyntax {
+        let mut builder = RawNodeBuilder::new();
+        let mut first = true;
+        for element in self.elements {
+            if !first {
+                let mut separator = TokenKind::Comma.canonical_token().unwrap();
+                separator.set_leading_trivia(TriviaBuf::default());
+                builder = builder.push_token(separator);
+            }
+            first = false;
+            builder = builder.push_node(element)
+        }
+        builder.finish()
+    }
+}
+impl From<DiscreteRangeListBuilder> for DiscreteRangeListSyntax {
+    fn from(value: DiscreteRangeListBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct ElementAssociationListBuilder {
     elements: Vec<ElementAssociationSyntax>,
 }
@@ -16366,46 +16600,6 @@ impl EnumerationListBuilder {
 }
 impl From<EnumerationListBuilder> for EnumerationListSyntax {
     fn from(value: EnumerationListBuilder) -> Self {
-        value.build()
-    }
-}
-pub struct ExpressionListBuilder {
-    elements: Vec<ExpressionSyntax>,
-}
-impl ExpressionListBuilder {
-    pub fn new(first: impl Into<ExpressionSyntax>) -> Self {
-        Self {
-            elements: vec![first.into()],
-        }
-    }
-    pub fn push(mut self, element: impl Into<ExpressionSyntax>) -> Self {
-        self.elements.push(element.into());
-        self
-    }
-    pub fn extend(
-        mut self,
-        elements: impl IntoIterator<Item = impl Into<ExpressionSyntax>>,
-    ) -> Self {
-        self.elements.extend(elements.into_iter().map(|e| e.into()));
-        self
-    }
-    pub fn build(self) -> ExpressionListSyntax {
-        let mut builder = RawNodeBuilder::new();
-        let mut first = true;
-        for element in self.elements {
-            if !first {
-                let mut separator = TokenKind::Comma.canonical_token().unwrap();
-                separator.set_leading_trivia(TriviaBuf::default());
-                builder = builder.push_token(separator);
-            }
-            first = false;
-            builder = builder.push_node(element)
-        }
-        builder.finish()
-    }
-}
-impl From<ExpressionListBuilder> for ExpressionListSyntax {
-    fn from(value: ExpressionListBuilder) -> Self {
         value.build()
     }
 }
@@ -16723,6 +16917,46 @@ impl PartialPathnameBuilder {
 }
 impl From<PartialPathnameBuilder> for PartialPathnameSyntax {
     fn from(value: PartialPathnameBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct RecordConstraintListBuilder {
+    elements: Vec<RecordElementConstraintSyntax>,
+}
+impl RecordConstraintListBuilder {
+    pub fn new(first: impl Into<RecordElementConstraintSyntax>) -> Self {
+        Self {
+            elements: vec![first.into()],
+        }
+    }
+    pub fn push(mut self, element: impl Into<RecordElementConstraintSyntax>) -> Self {
+        self.elements.push(element.into());
+        self
+    }
+    pub fn extend(
+        mut self,
+        elements: impl IntoIterator<Item = impl Into<RecordElementConstraintSyntax>>,
+    ) -> Self {
+        self.elements.extend(elements.into_iter().map(|e| e.into()));
+        self
+    }
+    pub fn build(self) -> RecordConstraintListSyntax {
+        let mut builder = RawNodeBuilder::new();
+        let mut first = true;
+        for element in self.elements {
+            if !first {
+                let mut separator = TokenKind::Comma.canonical_token().unwrap();
+                separator.set_leading_trivia(TriviaBuf::default());
+                builder = builder.push_token(separator);
+            }
+            first = false;
+            builder = builder.push_node(element)
+        }
+        builder.finish()
+    }
+}
+impl From<RecordConstraintListBuilder> for RecordConstraintListSyntax {
+    fn from(value: RecordConstraintListBuilder) -> Self {
         value.build()
     }
 }

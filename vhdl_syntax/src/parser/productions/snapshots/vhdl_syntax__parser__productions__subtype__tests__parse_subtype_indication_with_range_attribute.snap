@@ -6,18 +6,18 @@ SubtypeIndication
   Name
     NameDesignatorPrefix
       Identifier 'integer'
-    RangeConstraint
-      Keyword(Range)
-      NameExpression
-        Name
-          NameDesignatorPrefix
-            Identifier 'lib'
-          SelectedName
-            Dot
-            Identifier 'foo'
-          SelectedName
-            Dot
-            Identifier 'bar'
-          AttributeName
-            Tick
-            Keyword(Range)
+  RangeConstraint
+    Keyword(Range)
+    NameExpression
+      Name
+        NameDesignatorPrefix
+          Identifier 'lib'
+        SelectedName
+          Dot
+          Identifier 'foo'
+        SelectedName
+          Dot
+          Identifier 'bar'
+        AttributeName
+          Tick
+          Keyword(Range)

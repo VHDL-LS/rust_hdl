@@ -19,7 +19,7 @@ CaseStatement
     CaseStatementAlternativePreamble
       Keyword(When)
       Choices
-        ExpressionChoice
+        DiscreteRangeChoice
           LiteralExpression
             AbstractLiteral '0'
       RightArrow

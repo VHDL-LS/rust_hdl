@@ -1,0 +1,22 @@
+---
+source: vhdl_syntax/src/parser/productions/subtype.rs
+expression: "to_test_text_2019(Parser::subtype_indication, \"resolved a'idnex(1)\")"
+---
+SubtypeIndication
+  NameResolutionIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'resolved'
+  Name
+    NameDesignatorPrefix
+      Identifier 'a'
+    AttributeName
+      Tick
+      Identifier 'idnex'
+  RegularArrayConstraint
+    IndexConstraint
+      LeftPar
+      DiscreteRangeList
+        LiteralExpression
+          AbstractLiteral '1'
+      RightPar

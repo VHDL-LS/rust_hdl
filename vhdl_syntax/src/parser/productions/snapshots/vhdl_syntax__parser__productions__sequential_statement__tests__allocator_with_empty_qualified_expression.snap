@@ -1,0 +1,21 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text_2019(Parser::sequential_statement, \"x := new t'();\")"
+---
+SimpleVariableAssignment
+  NameTarget
+    Name
+      NameDesignatorPrefix
+        Identifier 'x'
+  ColonEq
+  QualifiedExpressionAllocator
+    Keyword(New)
+    QualifiedExpression
+      Name
+        NameDesignatorPrefix
+          Identifier 't'
+      Tick
+      ParenthesizedExpressionOrAggregate
+        LeftPar
+        RightPar
+  SemiColon

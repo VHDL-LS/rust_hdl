@@ -1,0 +1,28 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text(Parser::sequential_statement,\n\"for i in integer range 0 to 3 loop end loop;\")"
+---
+LoopStatement
+  LoopStatementPreamble
+    ForScheme
+      Keyword(For)
+      ParameterSpecification
+        Identifier 'i'
+        Keyword(In)
+        SubtypeIndication
+          Name
+            NameDesignatorPrefix
+              Identifier 'integer'
+          RangeConstraint
+            Keyword(Range)
+            BinaryExpression
+              LiteralExpression
+                AbstractLiteral '0'
+              Keyword(To)
+              LiteralExpression
+                AbstractLiteral '3'
+    Keyword(Loop)
+  LoopStatementEpilogue
+    Keyword(End)
+    Keyword(Loop)
+    SemiColon

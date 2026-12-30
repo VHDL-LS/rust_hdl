@@ -6,7 +6,7 @@
 
 use crate::parser::marker::{CompletedMarker, Precede};
 use crate::parser::Parser;
-use crate::standard::VHDLStandard;
+use crate::standard::VHDLStandard::{self, VHDL2019};
 use crate::syntax::node_kind::NodeKind::*;
 use crate::syntax::NodeKind;
 use crate::tokens::Keyword as Kw;
@@ -101,10 +101,21 @@ impl Parser {
     }
 
     pub(crate) fn allocator(&mut self) -> CompletedMarker {
-        self.node(Allocator, |p| {
-            p.expect_kw(Kw::New);
-            p.expression();
-        })
+        let node = self.start_unknown();
+        self.expect_kw(Kw::New);
+        let type_mark = self.type_mark();
+        if self.next_is(Tick) {
+            self.continue_primary_after_name(type_mark);
+            node.complete(self, QualifiedExpressionAllocator)
+        } else {
+            let subtype_ind = type_mark.precede(self, SubtypeIndication);
+            self.opt_constraint();
+            subtype_ind.complete(self);
+            if self.standard() >= VHDL2019 {
+                self.opt_generic_map_aspect();
+            }
+            node.complete(self, SubtypeIndicationAllocator)
+        }
     }
 
     fn unary_expression(&mut self) -> Option<CompletedMarker> {
@@ -406,6 +417,14 @@ mod tests {
     fn empty_qualified_expression() {
         insta::assert_snapshot!(to_test_text_2019(Parser::expression, "t'()"));
         assert_recovery_snapshot!(VHDL2008, "t'()", Parser::expression);
+    }
+
+    #[test]
+    fn allocator_with_generic_map() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::expression,
+            "new foo generic map (baz => T)"
+        ));
     }
 
     #[test]

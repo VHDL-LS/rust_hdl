@@ -37,7 +37,7 @@ Sorting out the invalid variants is then the task of a subsequent analysis stage
 
 ## Basics
 
-The revised name production comprises a `Prefix`, a number of `NameTail`s and an optional `RangeConstraint`:
+The revised name production comprises a `Prefix` and a number of `NameTail`s:
 
 ```diff
 Name =
@@ -51,7 +51,6 @@ Name =
 -| ExternalName
 +  Prefix
 +  NameTail*
-+  RangeConstraint?
 ```
 
 Unlike in the LRM, the `Prefix` does not recurse, it is simply the start of a name:
@@ -91,8 +90,6 @@ ContextReference =
 +  (',' Name)*
    ';'
 ```
-
-The addition of the `RangeConstraint` at the end is due to an ambiguity with the `SubtypeIndication`; read more in the [dedicated section](./subtype-indication.md).
 
 ## Name Tails
 
@@ -145,7 +142,7 @@ AttributeSpecification =
    'of'
    EntitySpecification
    'is'
-   Expression
+   ConditionalExpression
    ';'
 ```
 
@@ -167,6 +164,8 @@ Mapping those onto the respective elements is left to the later analysis step.
 PackagePathname =
    '@'
 -  LogicalName
+-  '.'
+-  SimpleName
 -  '.'
 -  (SimpleName '.')*
 -  SimpleName
@@ -220,7 +219,7 @@ ActualPart =
 + ActualPartBody
 ```
 
-A formal part is completely described by a `Name`, therefore it was folded into one:
+Everything except the `Signature` of a formal part is completely described by a `Name`, therefore the alternatives were folded into one:
 
 ```diff
 FormalPart =
@@ -228,6 +227,7 @@ FormalPart =
 -| Name '(' FormalDesignator ')'
 -| TypeMark '(' FormalDesignator ')'
 +  Name
++  Signature?
 ```
 
 The `FormalDesignator` was removed entirely:
@@ -236,11 +236,10 @@ The `FormalDesignator` was removed entirely:
 - FormalDesignator
 ```
 
-The LRM's `ActualDesignator` and `ActualParameterPart` are subsumed by the changes above:
+The LRM's `ActualDesignator` is subsumed by the changes above:
 
 ```diff
 - ActualDesignator
-- ActualParameterPart
 ```
 
 ## Miscellaneous
@@ -284,7 +283,8 @@ EntityAspect =
 ```diff
 ProcedureCall =
    Name
--  ('(' ActualParameterPart ')')?
+-  GenericMapAspect?
+-  ParameterMapAspect?
 ```
 
 Several productions that cannot be distinguished from a name were removed altogether:
@@ -293,4 +293,16 @@ Several productions that cannot be distinguished from a name were removed altoge
 - FunctionCall
 - GenerateSpecification
 - TypeConversion
+```
+
+A parameter map aspect without the `parameter map` prefix will be parsed as a parenthesized tail of a name. Therefore, the keyword is mandatory here:
+
+```diff
+ParameterMapAspect =
+-  ('parameter' 'map')?
++  'parameter'
++  'map'
+   '('
+   AssociationList
+   ')'
 ```

@@ -8,7 +8,7 @@ ParenthesizedExpressionOrAggregate
     ElementAssociation
       ElementChoices
         Choices
-          ExpressionChoice
+          DiscreteRangeChoice
             NameExpression
               Name
                 NameDesignatorPrefix

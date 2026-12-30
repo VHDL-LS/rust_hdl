@@ -8,11 +8,11 @@ ParenthesizedExpressionOrAggregate
     ElementAssociation
       ElementChoices
         Choices
-          ExpressionChoice
+          DiscreteRangeChoice
             LiteralExpression
               AbstractLiteral '1'
           Bar
-          ExpressionChoice
+          DiscreteRangeChoice
             LiteralExpression
               AbstractLiteral '2'
         RightArrow

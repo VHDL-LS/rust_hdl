@@ -1,0 +1,29 @@
+---
+source: vhdl_syntax/src/parser/productions/expression.rs
+expression: "to_test_text_2019(Parser::allocator, \"new foo generic map (baz => T)\")"
+---
+SubtypeIndicationAllocator
+  Keyword(New)
+  SubtypeIndication
+    Name
+      NameDesignatorPrefix
+        Identifier 'foo'
+  GenericMapAspect
+    Keyword(Generic)
+    Keyword(Map)
+    LeftPar
+    AssociationList
+      AssociationElement
+        Formal
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'baz'
+          RightArrow
+        ActualPart
+          ActualPartExpression
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'T'
+    RightPar

@@ -6,20 +6,18 @@ SubtypeIndication
   Name
     NameDesignatorPrefix
       Identifier 'integer_vector'
-    ParenthesizedName
+  RegularArrayConstraint
+    IndexConstraint
       LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              NameExpression
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'lib'
-                  SelectedName
-                    Dot
-                    Identifier 'foo'
-                  SelectedName
-                    Dot
-                    Identifier 'bar'
+      DiscreteRangeList
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'lib'
+            SelectedName
+              Dot
+              Identifier 'foo'
+            SelectedName
+              Dot
+              Identifier 'bar'
       RightPar

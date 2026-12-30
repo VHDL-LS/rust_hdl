@@ -17,16 +17,40 @@ ScalarTypeDefinition =
  | PhysicalTypeDefinition
 ```
 
-## Array Incomplete Type Definition
+## Incomplete Type Definition
+
+For internal reasons, the `PrivateIncompleteTypeDefinition` and `ScalarIncompleteTypeDefinition` are inlined.
+
+```diff
+- PrivateIncompleteTypeDefinition
+- ScalarIncompleteTypeDefinition
+```
+
+```diff
+IncompleteTypeDefinition =
+-  PrivateIncompleteTypeDefinition
+-| ScalarIncompleteTypeDefinition
++  'private'
++| '<>'
+ | DiscreteIncompleteTypeDefinition
+ | IntegerIncompleteTypeDefinition
+ | PhysicalIncompleteTypeDefinition
+ | FloatingIncompleteTypeDefinition
+ | ArrayIncompleteTypeDefinition
+ | AccessIncompleteTypeDefinition
+ | FileIncompleteTypeDefinition
+```
+
+### Array Incomplete Type Definition
 
 ```diff
 ArrayIndexIncompleteType =
    IndexSubtypeDefinition
 -| IndexConstraint
-+| Expression
++| DiscreteRange
  | UnspecifiedTypeIndication
 ```
 
-An `IndexConstraint` includes its own parentheses, but the `ArrayIncompleteTypeDefinition` already parenthesizes the list of indexes.
-Taken literally, the LRM would require `array ((index_type)) of element_type`, although its own examples write `array (index_type) of element_type`.
-Using an `Expression` accepts both.
+The change is due to a likely mistake in the LRM (see the [discussion](https://gitlab.com/IEEE-P1076/VHDL-Issues/-/work_items/58)).
+Taken literally, the LRM would require double parentheses around an `IndexConstraint`.
+Using a `DiscreteRange` avoids having to write the double parentheses.

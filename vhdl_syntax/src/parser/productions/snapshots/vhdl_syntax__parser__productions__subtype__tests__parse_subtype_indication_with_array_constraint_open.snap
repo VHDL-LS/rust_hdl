@@ -6,11 +6,7 @@ SubtypeIndication
   Name
     NameDesignatorPrefix
       Identifier 'integer_vector'
-    ParenthesizedName
-      LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartOpen
-              Keyword(Open)
-      RightPar
+  OpenArrayConstraint
+    LeftPar
+    Keyword(Open)
+    RightPar

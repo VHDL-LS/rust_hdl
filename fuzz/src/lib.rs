@@ -71,7 +71,7 @@ fn terminal_token(path: &str, name: &str) -> Token {
             _ => panic!("{path}: unhandled token class `{name}`"),
         };
     }
-    let (token, err) = Tokenizer::with_standard(VHDLStandard::VHDL2008, name.as_bytes().iter())
+    let (token, err) = Tokenizer::with_standard(VHDLStandard::VHDL2019, name.as_bytes().iter())
         .next()
         .unwrap_or_else(|| panic!("{path}: terminal `{name}` tokenizes to nothing"));
     assert!(
@@ -186,7 +186,7 @@ impl Generator<'_> {
 
 pub fn assert_parses<G: GrammarSource>(design: Design<G>) {
     let (_file, diagnostics) = vhdl_syntax::parser::parse_tokens(
-        VHDLStandard::VHDL2008,
+        VHDLStandard::VHDL2019,
         TokenStream::from_tokens(design.tokens),
     );
     assert!(diagnostics.is_empty(), "got diagnostics:\n{diagnostics:?}");

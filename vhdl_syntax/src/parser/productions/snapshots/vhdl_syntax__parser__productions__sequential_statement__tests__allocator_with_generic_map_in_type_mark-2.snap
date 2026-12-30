@@ -1,0 +1,39 @@
+---
+source: vhdl_syntax/src/parser/productions/sequential_statement.rs
+expression: "to_test_text_2019(Parser::sequential_statement,\n\"x := new f generic map (t => integer)'subtype;\")"
+---
+SimpleVariableAssignment
+  NameTarget
+    Name
+      NameDesignatorPrefix
+        Identifier 'x'
+  ColonEq
+  SubtypeIndicationAllocator
+    Keyword(New)
+    SubtypeIndication
+      Name
+        NameDesignatorPrefix
+          Identifier 'f'
+        GenericMapAspect
+          Keyword(Generic)
+          Keyword(Map)
+          LeftPar
+          AssociationList
+            AssociationElement
+              Formal
+                FormalPart
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 't'
+                RightArrow
+              ActualPart
+                ActualPartExpression
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'integer'
+          RightPar
+        AttributeName
+          Tick
+          Keyword(Subtype)
+  SemiColon
