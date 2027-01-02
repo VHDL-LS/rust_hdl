@@ -1184,14 +1184,28 @@ impl Valid<ConcurrentConditionalSignalAssignmentSyntax> {
     }
 }
 impl Valid<ConcurrentProcedureCallOrComponentInstantiationStatementSyntax> {
+    pub fn stmt_label(&self) -> Valid<StmtLabelSyntax> {
+        Valid::new_unchecked(self.inner().stmt_label().expect("node must be valid"))
+    }
+    pub fn name(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    }
+    pub fn generic_map_aspect(&self) -> Option<Valid<GenericMapAspectSyntax>> {
+        self.inner().generic_map_aspect().map(Valid::new_unchecked)
+    }
+    pub fn semi_colon_token(&self) -> SyntaxToken {
+        self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+impl Valid<ConcurrentProcedureCallStatementSyntax> {
     pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
         self.inner().stmt_label().map(Valid::new_unchecked)
     }
     pub fn postponed_token(&self) -> Option<SyntaxToken> {
         self.inner().postponed_token()
     }
-    pub fn name(&self) -> Valid<NameSyntax> {
-        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    pub fn procedure_call(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().procedure_call().expect("node must be valid"))
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
@@ -1291,6 +1305,7 @@ impl Valid<ConcurrentSimpleSignalAssignmentSyntax> {
 pub enum ValidConcurrentStatement {
     BlockStatement(Valid<BlockStatementSyntax>),
     ProcessStatement(Valid<ProcessStatementSyntax>),
+    ConcurrentProcedureCallStatement(Valid<ConcurrentProcedureCallStatementSyntax>),
     ConcurrentProcedureCallOrComponentInstantiationStatement(
         Valid<ConcurrentProcedureCallOrComponentInstantiationStatementSyntax>,
     ),
@@ -1307,6 +1322,11 @@ impl Valid<ConcurrentStatementSyntax> {
             }
             ConcurrentStatementSyntax::ProcessStatement(inner) => {
                 ValidConcurrentStatement::ProcessStatement(Valid::new_unchecked(inner.clone()))
+            }
+            ConcurrentStatementSyntax::ConcurrentProcedureCallStatement(inner) => {
+                ValidConcurrentStatement::ConcurrentProcedureCallStatement(Valid::new_unchecked(
+                    inner.clone(),
+                ))
             }
             ConcurrentStatementSyntax::ConcurrentProcedureCallOrComponentInstantiationStatement(
                 inner,
@@ -1784,7 +1804,7 @@ impl Valid<DiscreteIncompleteTypeDefinitionSyntax> {
 #[derive(Debug, Clone)]
 pub enum ValidDiscreteRange {
     SubtypeIndication(Valid<SubtypeIndicationSyntax>),
-    Expression(Valid<ExpressionSyntax>),
+    Range(Valid<RangeSyntax>),
 }
 impl Valid<DiscreteRangeSyntax> {
     pub fn alternative(&self) -> ValidDiscreteRange {
@@ -1792,8 +1812,8 @@ impl Valid<DiscreteRangeSyntax> {
             DiscreteRangeSyntax::SubtypeIndication(inner) => {
                 ValidDiscreteRange::SubtypeIndication(Valid::new_unchecked(inner.clone()))
             }
-            DiscreteRangeSyntax::Expression(inner) => {
-                ValidDiscreteRange::Expression(Valid::new_unchecked(inner.clone()))
+            DiscreteRangeSyntax::Range(inner) => {
+                ValidDiscreteRange::Range(Valid::new_unchecked(inner.clone()))
             }
         }
     }
@@ -2357,6 +2377,7 @@ impl Valid<EntitySpecificationSyntax> {
 #[derive(Debug, Clone)]
 pub enum ValidEntityStatement {
     ConcurrentAssertionStatement(Valid<ConcurrentAssertionStatementSyntax>),
+    ConcurrentProcedureCallStatement(Valid<ConcurrentProcedureCallStatementSyntax>),
     ConcurrentProcedureCallOrComponentInstantiationStatement(
         Valid<ConcurrentProcedureCallOrComponentInstantiationStatementSyntax>,
     ),
@@ -2367,6 +2388,11 @@ impl Valid<EntityStatementSyntax> {
         match self.inner() {
             EntityStatementSyntax::ConcurrentAssertionStatement(inner) => {
                 ValidEntityStatement::ConcurrentAssertionStatement(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            EntityStatementSyntax::ConcurrentProcedureCallStatement(inner) => {
+                ValidEntityStatement::ConcurrentProcedureCallStatement(Valid::new_unchecked(
                     inner.clone(),
                 ))
             }
@@ -2479,6 +2505,14 @@ impl Valid<ExpressionSyntax> {
                 ValidExpression::QualifiedExpression(Valid::new_unchecked(inner.clone()))
             }
         }
+    }
+}
+impl Valid<ExpressionListSyntax> {
+    pub fn expressions(&self) -> impl Iterator<Item = Valid<ExpressionSyntax>> + use<'_> {
+        self.inner().expressions().map(Valid::new_unchecked)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.inner().comma_token()
     }
 }
 #[derive(Debug, Clone)]
@@ -2799,6 +2833,16 @@ impl Valid<FullTypeDeclarationSyntax> {
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+impl Valid<FunctionCallSyntax> {
+    pub fn generic_map_aspect(&self) -> Option<Valid<GenericMapAspectSyntax>> {
+        self.inner().generic_map_aspect().map(Valid::new_unchecked)
+    }
+    pub fn parameter_map_aspect(&self) -> Option<Valid<ParameterMapAspectSyntax>> {
+        self.inner()
+            .parameter_map_aspect()
+            .map(Valid::new_unchecked)
     }
 }
 impl Valid<FunctionSpecificationSyntax> {
@@ -4050,10 +4094,10 @@ impl Valid<NameResolutionIndicationSyntax> {
 #[derive(Debug, Clone)]
 pub enum ValidNameTail {
     SelectedName(Valid<SelectedNameSyntax>),
-    ParenthesizedName(Valid<ParenthesizedNameSyntax>),
     AttributeName(Valid<AttributeNameSyntax>),
-    GenericMapAspect(Valid<GenericMapAspectSyntax>),
-    ParameterMapAspect(Valid<ParameterMapAspectSyntax>),
+    ParenthesizedExpressionList(Valid<ParenthesizedExpressionListSyntax>),
+    ParenthesizedDiscreteRange(Valid<ParenthesizedDiscreteRangeSyntax>),
+    FunctionCall(Valid<FunctionCallSyntax>),
 }
 impl Valid<NameTailSyntax> {
     pub fn alternative(&self) -> ValidNameTail {
@@ -4061,17 +4105,17 @@ impl Valid<NameTailSyntax> {
             NameTailSyntax::SelectedName(inner) => {
                 ValidNameTail::SelectedName(Valid::new_unchecked(inner.clone()))
             }
-            NameTailSyntax::ParenthesizedName(inner) => {
-                ValidNameTail::ParenthesizedName(Valid::new_unchecked(inner.clone()))
-            }
             NameTailSyntax::AttributeName(inner) => {
                 ValidNameTail::AttributeName(Valid::new_unchecked(inner.clone()))
             }
-            NameTailSyntax::GenericMapAspect(inner) => {
-                ValidNameTail::GenericMapAspect(Valid::new_unchecked(inner.clone()))
+            NameTailSyntax::ParenthesizedExpressionList(inner) => {
+                ValidNameTail::ParenthesizedExpressionList(Valid::new_unchecked(inner.clone()))
             }
-            NameTailSyntax::ParameterMapAspect(inner) => {
-                ValidNameTail::ParameterMapAspect(Valid::new_unchecked(inner.clone()))
+            NameTailSyntax::ParenthesizedDiscreteRange(inner) => {
+                ValidNameTail::ParenthesizedDiscreteRange(Valid::new_unchecked(inner.clone()))
+            }
+            NameTailSyntax::FunctionCall(inner) => {
+                ValidNameTail::FunctionCall(Valid::new_unchecked(inner.clone()))
             }
         }
     }
@@ -4567,12 +4611,17 @@ impl Valid<ParameterListSyntax> {
         )
     }
 }
-impl Valid<ParameterMapAspectSyntax> {
+impl Valid<ParameterMapSyntax> {
     pub fn parameter_token(&self) -> SyntaxToken {
         self.inner().parameter_token().expect("node must be valid")
     }
     pub fn map_token(&self) -> SyntaxToken {
         self.inner().map_token().expect("node must be valid")
+    }
+}
+impl Valid<ParameterMapAspectSyntax> {
+    pub fn parameter_map(&self) -> Option<Valid<ParameterMapSyntax>> {
+        self.inner().parameter_map().map(Valid::new_unchecked)
     }
     pub fn left_par_token(&self) -> SyntaxToken {
         self.inner().left_par_token().expect("node must be valid")
@@ -4606,6 +4655,21 @@ impl Valid<ParenthesizedConditionSyntax> {
         self.inner().right_par_token().expect("node must be valid")
     }
 }
+impl Valid<ParenthesizedDiscreteRangeSyntax> {
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn discrete_range_list(&self) -> Valid<DiscreteRangeListSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .discrete_range_list()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+}
 impl Valid<ParenthesizedElementResolutionSyntax> {
     pub fn left_par_token(&self) -> SyntaxToken {
         self.inner().left_par_token().expect("node must be valid")
@@ -4634,6 +4698,17 @@ impl Valid<ParenthesizedExpressionSyntax> {
         self.inner().right_par_token().expect("node must be valid")
     }
 }
+impl Valid<ParenthesizedExpressionListSyntax> {
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn expression_list(&self) -> Valid<ExpressionListSyntax> {
+        Valid::new_unchecked(self.inner().expression_list().expect("node must be valid"))
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+}
 impl Valid<ParenthesizedExpressionOrAggregateSyntax> {
     pub fn left_par_token(&self) -> SyntaxToken {
         self.inner().left_par_token().expect("node must be valid")
@@ -4657,17 +4732,6 @@ impl Valid<ParenthesizedInterfaceListSyntax> {
                 .formal_parameter_list()
                 .expect("node must be valid"),
         )
-    }
-    pub fn right_par_token(&self) -> SyntaxToken {
-        self.inner().right_par_token().expect("node must be valid")
-    }
-}
-impl Valid<ParenthesizedNameSyntax> {
-    pub fn left_par_token(&self) -> SyntaxToken {
-        self.inner().left_par_token().expect("node must be valid")
-    }
-    pub fn association_list(&self) -> Valid<AssociationListSyntax> {
-        Valid::new_unchecked(self.inner().association_list().expect("node must be valid"))
     }
     pub fn right_par_token(&self) -> SyntaxToken {
         self.inner().right_par_token().expect("node must be valid")
@@ -5465,12 +5529,29 @@ impl Valid<QualifiedExpressionAllocatorSyntax> {
         )
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidRange {
+    SimpleRange(Valid<SimpleRangeSyntax>),
+    Expression(Valid<ExpressionSyntax>),
+}
+impl Valid<RangeSyntax> {
+    pub fn alternative(&self) -> ValidRange {
+        match self.inner() {
+            RangeSyntax::SimpleRange(inner) => {
+                ValidRange::SimpleRange(Valid::new_unchecked(inner.clone()))
+            }
+            RangeSyntax::Expression(inner) => {
+                ValidRange::Expression(Valid::new_unchecked(inner.clone()))
+            }
+        }
+    }
+}
 impl Valid<RangeConstraintSyntax> {
     pub fn range_token(&self) -> SyntaxToken {
         self.inner().range_token().expect("node must be valid")
     }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn range(&self) -> Valid<RangeSyntax> {
+        Valid::new_unchecked(self.inner().range().expect("node must be valid"))
     }
 }
 impl Valid<RecordConstraintSyntax> {
@@ -6327,6 +6408,17 @@ impl Valid<SimpleModeIndicationSyntax> {
     }
     pub fn initial_value(&self) -> Option<Valid<InitialValueSyntax>> {
         self.inner().initial_value().map(Valid::new_unchecked)
+    }
+}
+impl Valid<SimpleRangeSyntax> {
+    pub fn lhs(&self) -> Valid<ExpressionSyntax> {
+        Valid::new_unchecked(self.inner().lhs().expect("node must be valid"))
+    }
+    pub fn direction(&self) -> DirectionSyntax {
+        self.inner().direction().expect("node must be valid")
+    }
+    pub fn rhs(&self) -> Valid<ExpressionSyntax> {
+        Valid::new_unchecked(self.inner().rhs().expect("node must be valid"))
     }
 }
 impl Valid<SimpleReleaseAssignmentSyntax> {

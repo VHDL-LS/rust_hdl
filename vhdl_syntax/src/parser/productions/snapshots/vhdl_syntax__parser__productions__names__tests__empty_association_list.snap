@@ -9,9 +9,9 @@ foo()
 Name
   NameDesignatorPrefix
     Identifier 'foo'
-  ParenthesizedName
+  ParenthesizedExpressionList
     LeftPar
     RightPar
 
 == diagnostics ==
-1:5 expected AssociationList
+1:5 expected ExpressionList

@@ -370,6 +370,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::ConcurrentAssertionStatement
         | NodeKind::ConcurrentConditionalSignalAssignment
         | NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement
+        | NodeKind::ConcurrentProcedureCallStatement
         | NodeKind::ConcurrentSelectedSignalAssignment
         | NodeKind::ConcurrentSimpleSignalAssignment
         | NodeKind::ExitStatement
@@ -1120,11 +1121,14 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::QualifiedExpressionAllocator
         | NodeKind::AttributeName
         | NodeKind::BinaryExpression
+        | NodeKind::SimpleRange
         | NodeKind::LiteralExpression
         | NodeKind::Name
         | NodeKind::NameExpression
         | NodeKind::ParenthesizedExpressionOrAggregate
-        | NodeKind::ParenthesizedName
+        | NodeKind::ParenthesizedExpressionList
+        | NodeKind::ParenthesizedDiscreteRange
+        | NodeKind::FunctionCall
         | NodeKind::PhysicalLiteral
         | NodeKind::PhysicalLiteralExpression
         | NodeKind::QualifiedExpression

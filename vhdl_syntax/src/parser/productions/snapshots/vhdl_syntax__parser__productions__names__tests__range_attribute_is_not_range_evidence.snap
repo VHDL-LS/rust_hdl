@@ -1,0 +1,21 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "name_to_test_text(\"a(b'range, 1)\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'a'
+  ParenthesizedExpressionList
+    LeftPar
+    ExpressionList
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'b'
+          AttributeName
+            Tick
+            Keyword(Range)
+      Comma
+      LiteralExpression
+        AbstractLiteral '1'
+    RightPar

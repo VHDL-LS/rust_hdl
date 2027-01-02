@@ -8,16 +8,13 @@ WaveformElements
       Name
         NameDesignatorPrefix
           Identifier 'bar'
-        ParenthesizedName
+        ParenthesizedDiscreteRange
           LeftPar
-          AssociationList
-            AssociationElement
-              ActualPart
-                ActualPartExpression
-                  BinaryExpression
-                    LiteralExpression
-                      AbstractLiteral '1'
-                    Keyword(To)
-                    LiteralExpression
-                      AbstractLiteral '3'
+          DiscreteRangeList
+            SimpleRange
+              LiteralExpression
+                AbstractLiteral '1'
+              Keyword(To)
+              LiteralExpression
+                AbstractLiteral '3'
           RightPar

@@ -50,10 +50,13 @@ CaseGenerateStatement =
 ComponentInstantiationStatement =
   stmt_label:(Label ':') InstantiatedUnit GenericMapAspect? PortMapAspect? ';'
 
-// A procedure with zero arguments (`proc_call: foo;`) and a component instantiation (`inst: cmp;`) without generic / port
-// maps are indistinguishable.
+ConcurrentProcedureCallStatement =
+  stmt_label:(Label ':')? 'postponed'? ProcedureCall ';'
+
+// A procedure call without parameters (`proc_call: foo;`) and a component instantiation without a
+// port map (`inst: cmp;`) are indistinguishable. Since VHDL-2019, both also accept a generic map.
 ConcurrentProcedureCallOrComponentInstantiationStatement =
-  stmt_label:(Label ':')? 'postponed'? Name ';'
+  stmt_label:(Label ':') Name GenericMapAspect? ';'
 
 ConcurrentAssertionStatement =
   stmt_label:(Label ':')? 'postponed'? Assertion ';'
@@ -103,6 +106,7 @@ ConcurrentSignalAssignmentStatement =
 ConcurrentStatement =
   BlockStatement
 | ProcessStatement
+| ConcurrentProcedureCallStatement
 | ConcurrentProcedureCallOrComponentInstantiationStatement
 | ConcurrentAssertionStatement
 | ConcurrentSignalAssignmentStatement
@@ -138,7 +142,7 @@ IfGenerateStatement =
 InstantiatedUnit =
   instantiated_component:('component'? Name)
   // LRM has `"entity" name [ "(" identifier ")" ]`. The `(identifier)`
-  // architecture-disambiguation is absorbed as a `ParenthesizedName` tail.
+  // architecture-disambiguation is absorbed as a `ParenthesizedExpressionList` tail.
 | instantiated_entity:('entity' Name)
 | instantiated_configuration:('configuration' Name)
 
@@ -225,7 +229,7 @@ BlockDeclarativeItem =
 // name following the first (the resolution_function_name + type_mark
 // pattern, or the `(element_resolution)` + type_mark pattern). The wrapped
 // `name "(" actual_designator ")"` forms collapse into `Expression`
-// because `Name` accepts a `ParenthesizedName` tail; analysis disambiguates
+// because `Name` greedily parses parenthesized name tails; analysis disambiguates
 // type conversions / resolution functions later.
 ActualPartBody =
   actual_part_expression:ConditionalExpression
@@ -313,8 +317,11 @@ GenericClause =
 GenericMapAspect =
   'generic' 'map' '(' AssociationList ')'
 
+ParameterMapAspect =
+  parameter_map:('parameter' 'map')? '(' AssociationList ')'
+
 // LRM has `"group" identifier ":" name "(" group_constituent_list ")" ";"`.
-// The `(group_constituent_list)` is absorbed as a `ParenthesizedName` tail on
+// The `(group_constituent_list)` is absorbed as a `ParenthesizedExpressionList` tail on
 // the preceding `Name`, so no explicit list/parens are needed here.
 GroupDeclaration =
   'group' '#identifier' ':' Name ';'
@@ -636,6 +643,7 @@ EntityStatementPart =
 
 EntityStatement =
   ConcurrentAssertionStatement
+| ConcurrentProcedureCallStatement
 | ConcurrentProcedureCallOrComponentInstantiationStatement
 | ProcessStatement
 
@@ -752,11 +760,6 @@ BinaryOperator =
 | 'mod'
 | 'rem'
 | '**'
-  // `to`/`downto` are folded into `BinaryOperator` so an `a to b` range
-  // parses as a `BinaryExpression`, removing the need for a separate `range`
-  // production.
-| 'to'
-| 'downto'
 
 Lhs =
   Expression
@@ -807,7 +810,7 @@ AbsolutePathname =
   '.' PartialPathname
 
 // `(expression)` after the attribute designator becomes a separate
-// `ParenthesizedName` tail on the enclosing `Name`
+// tail on the enclosing `Name`
 AttributeName =
   Signature? '\'' AttributeDesignator
 
@@ -863,27 +866,25 @@ Suffix =
 SelectedName =
   '.' Suffix
 
-// Indexed names, slice names, function calls, type conversions, and the
-// `group_constituent_list` of a group declaration all collapse to this
-// parenthesized association list. Analysis decides which one it is.
-ParenthesizedName =
-  '(' AssociationList ')'
-
-// `GenericMapAspect` and `ParameterMapAspect` are the map aspects of a function or
-// procedure call (`foo generic map (...) parameter map (...)`). LRM:
-//   function_call        ::= name [generic_map_aspect] [parameter_map_aspect]
-//   parameter_map_aspect ::= ["parameter" "map"] "(" association_list ")"
-// Without the `parameter map` keywords, the latter is a `ParenthesizedName`.
-//
 // A `GenericMapAspect` is only a tail in expressions and procedure calls. Where the
 // production containing the name has a `GenericMapAspect` of its own
 // (instantiations, `SubtypeIndication GenericMapAspect?`, ...), it belongs to that
-// production. `label: foo generic map (...);` is a component instantiation.
+// production. In `label: foo generic map (...);`, it belongs to the statement.
 NameTail =
-  SelectedName | ParenthesizedName | AttributeName | GenericMapAspect | ParameterMapAspect
+  SelectedName
+| AttributeName
+| ParenthesizedExpressionList
+| ParenthesizedDiscreteRange
+| FunctionCall
 
-ParameterMapAspect =
-  'parameter' 'map' '(' AssociationList ')'
+ParenthesizedExpressionList =
+  '(' expression_list:(Expression (',' Expression)*) ')'
+
+ParenthesizedDiscreteRange =
+  '(' discrete_range_list:(DiscreteRange (',' DiscreteRange)*) ')'
+
+FunctionCall =
+  GenericMapAspect? ParameterMapAspect?
 
 //==============================================================================
 // § 12: Scope and Visibility
@@ -1483,13 +1484,19 @@ RecordConstraint =
 RecordElementConstraint =
   SimpleName ElementConstraint
 
-// `to`/`downto` are now `BinaryOperator`s, so an `a to b` range parses as a
-// `BinaryExpression`. `range_constraint` therefore takes a plain expression.
-RangeConstraint =
-  'range' Expression
+Direction =
+  'to' | 'downto'
 
-// TODO: Refactor Expression -> Range
-DiscreteRange = SubtypeIndication | Expression
+SimpleRange = 
+  Lhs Direction Rhs
+
+Range =
+  SimpleRange | Expression
+
+RangeConstraint =
+  'range' Range
+
+DiscreteRange = SubtypeIndication | Range
 
 RecordTypeDefinition =
   record_type_definition_preamble:'record'

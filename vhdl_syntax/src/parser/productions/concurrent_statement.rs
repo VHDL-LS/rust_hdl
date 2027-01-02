@@ -7,9 +7,9 @@
 use crate::parser::error::SyntaxErrKind;
 use crate::parser::marker::{CompletedMarker, Marker, Precede, UnknownMarker};
 use crate::parser::productions::declarations::is_start_of_declarative_part;
+use crate::parser::productions::names::{NamePart, NameParts};
 use crate::parser::util::{choice_options, StallGuard};
 use crate::parser::Parser;
-use crate::standard::VHDLStandard;
 use crate::syntax::child::{Child, ChildKind};
 use crate::syntax::meta::Layout;
 use crate::syntax::node_kind::NodeKind::*;
@@ -19,6 +19,15 @@ use crate::syntax::{
 };
 use crate::tokens::token_kind::Keyword as Kw;
 use crate::tokens::TokenKind::{self, *};
+
+/// What a concurrent statement that starts with a name is, judging by that name.
+/// Signal assignments are not considered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum NameStatement {
+    Instantiation,
+    Call,
+    CallOrInstantiation,
+}
 
 impl Parser {
     pub(crate) fn block_statement(&mut self) -> CompletedMarker {
@@ -201,15 +210,47 @@ impl Parser {
         }
     }
 
+    /// Classifies the statement whose name starts at the current token.
+    ///
+    /// `may_be_instantiation` is whether the tokens before the name allow an instantiation.
+    fn classify_name_statement(&self, may_be_instantiation: bool) -> NameStatement {
+        let mut parts = NameParts::starting_at(self, 1);
+        let mut has_generic_map = false;
+        for part in parts.by_ref() {
+            match part {
+                NamePart::Attribute | NamePart::Parenthesized | NamePart::ParameterMap => {
+                    return NameStatement::Call
+                }
+                // Only a call has anything but a port map after its generic map
+                _ if has_generic_map => return NameStatement::Call,
+                NamePart::GenericMap => has_generic_map = true,
+                NamePart::Selected => {}
+            }
+        }
+        match parts.peek() {
+            // Before VHDL-2019, or if it is malformed, a generic map is not part of the name.
+            Keyword(Kw::Port | Kw::Generic) => NameStatement::Instantiation,
+            // An unfinished name tail
+            LeftPar | Keyword(Kw::Parameter) => NameStatement::Call,
+            _ if may_be_instantiation => NameStatement::CallOrInstantiation,
+            _ => NameStatement::Call,
+        }
+    }
+
     /// Concurrent statements match on `postponed`.
     /// This rejects them for those that don't accept the keyword (generate statements,
     /// block statements, ...) to avoid infinite recursion.
     fn reject_postponed(&mut self) {
         if self.opt_token(Keyword(Kw::Postponed)) {
-            self.push_err(SyntaxErrKind::Unexpected(ChildKind::Token(Keyword(
-                Kw::Postponed,
-            ))));
+            self.unexpected_postponed();
         }
+    }
+
+    /// Reports the `postponed` that was just consumed.
+    fn unexpected_postponed(&mut self) {
+        self.push_err(SyntaxErrKind::Unexpected(ChildKind::Token(Keyword(
+            Kw::Postponed,
+        ))));
     }
 
     pub(crate) fn concurrent_statement(&mut self) -> Option<CompletedMarker> {
@@ -238,18 +279,22 @@ impl Parser {
                 let unknown = self.start_unknown();
                 let has_label = self.opt_label();
                 let postponed = self.opt_token(Keyword(Kw::Postponed));
-                let name = if self.next_is_call_with_map_aspect(has_label && !postponed) {
+                let statement = self.classify_name_statement(has_label && !postponed);
+                if postponed && statement == NameStatement::Instantiation {
+                    self.unexpected_postponed();
+                }
+                let name = if statement == NameStatement::Call {
                     self.callable_name()
                 } else {
                     self.name()
                 };
-                let marker = match self.peek_token() {
-                    LTE => {
+                let marker = match (self.peek_token(), statement) {
+                    (LTE, _) => {
                         name.precede(self, NameTarget).complete(self);
                         self.skip();
                         self.signal_assignment_after_lte(unknown)
                     }
-                    Keyword(Kw::Port | Kw::Generic) => {
+                    (_, NameStatement::Instantiation) => {
                         if !has_label {
                             self.push_err(SyntaxErrKind::Expected(Child::Node(Box::new([
                                 StmtLabel,
@@ -260,12 +305,17 @@ impl Parser {
                         self.instantiation_statement_inner();
                         marker
                     }
-                    // Could be an instantiated unit without ports and generics
-                    // or a procedure call
-                    _ => unknown.resolve(
-                        self,
-                        ConcurrentProcedureCallOrComponentInstantiationStatement,
-                    ),
+                    (_, NameStatement::CallOrInstantiation) => {
+                        let marker = unknown.resolve(
+                            self,
+                            ConcurrentProcedureCallOrComponentInstantiationStatement,
+                        );
+                        self.opt_generic_map_aspect();
+                        marker
+                    }
+                    (_, NameStatement::Call) => {
+                        unknown.resolve(self, ConcurrentProcedureCallStatement)
+                    }
                 };
                 self.expect_token(SemiColon);
                 Some(marker.complete(self))
@@ -292,43 +342,6 @@ impl Parser {
                 ]);
                 None
             }
-        }
-    }
-
-    /// Whether a (VHDL-2019) procedure call with a generic or parameter map aspect follows.
-    ///
-    /// `foo generic map (...);` is a component instantiation if one is possible here
-    /// (`may_be_instantiation`), and a procedure call otherwise.
-    fn next_is_call_with_map_aspect(&mut self, may_be_instantiation: bool) -> bool {
-        if self.standard() < VHDLStandard::VHDL2019 {
-            return false;
-        }
-        let start = self.token_index();
-        let generic_idx = match self.lookahead_skip_n(
-            0,
-            [
-                Keyword(Kw::Generic),
-                Keyword(Kw::Parameter),
-                Keyword(Kw::Port),
-                LTE,
-                SemiColon,
-            ],
-        ) {
-            Ok((Keyword(Kw::Parameter), _)) => return true,
-            Ok((Keyword(Kw::Generic), idx)) => idx - start,
-            _ => return false,
-        };
-        // generic map ( ... )
-        if !self.next_nth_is(LeftPar, generic_idx + 2) {
-            return false;
-        }
-        let Ok((_, end)) = self.lookahead_skip_n(generic_idx + 3, [RightPar]) else {
-            return false;
-        };
-        match self.peek_nth_token(end - start + 1) {
-            Keyword(Kw::Parameter) | LeftPar => true,
-            SemiColon => !may_be_instantiation,
-            _ => false,
         }
     }
 
@@ -584,6 +597,7 @@ impl Parser {
 mod tests {
     use crate::parser::test_utils::{to_test_text, to_test_text_2019};
     use crate::parser::Parser;
+    use crate::standard::VHDLStandard::VHDL2019;
 
     fn stmt_to_test_text(input: &str) -> String {
         to_test_text(Parser::concurrent_statement, input)
@@ -1137,8 +1151,93 @@ end architecture;",
         ));
         insta::assert_snapshot!(to_test_text_2019(
             Parser::concurrent_statement,
+            "u: foo generic map (a => 1) port map (b => c);"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "u: component foo generic map (a => 1);"
+        ));
+    }
+
+    #[test]
+    fn instantiation_with_only_a_generic_map_is_ambiguous_since_vhdl2019() {
+        insta::assert_snapshot!(stmt_to_test_text("u: foo generic map (a => 1);"));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
             "u: foo generic map (a => 1);"
         ));
+    }
+
+    #[test]
+    fn labelled_name_is_a_call_or_an_instantiation() {
+        insta::assert_snapshot!(stmt_to_test_text("u: foo;"));
+        insta::assert_snapshot!(stmt_to_test_text("u: lib.pkg.foo;"));
+    }
+
+    #[test]
+    fn instantiation_cannot_be_postponed() {
+        assert_recovery_snapshot!(
+            "u: postponed foo port map (a => b);",
+            Parser::concurrent_statement
+        );
+        assert_recovery_snapshot!(
+            "u: postponed foo generic map (a => 1);",
+            Parser::concurrent_statement
+        );
+        assert_recovery_snapshot!(
+            "postponed foo port map (a => b);",
+            Parser::concurrent_statement
+        );
+    }
+
+    #[test]
+    fn postponed_name_is_a_procedure_call() {
+        insta::assert_snapshot!(stmt_to_test_text("u: postponed foo;"));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::concurrent_statement,
+            "u: postponed foo generic map (a => 1);"
+        ));
+    }
+
+    #[test]
+    fn parenthesized_tail_makes_a_procedure_call() {
+        insta::assert_snapshot!(stmt_to_test_text("u: foo(x => a);"));
+        insta::assert_snapshot!(stmt_to_test_text("u: arr(1).method;"));
+    }
+
+    #[test]
+    fn component_instantiation_without_label() {
+        assert_recovery_snapshot!("foo port map (a => b);", Parser::concurrent_statement);
+        assert_recovery_snapshot!("foo generic map (a => 1);", Parser::concurrent_statement);
+    }
+
+    #[test]
+    fn instantiation_with_malformed_generic_map() {
+        assert_recovery_snapshot!(
+            VHDL2019,
+            "u: foo generic map (a => 1 port map (b => c);",
+            Parser::concurrent_statement
+        );
+        assert_recovery_snapshot!(VHDL2019, "u: foo generic;", Parser::concurrent_statement);
+    }
+
+    #[test]
+    fn instantiation_with_missing_suffix() {
+        assert_recovery_snapshot!("u: work. port map (a => b);", Parser::concurrent_statement);
+    }
+
+    #[test]
+    fn call_with_port_map() {
+        assert_recovery_snapshot!(
+            VHDL2019,
+            "u: foo parameter map (a) port map (b => c);",
+            Parser::concurrent_statement
+        );
+    }
+
+    #[test]
+    fn labelled_call_with_unclosed_arguments() {
+        assert_recovery_snapshot!("u: foo(a;", Parser::concurrent_statement);
     }
 
     #[test]

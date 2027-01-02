@@ -15,7 +15,7 @@ AliasDeclaration
         IndexConstraint
           LeftPar
           DiscreteRangeList
-            BinaryExpression
+            SimpleRange
               LiteralExpression
                 AbstractLiteral '0'
               Keyword(To)

@@ -1,0 +1,16 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "name_to_test_text(\"f(open)\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'f'
+  FunctionCall
+    ParameterMapAspect
+      LeftPar
+      AssociationList
+        AssociationElement
+          ActualPart
+            ActualPartOpen
+              Keyword(Open)
+      RightPar

@@ -153,7 +153,8 @@ impl Parser {
         // LRM 5.3.2.1: a subtype indication used as a discrete range
         // shall not contain a resolution indication.
         if !self.next_is_one_of([Identifier, StringLiteral, CharacterLiteral, LtLt]) {
-            self.expression();
+            let expr = self.expression();
+            self.range_after_expression(expr);
             return;
         }
         let name = self.callable_name();
@@ -168,7 +169,8 @@ impl Parser {
             subtype.complete(self);
         } else {
             let primary = self.continue_primary_after_name(name);
-            self.expression_from_primary(primary);
+            let expr = self.expression_from_primary(primary);
+            self.range_after_expression(expr);
         }
     }
 }

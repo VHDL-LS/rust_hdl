@@ -6,14 +6,14 @@ ArrayIncompleteTypeDefinition
   Keyword(Array)
   LeftPar
   ArrayIndexIncompleteTypeList
-    BinaryExpression
+    SimpleRange
       LiteralExpression
         AbstractLiteral '0'
       Keyword(To)
       LiteralExpression
         AbstractLiteral '7'
     Comma
-    BinaryExpression
+    SimpleRange
       NameExpression
         Name
           NameDesignatorPrefix
@@ -37,7 +37,7 @@ ArrayIncompleteTypeDefinition
           Identifier 'natural'
       RangeConstraint
         Keyword(Range)
-        BinaryExpression
+        SimpleRange
           LiteralExpression
             AbstractLiteral '0'
           Keyword(To)

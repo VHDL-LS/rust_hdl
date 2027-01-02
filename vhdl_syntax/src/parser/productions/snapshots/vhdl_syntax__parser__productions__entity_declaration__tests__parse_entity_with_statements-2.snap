@@ -1,0 +1,25 @@
+---
+source: vhdl_syntax/src/parser/productions/entity_declaration.rs
+expression: "to_test_text(Parser::entity_declaration,\n\"\\\nentity myent is\nbegin\n  u: check;\nend entity;\",)"
+---
+EntityDeclaration
+  EntityDeclarationPreamble
+    Keyword(Entity)
+    Identifier 'myent'
+    Keyword(Is)
+  EntityStatements
+    DeclarationStatementSeparator
+      Keyword(Begin)
+    EntityStatementPart
+      ConcurrentProcedureCallOrComponentInstantiationStatement
+        StmtLabel
+          Identifier 'u'
+          Colon
+        Name
+          NameDesignatorPrefix
+            Identifier 'check'
+        SemiColon
+  EntityDeclarationEpilogue
+    Keyword(End)
+    Keyword(Entity)
+    SemiColon

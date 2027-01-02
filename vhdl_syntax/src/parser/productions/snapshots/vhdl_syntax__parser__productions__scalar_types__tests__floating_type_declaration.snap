@@ -9,7 +9,7 @@ FullTypeDeclaration
   NumericTypeDefinition
     RangeConstraint
       Keyword(Range)
-      BinaryExpression
+      SimpleRange
         NameExpression
           Name
             NameDesignatorPrefix

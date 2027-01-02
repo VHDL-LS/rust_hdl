@@ -100,7 +100,8 @@ The `NameTail` replaces and simplifies the LRM's nested `SelectedName` / `Indexe
 ```
 
 Two of the LRM's name productions carry over as name tails with only the `Prefix` removed.
-The first one is the `SelectedName`:
+
+**`SelectedName`:**
 
 ```diff
 SelectedName =
@@ -109,7 +110,9 @@ SelectedName =
    Suffix
 ```
 
-For the second one, the `AttributeName`, the trailing `Expression` was dropped as well, since it is ambiguous with a trailing association list:
+**`AttributeName`**:
+
+Here, the trailing `Expression` was dropped, since it is ambiguous with a trailing parenthesized tail:
 
 ```diff
 AttributeName =
@@ -146,13 +149,33 @@ AttributeSpecification =
    ';'
 ```
 
-The `IndexedName` and `SliceName` are merged into a `ParenthesizedName`:
+### Parenthesized name tails
+
+The `IndexedName`, `SliceName`, and `FunctionCall` are ambiguous.
+In this implementation, they are replaced by three productions.
+The `FunctionCall` is syntactically the closest to the LRM.
+Note, however, that this is only generated when unambiguous, for example, when the tail contains a `=>`, `open`, or `inertial` token.
+The exact rules are more complicated than that, but are not elaborated in detail here.
+
+```diff
+FunctionCall =
+-  Name
+   GenericMapAspect?
+   ParameterMapAspect?
+```
+
+Instead of the `IndexedName` and `SliceName`, there are the `ParenthesizedExpressionList` and `ParenthesizedDiscreteRange`:
 
 ```diff
 - IndexedName
 - SliceName
-+ ParenthesizedName
++ ParenthesizedExpressionList
++ ParenthesizedDiscreteRange
 ```
+
+Similar to the case above, the `ParenthesizedDiscreteRange` is generated when unambiguous (e.g., a `to` or `downto` is detected in the name tail), else the `ParenthesizedExpressionList` is generated.
+
+Note that in most real-world VHDL, the overwhelming majority of parenthesized name tails will be a `ParenthesizedExpressionList`.
 
 ## External Names
 
@@ -197,12 +220,6 @@ PathnameElement =
 ## Formal and Actual Parts
 
 Actual parts are the elements of the association lists in function calls, procedure calls and instantiations.
-As part of the name broadening strategy, these are merged into the `ParenthesizedName`, which is just a parenthesized `AssociationList`:
-
-```
-ParenthesizedName =
-  '(' AssociationList ')'
-```
 
 The `ActualPart` has been broadened, with the `ActualPartBody` carrying an `Expression`, a `SubtypeIndication` or the `open` keyword:
 
@@ -290,19 +307,6 @@ ProcedureCall =
 Several productions that cannot be distinguished from a name were removed altogether:
 
 ```diff
-- FunctionCall
 - GenerateSpecification
 - TypeConversion
-```
-
-A parameter map aspect without the `parameter map` prefix will be parsed as a parenthesized tail of a name. Therefore, the keyword is mandatory here:
-
-```diff
-ParameterMapAspect =
--  ('parameter' 'map')?
-+  'parameter'
-+  'map'
-   '('
-   AssociationList
-   ')'
 ```

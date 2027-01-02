@@ -18,14 +18,11 @@ CaseGenerateStatement
         Name
           NameDesignatorPrefix
             Identifier 'expr'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '0'
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '0'
             RightPar
       Plus
       LiteralExpression

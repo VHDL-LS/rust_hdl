@@ -1,0 +1,24 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "name_to_test_text(\"a(integer range b'range)\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'a'
+  ParenthesizedDiscreteRange
+    LeftPar
+    DiscreteRangeList
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'integer'
+        RangeConstraint
+          Keyword(Range)
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'b'
+              AttributeName
+                Tick
+                Keyword(Range)
+    RightPar

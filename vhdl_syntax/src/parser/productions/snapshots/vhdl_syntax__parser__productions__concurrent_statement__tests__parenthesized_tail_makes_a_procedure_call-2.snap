@@ -1,0 +1,21 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "stmt_to_test_text(\"u: arr(1).method;\")"
+---
+ConcurrentProcedureCallStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  Name
+    NameDesignatorPrefix
+      Identifier 'arr'
+    ParenthesizedExpressionList
+      LeftPar
+      ExpressionList
+        LiteralExpression
+          AbstractLiteral '1'
+      RightPar
+    SelectedName
+      Dot
+      Identifier 'method'
+  SemiColon

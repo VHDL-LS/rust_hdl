@@ -105,6 +105,20 @@ impl Parser {
         }
     }
 
+    pub(crate) fn range_after_expression(&mut self, expr: impl Precede) {
+        if self.next_is_one_of([Keyword(Kw::To), Keyword(Kw::Downto)]) {
+            let simple_range = expr.precede(self, NodeKind::SimpleRange);
+            self.skip(); // to | downto
+            self.expression();
+            simple_range.complete(self);
+        }
+    }
+
+    pub(crate) fn range(&mut self) {
+        let expr = self.expression();
+        self.range_after_expression(expr);
+    }
+
     pub(crate) fn element_constraint(&mut self) -> CompletedMarker {
         let unknown = self.start_unknown();
         self.expect_token(LeftPar);
@@ -153,13 +167,10 @@ impl Parser {
         });
     }
 
-    /// `range_constraint ::= "range" expression`. `to`/`downto` are binary
-    /// operators in the expression grammar, so the old `range` production is
-    /// gone and the constraint body is just an expression.
     pub(crate) fn range_constraint(&mut self) {
         self.node(RangeConstraint, |p| {
             p.expect_kw(Kw::Range);
-            p.expression();
+            p.range();
         });
     }
 }

@@ -14,25 +14,26 @@ SimpleVariableAssignment
       Name
         NameDesignatorPrefix
           Identifier 'f'
-        GenericMapAspect
-          Keyword(Generic)
-          Keyword(Map)
-          LeftPar
-          AssociationList
-            AssociationElement
-              Formal
-                FormalPart
-                  Name
-                    NameDesignatorPrefix
-                      Identifier 't'
-                RightArrow
-              ActualPart
-                ActualPartExpression
-                  NameExpression
+        FunctionCall
+          GenericMapAspect
+            Keyword(Generic)
+            Keyword(Map)
+            LeftPar
+            AssociationList
+              AssociationElement
+                Formal
+                  FormalPart
                     Name
                       NameDesignatorPrefix
-                        Identifier 'integer'
-          RightPar
+                        Identifier 't'
+                  RightArrow
+                ActualPart
+                  ActualPartExpression
+                    NameExpression
+                      Name
+                        NameDesignatorPrefix
+                          Identifier 'integer'
+            RightPar
         AttributeName
           Tick
           Keyword(Subtype)

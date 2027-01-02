@@ -1,0 +1,32 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "to_test_text_2019(Parser::name, \"f(a when b else c)\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'f'
+  FunctionCall
+    ParameterMapAspect
+      LeftPar
+      AssociationList
+        AssociationElement
+          ActualPart
+            ActualPartExpression
+              WhenElseExpression
+                WhenExpression
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'a'
+                  Keyword(When)
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'b'
+                ElseExpression
+                  Keyword(Else)
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'c'
+      RightPar

@@ -1,39 +1,41 @@
 ---
 source: vhdl_syntax/src/parser/productions/sequential_statement.rs
-expression: "to_test_text_requiring_2019(Parser::sequential_statement,\n\"foo generic map (a => 1) parameter map (b);\")"
+expression: "to_test_text_2019(Parser::sequential_statement,\n\"foo generic map (a => 1) parameter map (b);\")"
 ---
 ProcedureCallStatement
   Name
     NameDesignatorPrefix
       Identifier 'foo'
-    GenericMapAspect
-      Keyword(Generic)
-      Keyword(Map)
-      LeftPar
-      AssociationList
-        AssociationElement
-          Formal
-            FormalPart
-              Name
-                NameDesignatorPrefix
-                  Identifier 'a'
-            RightArrow
-          ActualPart
-            ActualPartExpression
-              LiteralExpression
-                AbstractLiteral '1'
-      RightPar
-    ParameterMapAspect
-      Keyword(Parameter)
-      Keyword(Map)
-      LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              NameExpression
+    FunctionCall
+      GenericMapAspect
+        Keyword(Generic)
+        Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            Formal
+              FormalPart
                 Name
                   NameDesignatorPrefix
-                    Identifier 'b'
-      RightPar
+                    Identifier 'a'
+              RightArrow
+            ActualPart
+              ActualPartExpression
+                LiteralExpression
+                  AbstractLiteral '1'
+        RightPar
+      ParameterMapAspect
+        ParameterMap
+          Keyword(Parameter)
+          Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            ActualPart
+              ActualPartExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'b'
+        RightPar
   SemiColon

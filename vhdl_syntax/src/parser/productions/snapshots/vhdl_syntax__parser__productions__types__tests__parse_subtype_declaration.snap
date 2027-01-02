@@ -14,7 +14,7 @@ SubtypeDeclaration
       IndexConstraint
         LeftPar
         DiscreteRangeList
-          BinaryExpression
+          SimpleRange
             BinaryExpression
               LiteralExpression
                 AbstractLiteral '2'

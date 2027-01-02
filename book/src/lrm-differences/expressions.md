@@ -160,40 +160,25 @@ ElementAssociation =
 
 ## Ranges
 
-Ranges can be difficult to distinguish from plain expressions.
-To simplify matters, a `BinaryExpression` can also denote a range: the `to` and `downto` keywords are folded into the `BinaryOperator`:
-
-```
-BinaryOperator =
-  'and'
-| 'or'
-...
-| 'to'
-| 'downto'
-```
-
-Therefore, the LRM's `Range`, `Direction`, and `SimpleRange` no longer exist; they are entirely absorbed by `Expression`:
+Since `Expression` already covers `AttributeName`, that alternative is dropped:
 
 ```diff
-- Range
-- Direction
-- SimpleRange
+Range =
+-  AttributeName
+-| SimpleRange
++  SimpleRange
+ | Expression
 ```
 
-A `DiscreteRange`'s `Range` alternative is thus subsumed by an `Expression` as is a `RangeConstraint`'s `Range`:
+To distinguish left-hand-side from right-hand-side, the labels are aliased:
 
 ```diff
-DiscreteRange =
-   SubtypeIndication
--| Range
-+| Expression
-```
-
-```diff
-RangeConstraint =
-   'range'
--  Range
-+  Expression
+SimpleRange =
+-  SimpleExpression
++  Lhs
+   Direction
+-  SimpleExpression
++  Rhs
 ```
 
 ## Aggregates

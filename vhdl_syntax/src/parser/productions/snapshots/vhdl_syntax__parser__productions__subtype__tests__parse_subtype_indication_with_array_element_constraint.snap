@@ -10,7 +10,7 @@ SubtypeIndication
     IndexConstraint
       LeftPar
       DiscreteRangeList
-        BinaryExpression
+        SimpleRange
           BinaryExpression
             LiteralExpression
               AbstractLiteral '2'
@@ -21,7 +21,7 @@ SubtypeIndication
           LiteralExpression
             AbstractLiteral '0'
         Comma
-        BinaryExpression
+        SimpleRange
           LiteralExpression
             AbstractLiteral '11'
           Keyword(To)
@@ -32,7 +32,7 @@ SubtypeIndication
       IndexConstraint
         LeftPar
         DiscreteRangeList
-          BinaryExpression
+          SimpleRange
             NameExpression
               Name
                 NameDesignatorPrefix

@@ -9,7 +9,7 @@ LoopStatement
       ParameterSpecification
         Identifier 'idx'
         Keyword(In)
-        BinaryExpression
+        SimpleRange
           LiteralExpression
             AbstractLiteral '0'
           Keyword(To)

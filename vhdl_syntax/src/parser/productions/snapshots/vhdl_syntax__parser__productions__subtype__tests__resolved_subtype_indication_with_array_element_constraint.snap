@@ -14,7 +14,7 @@ SubtypeIndication
     IndexConstraint
       LeftPar
       DiscreteRangeList
-        BinaryExpression
+        SimpleRange
           LiteralExpression
             AbstractLiteral '0'
           Keyword(To)
@@ -25,7 +25,7 @@ SubtypeIndication
       IndexConstraint
         LeftPar
         DiscreteRangeList
-          BinaryExpression
+          SimpleRange
             LiteralExpression
               AbstractLiteral '3'
             Keyword(Downto)

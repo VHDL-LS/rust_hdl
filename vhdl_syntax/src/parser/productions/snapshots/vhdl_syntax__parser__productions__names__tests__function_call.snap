@@ -5,18 +5,19 @@ expression: "name_to_test_text(\"foo(arg => 0)\")"
 Name
   NameDesignatorPrefix
     Identifier 'foo'
-  ParenthesizedName
-    LeftPar
-    AssociationList
-      AssociationElement
-        Formal
-          FormalPart
-            Name
-              NameDesignatorPrefix
-                Identifier 'arg'
-          RightArrow
-        ActualPart
-          ActualPartExpression
-            LiteralExpression
-              AbstractLiteral '0'
-    RightPar
+  FunctionCall
+    ParameterMapAspect
+      LeftPar
+      AssociationList
+        AssociationElement
+          Formal
+            FormalPart
+              Name
+                NameDesignatorPrefix
+                  Identifier 'arg'
+            RightArrow
+          ActualPart
+            ActualPartExpression
+              LiteralExpression
+                AbstractLiteral '0'
+      RightPar

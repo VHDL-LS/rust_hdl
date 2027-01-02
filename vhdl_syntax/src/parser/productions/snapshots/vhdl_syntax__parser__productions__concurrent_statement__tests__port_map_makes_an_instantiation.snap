@@ -1,0 +1,38 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "stmt_to_test_text(\"u: foo(1) port map (a => b);\")"
+---
+ComponentInstantiationStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  InstantiatedComponent
+    Name
+      NameDesignatorPrefix
+        Identifier 'foo'
+      ParenthesizedExpressionList
+        LeftPar
+        ExpressionList
+          LiteralExpression
+            AbstractLiteral '1'
+        RightPar
+  PortMapAspect
+    Keyword(Port)
+    Keyword(Map)
+    LeftPar
+    AssociationList
+      AssociationElement
+        Formal
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'a'
+          RightArrow
+        ActualPart
+          ActualPartExpression
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'b'
+    RightPar
+  SemiColon

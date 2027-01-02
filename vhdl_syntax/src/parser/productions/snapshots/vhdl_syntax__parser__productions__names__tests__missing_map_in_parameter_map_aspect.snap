@@ -1,0 +1,34 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+f parameter (foo => bar)
+
+== tree ==
+Name
+  NameDesignatorPrefix
+    Identifier 'f'
+  FunctionCall
+    ParameterMapAspect
+      ParameterMap
+        Keyword(Parameter)
+      LeftPar
+      AssociationList
+        AssociationElement
+          Formal
+            FormalPart
+              Name
+                NameDesignatorPrefix
+                  Identifier 'foo'
+            RightArrow
+          ActualPart
+            ActualPartExpression
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'bar'
+      RightPar
+
+== diagnostics ==
+1:12 expected 'map'

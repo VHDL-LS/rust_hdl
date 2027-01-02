@@ -14,21 +14,18 @@ SubtypeIndication
           Name
             NameDesignatorPrefix
               Identifier 'f'
-            ParenthesizedName
+            ParenthesizedExpressionList
               LeftPar
-              AssociationList
-                AssociationElement
-                  ActualPart
-                    ActualPartExpression
-                      LiteralExpression
-                        AbstractLiteral '1'
+              ExpressionList
+                LiteralExpression
+                  AbstractLiteral '1'
               RightPar
       RightPar
     RegularArrayConstraint
       IndexConstraint
         LeftPar
         DiscreteRangeList
-          BinaryExpression
+          SimpleRange
             LiteralExpression
               AbstractLiteral '7'
             Keyword(Downto)

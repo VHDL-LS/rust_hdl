@@ -17,14 +17,11 @@ ConfigurationDeclaration
       Name
         NameDesignatorPrefix
           Identifier 'rtl'
-        ParenthesizedName
+        ParenthesizedExpressionList
           LeftPar
-          AssociationList
-            AssociationElement
-              ActualPart
-                ActualPartExpression
-                  LiteralExpression
-                    AbstractLiteral '0'
+          ExpressionList
+            LiteralExpression
+              AbstractLiteral '0'
           RightPar
     BlockConfigurationItem
       BlockConfiguration
@@ -33,18 +30,15 @@ ConfigurationDeclaration
           Name
             NameDesignatorPrefix
               Identifier 'name'
-            ParenthesizedName
+            ParenthesizedDiscreteRange
               LeftPar
-              AssociationList
-                AssociationElement
-                  ActualPart
-                    ActualPartExpression
-                      BinaryExpression
-                        LiteralExpression
-                          AbstractLiteral '0'
-                        Keyword(To)
-                        LiteralExpression
-                          AbstractLiteral '3'
+              DiscreteRangeList
+                SimpleRange
+                  LiteralExpression
+                    AbstractLiteral '0'
+                  Keyword(To)
+                  LiteralExpression
+                    AbstractLiteral '3'
               RightPar
         BlockConfigurationEpilogue
           Keyword(End)

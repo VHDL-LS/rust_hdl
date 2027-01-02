@@ -2,19 +2,16 @@
 source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
 expression: "stmt_to_test_text(\"foo(clk);\",)"
 ---
-ConcurrentProcedureCallOrComponentInstantiationStatement
+ConcurrentProcedureCallStatement
   Name
     NameDesignatorPrefix
       Identifier 'foo'
-    ParenthesizedName
+    ParenthesizedExpressionList
       LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              NameExpression
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'clk'
+      ExpressionList
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'clk'
       RightPar
   SemiColon

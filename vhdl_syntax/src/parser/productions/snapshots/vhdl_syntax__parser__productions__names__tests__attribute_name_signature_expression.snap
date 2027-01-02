@@ -16,18 +16,15 @@ Name
       RightSquare
     Tick
     Identifier 'foo'
-  ParenthesizedName
+  ParenthesizedExpressionList
     LeftPar
-    AssociationList
-      AssociationElement
-        ActualPart
-          ActualPartExpression
-            BinaryExpression
-              NameExpression
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'expr'
-              Plus
-              LiteralExpression
-                AbstractLiteral '1'
+    ExpressionList
+      BinaryExpression
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'expr'
+        Plus
+        LiteralExpression
+          AbstractLiteral '1'
     RightPar

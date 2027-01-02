@@ -1,0 +1,18 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "stmt_to_test_text(\"u: lib.pkg.foo;\")"
+---
+ConcurrentProcedureCallOrComponentInstantiationStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  Name
+    NameDesignatorPrefix
+      Identifier 'lib'
+    SelectedName
+      Dot
+      Identifier 'pkg'
+    SelectedName
+      Dot
+      Identifier 'foo'
+  SemiColon

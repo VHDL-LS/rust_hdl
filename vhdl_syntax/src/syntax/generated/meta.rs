@@ -79,6 +79,7 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement => {
             ConcurrentProcedureCallOrComponentInstantiationStatementSyntax::META
         }
+        NodeKind::ConcurrentProcedureCallStatement => ConcurrentProcedureCallStatementSyntax::META,
         NodeKind::ConcurrentSelectedSignalAssignment => {
             ConcurrentSelectedSignalAssignmentSyntax::META
         }
@@ -141,6 +142,7 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::EnumerationList => EnumerationListSyntax::META,
         NodeKind::EnumerationTypeDefinition => EnumerationTypeDefinitionSyntax::META,
         NodeKind::ExitStatement => ExitStatementSyntax::META,
+        NodeKind::ExpressionList => ExpressionListSyntax::META,
         NodeKind::ExternalConstantName => ExternalConstantNameSyntax::META,
         NodeKind::ExternalSignalName => ExternalSignalNameSyntax::META,
         NodeKind::ExternalVariableName => ExternalVariableNameSyntax::META,
@@ -156,6 +158,7 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::Formal => FormalSyntax::META,
         NodeKind::FormalPart => FormalPartSyntax::META,
         NodeKind::FullTypeDeclaration => FullTypeDeclarationSyntax::META,
+        NodeKind::FunctionCall => FunctionCallSyntax::META,
         NodeKind::FunctionSpecification => FunctionSpecificationSyntax::META,
         NodeKind::GenerateBodyDeclarations => GenerateBodyDeclarationsSyntax::META,
         NodeKind::GenerateBodyEpilogue => GenerateBodyEpilogueSyntax::META,
@@ -261,16 +264,18 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::PackagePathname => PackagePathnameSyntax::META,
         NodeKind::PackagePreamble => PackagePreambleSyntax::META,
         NodeKind::ParameterList => ParameterListSyntax::META,
+        NodeKind::ParameterMap => ParameterMapSyntax::META,
         NodeKind::ParameterMapAspect => ParameterMapAspectSyntax::META,
         NodeKind::ParameterSpecification => ParameterSpecificationSyntax::META,
         NodeKind::ParenthesizedCondition => ParenthesizedConditionSyntax::META,
+        NodeKind::ParenthesizedDiscreteRange => ParenthesizedDiscreteRangeSyntax::META,
         NodeKind::ParenthesizedElementResolution => ParenthesizedElementResolutionSyntax::META,
         NodeKind::ParenthesizedExpression => ParenthesizedExpressionSyntax::META,
+        NodeKind::ParenthesizedExpressionList => ParenthesizedExpressionListSyntax::META,
         NodeKind::ParenthesizedExpressionOrAggregate => {
             ParenthesizedExpressionOrAggregateSyntax::META
         }
         NodeKind::ParenthesizedInterfaceList => ParenthesizedInterfaceListSyntax::META,
-        NodeKind::ParenthesizedName => ParenthesizedNameSyntax::META,
         NodeKind::ParenthesizedProcessSensitivityList => {
             ParenthesizedProcessSensitivityListSyntax::META
         }
@@ -362,6 +367,7 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::SimpleConfigurationSpecification => SimpleConfigurationSpecificationSyntax::META,
         NodeKind::SimpleForceAssignment => SimpleForceAssignmentSyntax::META,
         NodeKind::SimpleModeIndication => SimpleModeIndicationSyntax::META,
+        NodeKind::SimpleRange => SimpleRangeSyntax::META,
         NodeKind::SimpleReleaseAssignment => SimpleReleaseAssignmentSyntax::META,
         NodeKind::SimpleVariableAssignment => SimpleVariableAssignmentSyntax::META,
         NodeKind::SimpleWaveformAssignment => SimpleWaveformAssignmentSyntax::META,

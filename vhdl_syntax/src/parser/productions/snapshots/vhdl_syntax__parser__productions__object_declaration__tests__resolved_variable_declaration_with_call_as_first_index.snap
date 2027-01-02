@@ -23,17 +23,14 @@ VariableDeclaration
             Name
               NameDesignatorPrefix
                 Identifier 'f'
-              ParenthesizedName
+              ParenthesizedExpressionList
                 LeftPar
-                AssociationList
-                  AssociationElement
-                    ActualPart
-                      ActualPartExpression
-                        LiteralExpression
-                          AbstractLiteral '1'
+                ExpressionList
+                  LiteralExpression
+                    AbstractLiteral '1'
                 RightPar
           Comma
-          BinaryExpression
+          SimpleRange
             LiteralExpression
               AbstractLiteral '0'
             Keyword(To)

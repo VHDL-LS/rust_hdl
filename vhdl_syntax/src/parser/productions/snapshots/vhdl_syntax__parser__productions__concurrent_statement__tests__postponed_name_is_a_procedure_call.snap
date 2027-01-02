@@ -1,0 +1,13 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "stmt_to_test_text(\"u: postponed foo;\")"
+---
+ConcurrentProcedureCallStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  Keyword(Postponed)
+  Name
+    NameDesignatorPrefix
+      Identifier 'foo'
+  SemiColon

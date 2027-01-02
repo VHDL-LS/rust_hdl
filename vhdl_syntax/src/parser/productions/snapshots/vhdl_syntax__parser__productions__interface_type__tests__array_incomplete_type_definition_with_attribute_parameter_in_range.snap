@@ -6,7 +6,7 @@ ArrayIncompleteTypeDefinition
   Keyword(Array)
   LeftPar
   ArrayIndexIncompleteTypeList
-    BinaryExpression
+    SimpleRange
       NameExpression
         Name
           NameDesignatorPrefix
@@ -14,14 +14,11 @@ ArrayIncompleteTypeDefinition
           AttributeName
             Tick
             Identifier 'length'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '1'
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '1'
             RightPar
       Keyword(To)
       LiteralExpression

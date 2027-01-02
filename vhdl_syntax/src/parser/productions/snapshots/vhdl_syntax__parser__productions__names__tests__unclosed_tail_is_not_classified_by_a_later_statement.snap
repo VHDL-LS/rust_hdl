@@ -1,0 +1,79 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+architecture a of e is
+begin
+  y <= f(a;
+  u: e port map (x => y);
+end architecture;
+
+== tree ==
+ArchitectureBody
+  ArchitecturePreamble
+    Keyword(Architecture)
+    Identifier 'a'
+    Keyword(Of)
+    Name
+      NameDesignatorPrefix
+        Identifier 'e'
+    Keyword(Is)
+  DeclarationStatementSeparator
+    Keyword(Begin)
+  ArchitectureStatementPart
+    ConcurrentSimpleSignalAssignment
+      NameTarget
+        Name
+          NameDesignatorPrefix
+            Identifier 'y'
+      LTE
+      WaveformElements
+        WaveformElement
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'f'
+              ParenthesizedExpressionList
+                LeftPar
+                ExpressionList
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'a'
+      SemiColon
+    ComponentInstantiationStatement
+      StmtLabel
+        Identifier 'u'
+        Colon
+      InstantiatedComponent
+        Name
+          NameDesignatorPrefix
+            Identifier 'e'
+      PortMapAspect
+        Keyword(Port)
+        Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            Formal
+              FormalPart
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'x'
+              RightArrow
+            ActualPart
+              ActualPartExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'y'
+        RightPar
+      SemiColon
+  ArchitectureEpilogue
+    Keyword(End)
+    Keyword(Architecture)
+    SemiColon
+
+== diagnostics ==
+3:11 expected ')'

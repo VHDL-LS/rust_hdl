@@ -9,7 +9,7 @@ ParenthesizedExpressionOrAggregate
       ElementChoices
         Choices
           DiscreteRangeChoice
-            BinaryExpression
+            SimpleRange
               LiteralExpression
                 AbstractLiteral '1'
               Keyword(To)

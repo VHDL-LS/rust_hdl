@@ -5,26 +5,20 @@ expression: "name_to_test_text(\"prefix(foo(0)'range)\")"
 Name
   NameDesignatorPrefix
     Identifier 'prefix'
-  ParenthesizedName
+  ParenthesizedExpressionList
     LeftPar
-    AssociationList
-      AssociationElement
-        ActualPart
-          ActualPartExpression
-            NameExpression
-              Name
-                NameDesignatorPrefix
-                  Identifier 'foo'
-                ParenthesizedName
-                  LeftPar
-                  AssociationList
-                    AssociationElement
-                      ActualPart
-                        ActualPartExpression
-                          LiteralExpression
-                            AbstractLiteral '0'
-                  RightPar
-                AttributeName
-                  Tick
-                  Keyword(Range)
+    ExpressionList
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'foo'
+          ParenthesizedExpressionList
+            LeftPar
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '0'
+            RightPar
+          AttributeName
+            Tick
+            Keyword(Range)
     RightPar

@@ -1,0 +1,46 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "to_test_text_2019(Parser::callable_name,\n\"f generic map (t => arr(open)(7 downto 0))\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'f'
+  FunctionCall
+    GenericMapAspect
+      Keyword(Generic)
+      Keyword(Map)
+      LeftPar
+      AssociationList
+        AssociationElement
+          Formal
+            FormalPart
+              Name
+                NameDesignatorPrefix
+                  Identifier 't'
+            RightArrow
+          ActualPart
+            ActualPartExpression
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'arr'
+                  FunctionCall
+                    ParameterMapAspect
+                      LeftPar
+                      AssociationList
+                        AssociationElement
+                          ActualPart
+                            ActualPartOpen
+                              Keyword(Open)
+                      RightPar
+                  ParenthesizedDiscreteRange
+                    LeftPar
+                    DiscreteRangeList
+                      SimpleRange
+                        LiteralExpression
+                          AbstractLiteral '7'
+                        Keyword(Downto)
+                        LiteralExpression
+                          AbstractLiteral '0'
+                    RightPar
+      RightPar

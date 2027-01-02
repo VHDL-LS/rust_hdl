@@ -11,28 +11,22 @@ EntityDeclaration
     DeclarationStatementSeparator
       Keyword(Begin)
     EntityStatementPart
-      ConcurrentProcedureCallOrComponentInstantiationStatement
+      ConcurrentProcedureCallStatement
         Name
           NameDesignatorPrefix
             Identifier 'check'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'clk'
+            ExpressionList
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'clk'
               Comma
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'valid'
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'valid'
             RightPar
         SemiColon
   EntityDeclarationEpilogue

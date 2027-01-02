@@ -9,23 +9,17 @@ GroupDeclaration
   Name
     NameDesignatorPrefix
       Identifier 'pin2pin'
-    ParenthesizedName
+    ParenthesizedExpressionList
       LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              NameExpression
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'sig_a'
+      ExpressionList
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'sig_a'
         Comma
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              NameExpression
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'sig_b'
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'sig_b'
       RightPar
   SemiColon

@@ -13,46 +13,34 @@ ParenthesizedExpressionOrAggregate
               Name
                 NameDesignatorPrefix
                   Identifier 'name'
-                ParenthesizedName
+                ParenthesizedExpressionList
                   LeftPar
-                  AssociationList
-                    AssociationElement
-                      ActualPart
-                        ActualPartExpression
-                          NameExpression
-                            Name
-                              NameDesignatorPrefix
-                                Identifier 'name'
-                              ParenthesizedName
-                                LeftPar
-                                AssociationList
-                                  AssociationElement
-                                    ActualPart
-                                      ActualPartExpression
-                                        NameExpression
-                                          Name
-                                            NameDesignatorPrefix
-                                              Identifier 'name'
-                                RightPar
+                  ExpressionList
+                    NameExpression
+                      Name
+                        NameDesignatorPrefix
+                          Identifier 'name'
+                        ParenthesizedExpressionList
+                          LeftPar
+                          ExpressionList
+                            NameExpression
+                              Name
+                                NameDesignatorPrefix
+                                  Identifier 'name'
+                          RightPar
                     Comma
-                    AssociationElement
-                      ActualPart
-                        ActualPartExpression
-                          NameExpression
-                            Name
-                              NameDesignatorPrefix
-                                Identifier 'name'
-                              ParenthesizedName
-                                LeftPar
-                                AssociationList
-                                  AssociationElement
-                                    ActualPart
-                                      ActualPartExpression
-                                        NameExpression
-                                          Name
-                                            NameDesignatorPrefix
-                                              Identifier 'name'
-                                RightPar
+                    NameExpression
+                      Name
+                        NameDesignatorPrefix
+                          Identifier 'name'
+                        ParenthesizedExpressionList
+                          LeftPar
+                          ExpressionList
+                            NameExpression
+                              Name
+                                NameDesignatorPrefix
+                                  Identifier 'name'
+                          RightPar
                   RightPar
                 AttributeName
                   Signature

@@ -171,18 +171,19 @@ SelectedVariableAssignment =
 
 ## Concurrent Statements
 
-Since a concurrent procedure call without parameters and a component instantiation without a generic or port map are indistinguishable, they are merged into the `ConcurrentProcedureCallOrComponentInstantiationStatement` node:
+A labelled procedure call without parameters and a component instantiation without a port map are indistinguishable (e.g.: `u: foo;`).
+Since VHDL-2019, this also holds if there is a generic map (`u: foo generic map (...);`), since a procedure call accepts one as well.
+In this ambiguous case, a production is represented by the `ConcurrentProcedureCallOrComponentInstantiationStatement` node:
 
 ```diff
 + ConcurrentProcedureCallOrComponentInstantiationStatement
-- ConcurrentProcedureCallStatement
 ```
 
 ```diff
 ConcurrentStatement =
    BlockStatement
  | ProcessStatement
--| ConcurrentProcedureCallStatement
+ | ConcurrentProcedureCallStatement
 +| ConcurrentProcedureCallOrComponentInstantiationStatement
  | ConcurrentAssertionStatement
  | ConcurrentSignalAssignmentStatement
@@ -193,7 +194,7 @@ ConcurrentStatement =
 ```diff
 EntityStatement =
    ConcurrentAssertionStatement
--| ConcurrentProcedureCallStatement
+ | ConcurrentProcedureCallStatement
 +| ConcurrentProcedureCallOrComponentInstantiationStatement
  | ProcessStatement
 ```

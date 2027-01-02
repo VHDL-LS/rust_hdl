@@ -1,6 +1,6 @@
 ---
 source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
-expression: "to_test_text_2019(Parser::concurrent_statement,\n\"u: foo generic map (a => 1);\")"
+expression: "to_test_text_2019(Parser::concurrent_statement,\n\"u: foo generic map (a => 1) port map (b => c);\")"
 ---
 ComponentInstantiationStatement
   StmtLabel
@@ -26,5 +26,24 @@ ComponentInstantiationStatement
           ActualPartExpression
             LiteralExpression
               AbstractLiteral '1'
+    RightPar
+  PortMapAspect
+    Keyword(Port)
+    Keyword(Map)
+    LeftPar
+    AssociationList
+      AssociationElement
+        Formal
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'b'
+          RightArrow
+        ActualPart
+          ActualPartExpression
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'c'
     RightPar
   SemiColon

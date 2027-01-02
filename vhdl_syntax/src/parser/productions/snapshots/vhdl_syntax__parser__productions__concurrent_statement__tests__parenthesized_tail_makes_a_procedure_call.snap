@@ -1,0 +1,30 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "stmt_to_test_text(\"u: foo(x => a);\")"
+---
+ConcurrentProcedureCallStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  Name
+    NameDesignatorPrefix
+      Identifier 'foo'
+    FunctionCall
+      ParameterMapAspect
+        LeftPar
+        AssociationList
+          AssociationElement
+            Formal
+              FormalPart
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'x'
+              RightArrow
+            ActualPart
+              ActualPartExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'a'
+        RightPar
+  SemiColon

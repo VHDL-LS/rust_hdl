@@ -1,0 +1,26 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+u: foo(a;
+
+== tree ==
+ConcurrentProcedureCallStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  Name
+    NameDesignatorPrefix
+      Identifier 'foo'
+    ParenthesizedExpressionList
+      LeftPar
+      ExpressionList
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'a'
+  SemiColon
+
+== diagnostics ==
+1:9 expected ')'
