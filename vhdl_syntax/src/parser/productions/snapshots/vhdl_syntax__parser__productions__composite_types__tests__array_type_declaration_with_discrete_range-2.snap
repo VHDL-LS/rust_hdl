@@ -11,14 +11,14 @@ FullTypeDeclaration
     IndexConstraint
       LeftPar
       DiscreteRangeList
-        BinaryExpression
+        SimpleRange
           LiteralExpression
             AbstractLiteral '10'
           Keyword(Downto)
           LiteralExpression
             AbstractLiteral '5'
         Comma
-        BinaryExpression
+        SimpleRange
           NameExpression
             Name
               NameDesignatorPrefix

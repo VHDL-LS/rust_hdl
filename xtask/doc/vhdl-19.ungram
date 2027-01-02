@@ -97,8 +97,10 @@ ArrayIncompleteTypeDefinition =
   'array' '(' ArrayIndexIncompleteTypeList ')' 'of' IncompleteSubtypeIndication
 
 // § 5.8.1
+// Difference from the LRM: The LRM writes `IndexConstraint` instead of `DiscreteRange`.
+// It's unsure whether this is correct or not, but we keep it as `DiscreteRange` here until clear.
 ArrayIndexIncompleteType =
-  IndexSubtypeDefinition | IndexConstraint | UnspecifiedTypeIndication
+  IndexSubtypeDefinition | DiscreteRange | UnspecifiedTypeIndication
 
 // § 5.8.1
 ArrayIndexIncompleteTypeList =

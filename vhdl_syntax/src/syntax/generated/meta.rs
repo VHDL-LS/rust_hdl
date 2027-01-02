@@ -367,6 +367,7 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::SimpleConfigurationSpecification => SimpleConfigurationSpecificationSyntax::META,
         NodeKind::SimpleForceAssignment => SimpleForceAssignmentSyntax::META,
         NodeKind::SimpleModeIndication => SimpleModeIndicationSyntax::META,
+        NodeKind::SimpleRange => SimpleRangeSyntax::META,
         NodeKind::SimpleReleaseAssignment => SimpleReleaseAssignmentSyntax::META,
         NodeKind::SimpleVariableAssignment => SimpleVariableAssignmentSyntax::META,
         NodeKind::SimpleWaveformAssignment => SimpleWaveformAssignmentSyntax::META,

@@ -1,8 +1,8 @@
 ---
 source: vhdl_syntax/src/parser/productions/scalar_types.rs
-expression: "to_test_text(Parser::expression, \"100 downto 10\")"
+expression: "to_test_text(Parser::range, \"100 downto 10\")"
 ---
-BinaryExpression
+SimpleRange
   LiteralExpression
     AbstractLiteral '100'
   Keyword(Downto)

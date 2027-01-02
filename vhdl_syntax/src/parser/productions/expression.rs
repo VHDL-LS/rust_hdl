@@ -17,10 +17,6 @@ use std::num::NonZeroU8;
 
 fn binary_precedence(token: TokenKind) -> Option<NonZeroU8> {
     Some(match token {
-        // `to`/`downto` were a separate `range` production in the LRM; folding
-        // them into the operator table lets `range_constraint` accept any
-        // expression and reuse precedence climbing.
-        Keyword(Kw::To | Kw::Downto) => nonzero!(1u8),
         Keyword(Kw::And | Kw::Or | Kw::Nand | Kw::Nor | Kw::Xor | Kw::Xnor) => nonzero!(2u8),
         EQ | NE | LT | LTE | GT | GTE | QueEQ | QueNE | QueLT | QueLTE | QueGT | QueGTE => {
             nonzero!(3u8)

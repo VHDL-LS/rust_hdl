@@ -15,7 +15,7 @@ InterfaceObjectDeclaration
         IndexConstraint
           LeftPar
           DiscreteRangeList
-            BinaryExpression
+            SimpleRange
               LiteralExpression
                 AbstractLiteral '31'
               Keyword(Downto)

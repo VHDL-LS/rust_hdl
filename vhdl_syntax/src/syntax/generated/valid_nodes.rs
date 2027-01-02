@@ -1804,7 +1804,7 @@ impl Valid<DiscreteIncompleteTypeDefinitionSyntax> {
 #[derive(Debug, Clone)]
 pub enum ValidDiscreteRange {
     SubtypeIndication(Valid<SubtypeIndicationSyntax>),
-    Expression(Valid<ExpressionSyntax>),
+    Range(Valid<RangeSyntax>),
 }
 impl Valid<DiscreteRangeSyntax> {
     pub fn alternative(&self) -> ValidDiscreteRange {
@@ -1812,8 +1812,8 @@ impl Valid<DiscreteRangeSyntax> {
             DiscreteRangeSyntax::SubtypeIndication(inner) => {
                 ValidDiscreteRange::SubtypeIndication(Valid::new_unchecked(inner.clone()))
             }
-            DiscreteRangeSyntax::Expression(inner) => {
-                ValidDiscreteRange::Expression(Valid::new_unchecked(inner.clone()))
+            DiscreteRangeSyntax::Range(inner) => {
+                ValidDiscreteRange::Range(Valid::new_unchecked(inner.clone()))
             }
         }
     }
@@ -5529,12 +5529,29 @@ impl Valid<QualifiedExpressionAllocatorSyntax> {
         )
     }
 }
+#[derive(Debug, Clone)]
+pub enum ValidRange {
+    SimpleRange(Valid<SimpleRangeSyntax>),
+    Expression(Valid<ExpressionSyntax>),
+}
+impl Valid<RangeSyntax> {
+    pub fn alternative(&self) -> ValidRange {
+        match self.inner() {
+            RangeSyntax::SimpleRange(inner) => {
+                ValidRange::SimpleRange(Valid::new_unchecked(inner.clone()))
+            }
+            RangeSyntax::Expression(inner) => {
+                ValidRange::Expression(Valid::new_unchecked(inner.clone()))
+            }
+        }
+    }
+}
 impl Valid<RangeConstraintSyntax> {
     pub fn range_token(&self) -> SyntaxToken {
         self.inner().range_token().expect("node must be valid")
     }
-    pub fn expression(&self) -> Valid<ExpressionSyntax> {
-        Valid::new_unchecked(self.inner().expression().expect("node must be valid"))
+    pub fn range(&self) -> Valid<RangeSyntax> {
+        Valid::new_unchecked(self.inner().range().expect("node must be valid"))
     }
 }
 impl Valid<RecordConstraintSyntax> {
@@ -6391,6 +6408,17 @@ impl Valid<SimpleModeIndicationSyntax> {
     }
     pub fn initial_value(&self) -> Option<Valid<InitialValueSyntax>> {
         self.inner().initial_value().map(Valid::new_unchecked)
+    }
+}
+impl Valid<SimpleRangeSyntax> {
+    pub fn lhs(&self) -> Valid<ExpressionSyntax> {
+        Valid::new_unchecked(self.inner().lhs().expect("node must be valid"))
+    }
+    pub fn direction(&self) -> DirectionSyntax {
+        self.inner().direction().expect("node must be valid")
+    }
+    pub fn rhs(&self) -> Valid<ExpressionSyntax> {
+        Valid::new_unchecked(self.inner().rhs().expect("node must be valid"))
     }
 }
 impl Valid<SimpleReleaseAssignmentSyntax> {

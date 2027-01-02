@@ -1121,6 +1121,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::QualifiedExpressionAllocator
         | NodeKind::AttributeName
         | NodeKind::BinaryExpression
+        | NodeKind::SimpleRange
         | NodeKind::LiteralExpression
         | NodeKind::Name
         | NodeKind::NameExpression

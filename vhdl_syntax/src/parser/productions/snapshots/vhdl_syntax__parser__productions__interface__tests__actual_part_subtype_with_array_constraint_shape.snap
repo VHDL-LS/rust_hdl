@@ -11,7 +11,7 @@ ActualPart
         ParenthesizedDiscreteRange
           LeftPar
           DiscreteRangeList
-            BinaryExpression
+            SimpleRange
               LiteralExpression
                 AbstractLiteral '7'
               Keyword(Downto)

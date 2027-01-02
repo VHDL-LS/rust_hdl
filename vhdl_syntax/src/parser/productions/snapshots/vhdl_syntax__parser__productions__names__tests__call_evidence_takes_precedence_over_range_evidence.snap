@@ -1,7 +1,11 @@
 ---
 source: vhdl_syntax/src/parser/productions/names.rs
-expression: "name_to_test_text(\"f(0 to 1, x => 1)\")"
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
 ---
+== source ==
+f(0 to 1, x => 1)
+
+== tree ==
 Name
   NameDesignatorPrefix
     Identifier 'f'
@@ -12,22 +16,8 @@ Name
         AssociationElement
           ActualPart
             ActualPartExpression
-              BinaryExpression
-                LiteralExpression
-                  AbstractLiteral '0'
-                Keyword(To)
-                LiteralExpression
-                  AbstractLiteral '1'
-        Comma
-        AssociationElement
-          Formal
-            FormalPart
-              Name
-                NameDesignatorPrefix
-                  Identifier 'x'
-            RightArrow
-          ActualPart
-            ActualPartExpression
               LiteralExpression
-                AbstractLiteral '1'
-      RightPar
+                AbstractLiteral '0'
+
+== diagnostics ==
+1:4 expected ')'

@@ -760,11 +760,6 @@ BinaryOperator =
 | 'mod'
 | 'rem'
 | '**'
-  // `to`/`downto` are folded into `BinaryOperator` so an `a to b` range
-  // parses as a `BinaryExpression`, removing the need for a separate `range`
-  // production.
-| 'to'
-| 'downto'
 
 Lhs =
   Expression
@@ -1489,13 +1484,19 @@ RecordConstraint =
 RecordElementConstraint =
   SimpleName ElementConstraint
 
-// `to`/`downto` are now `BinaryOperator`s, so an `a to b` range parses as a
-// `BinaryExpression`. `range_constraint` therefore takes a plain expression.
-RangeConstraint =
-  'range' Expression
+Direction =
+  'to' | 'downto'
 
-// TODO: Refactor Expression -> Range
-DiscreteRange = SubtypeIndication | Expression
+SimpleRange = 
+  Lhs Direction Rhs
+
+Range =
+  SimpleRange | Expression
+
+RangeConstraint =
+  'range' Range
+
+DiscreteRange = SubtypeIndication | Range
 
 RecordTypeDefinition =
   record_type_definition_preamble:'record'

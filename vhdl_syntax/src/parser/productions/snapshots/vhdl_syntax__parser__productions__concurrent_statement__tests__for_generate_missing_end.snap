@@ -16,7 +16,7 @@ ForGenerateStatement
     ParameterSpecification
       Identifier 'i'
       Keyword(In)
-      BinaryExpression
+      SimpleRange
         LiteralExpression
           AbstractLiteral '0'
         Keyword(To)

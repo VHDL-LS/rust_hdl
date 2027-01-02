@@ -6,7 +6,7 @@ ArrayIncompleteTypeDefinition
   Keyword(Array)
   LeftPar
   ArrayIndexIncompleteTypeList
-    BinaryExpression
+    SimpleRange
       NameExpression
         Name
           NameDesignatorPrefix

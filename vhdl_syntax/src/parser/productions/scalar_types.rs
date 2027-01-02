@@ -151,10 +151,9 @@ end units;"
     }
 
     #[test]
-    fn range_expression() {
-        // `to`/`downto` are binary operators; ranges are now plain expressions.
-        insta::assert_snapshot!(to_test_text(Parser::expression, "100 downto 10"));
-        insta::assert_snapshot!(to_test_text(Parser::expression, "0 to 0"));
-        insta::assert_snapshot!(to_test_text(Parser::expression, "slv32_t'range"));
+    fn range() {
+        insta::assert_snapshot!(to_test_text(Parser::range, "100 downto 10"));
+        insta::assert_snapshot!(to_test_text(Parser::range, "0 to 0"));
+        insta::assert_snapshot!(to_test_text(Parser::range, "slv32_t'range"));
     }
 }

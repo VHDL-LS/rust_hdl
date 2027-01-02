@@ -683,7 +683,7 @@ mod tests {
 
     #[test]
     fn call_evidence_takes_precedence_over_range_evidence() {
-        insta::assert_snapshot!(name_to_test_text("f(0 to 1, x => 1)"));
+        assert_recovery_snapshot!("f(0 to 1, x => 1)", Parser::name);
     }
 
     #[test]

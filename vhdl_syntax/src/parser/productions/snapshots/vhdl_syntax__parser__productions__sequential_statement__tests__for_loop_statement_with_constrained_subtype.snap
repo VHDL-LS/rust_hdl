@@ -15,7 +15,7 @@ LoopStatement
               Identifier 'integer'
           RangeConstraint
             Keyword(Range)
-            BinaryExpression
+            SimpleRange
               LiteralExpression
                 AbstractLiteral '0'
               Keyword(To)

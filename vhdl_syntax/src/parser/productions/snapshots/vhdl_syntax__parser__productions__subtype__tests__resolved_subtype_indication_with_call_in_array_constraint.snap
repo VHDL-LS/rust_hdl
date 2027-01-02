@@ -14,7 +14,7 @@ SubtypeIndication
     IndexConstraint
       LeftPar
       DiscreteRangeList
-        BinaryExpression
+        SimpleRange
           NameExpression
             Name
               NameDesignatorPrefix

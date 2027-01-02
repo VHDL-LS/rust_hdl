@@ -1193,6 +1193,7 @@ impl AstNode for ArrayIndexIncompleteTypeSyntax {
         options: &[
             NodeKind::IndexSubtypeDefinition,
             NodeKind::SubtypeIndication,
+            NodeKind::SimpleRange,
             NodeKind::LiteralExpression,
             NodeKind::PhysicalLiteralExpression,
             NodeKind::UnaryExpression,
@@ -1249,6 +1250,7 @@ impl AstNode for ArrayIndexIncompleteTypeListSyntax {
             kind: LayoutItemKind::NodeChoice(&[
                 NodeKind::IndexSubtypeDefinition,
                 NodeKind::SubtypeIndication,
+                NodeKind::SimpleRange,
                 NodeKind::LiteralExpression,
                 NodeKind::PhysicalLiteralExpression,
                 NodeKind::UnaryExpression,
@@ -1947,8 +1949,6 @@ impl AstNode for BinaryExpressionSyntax {
                     TokenKind::Keyword(Kw::Mod),
                     TokenKind::Keyword(Kw::Rem),
                     TokenKind::Pow,
-                    TokenKind::Keyword(Kw::To),
-                    TokenKind::Keyword(Kw::Downto),
                 ]),
             },
             LayoutItem {
@@ -2027,8 +2027,6 @@ pub enum BinaryOperatorSyntax {
     Mod(SyntaxToken),
     Rem(SyntaxToken),
     Pow(SyntaxToken),
-    To(SyntaxToken),
-    Downto(SyntaxToken),
 }
 impl BinaryOperatorSyntax {
     pub fn cast(token: SyntaxToken) -> Option<Self> {
@@ -2065,8 +2063,6 @@ impl BinaryOperatorSyntax {
             TokenKind::Keyword(Kw::Mod) => Some(BinaryOperatorSyntax::Mod(token)),
             TokenKind::Keyword(Kw::Rem) => Some(BinaryOperatorSyntax::Rem(token)),
             TokenKind::Pow => Some(BinaryOperatorSyntax::Pow(token)),
-            TokenKind::Keyword(Kw::To) => Some(BinaryOperatorSyntax::To(token)),
-            TokenKind::Keyword(Kw::Downto) => Some(BinaryOperatorSyntax::Downto(token)),
             _ => None,
         }
     }
@@ -2104,8 +2100,6 @@ impl BinaryOperatorSyntax {
             BinaryOperatorSyntax::Mod(token) => token.clone(),
             BinaryOperatorSyntax::Rem(token) => token.clone(),
             BinaryOperatorSyntax::Pow(token) => token.clone(),
-            BinaryOperatorSyntax::To(token) => token.clone(),
-            BinaryOperatorSyntax::Downto(token) => token.clone(),
         }
     }
 }
@@ -6289,6 +6283,26 @@ impl DesignatorSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub enum DirectionSyntax {
+    To(SyntaxToken),
+    Downto(SyntaxToken),
+}
+impl DirectionSyntax {
+    pub fn cast(token: SyntaxToken) -> Option<Self> {
+        match token.kind() {
+            TokenKind::Keyword(Kw::To) => Some(DirectionSyntax::To(token)),
+            TokenKind::Keyword(Kw::Downto) => Some(DirectionSyntax::Downto(token)),
+            _ => None,
+        }
+    }
+    pub fn raw(&self) -> SyntaxToken {
+        match self {
+            DirectionSyntax::To(token) => token.clone(),
+            DirectionSyntax::Downto(token) => token.clone(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct DisconnectionSpecificationSyntax(pub(crate) SyntaxNode);
 impl AstNode for DisconnectionSpecificationSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -6434,12 +6448,13 @@ impl DiscreteIncompleteTypeDefinitionSyntax {
 #[derive(Debug, Clone)]
 pub enum DiscreteRangeSyntax {
     SubtypeIndication(SubtypeIndicationSyntax),
-    Expression(ExpressionSyntax),
+    Range(RangeSyntax),
 }
 impl AstNode for DiscreteRangeSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
         options: &[
             NodeKind::SubtypeIndication,
+            NodeKind::SimpleRange,
             NodeKind::LiteralExpression,
             NodeKind::PhysicalLiteralExpression,
             NodeKind::UnaryExpression,
@@ -6457,8 +6472,8 @@ impl AstNode for DiscreteRangeSyntax {
                 SubtypeIndicationSyntax::cast_unchecked(node),
             );
         }
-        if ExpressionSyntax::can_cast(&node) {
-            return DiscreteRangeSyntax::Expression(ExpressionSyntax::cast_unchecked(node));
+        if RangeSyntax::can_cast(&node) {
+            return DiscreteRangeSyntax::Range(RangeSyntax::cast_unchecked(node));
         }
         unreachable!(
             "cast_unchecked called with unexpected node kind {:?}",
@@ -6471,7 +6486,7 @@ impl Deref for DiscreteRangeSyntax {
     fn deref(&self) -> &Self::Target {
         match self {
             DiscreteRangeSyntax::SubtypeIndication(inner) => inner.deref(),
-            DiscreteRangeSyntax::Expression(inner) => inner.deref(),
+            DiscreteRangeSyntax::Range(inner) => inner.deref(),
         }
     }
 }
@@ -6486,6 +6501,7 @@ impl AstNode for DiscreteRangeChoiceSyntax {
             name: "discrete_range",
             kind: LayoutItemKind::NodeChoice(&[
                 NodeKind::SubtypeIndication,
+                NodeKind::SimpleRange,
                 NodeKind::LiteralExpression,
                 NodeKind::PhysicalLiteralExpression,
                 NodeKind::UnaryExpression,
@@ -6527,6 +6543,7 @@ impl AstNode for DiscreteRangeListSyntax {
             name: "discrete_ranges",
             kind: LayoutItemKind::NodeChoice(&[
                 NodeKind::SubtypeIndication,
+                NodeKind::SimpleRange,
                 NodeKind::LiteralExpression,
                 NodeKind::PhysicalLiteralExpression,
                 NodeKind::UnaryExpression,
@@ -16606,6 +16623,7 @@ impl AstNode for ParameterSpecificationSyntax {
                 name: "discrete_range",
                 kind: LayoutItemKind::NodeChoice(&[
                     NodeKind::SubtypeIndication,
+                    NodeKind::SimpleRange,
                     NodeKind::LiteralExpression,
                     NodeKind::PhysicalLiteralExpression,
                     NodeKind::UnaryExpression,
@@ -19543,6 +19561,48 @@ impl QualifiedExpressionAllocatorSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub enum RangeSyntax {
+    SimpleRange(SimpleRangeSyntax),
+    Expression(ExpressionSyntax),
+}
+impl AstNode for RangeSyntax {
+    const META: &'static Layout = &Layout::Choice(Choice {
+        options: &[
+            NodeKind::SimpleRange,
+            NodeKind::LiteralExpression,
+            NodeKind::PhysicalLiteralExpression,
+            NodeKind::UnaryExpression,
+            NodeKind::BinaryExpression,
+            NodeKind::ParenthesizedExpressionOrAggregate,
+            NodeKind::SubtypeIndicationAllocator,
+            NodeKind::QualifiedExpressionAllocator,
+            NodeKind::NameExpression,
+            NodeKind::QualifiedExpression,
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        if SimpleRangeSyntax::can_cast(&node) {
+            return RangeSyntax::SimpleRange(SimpleRangeSyntax::cast_unchecked(node));
+        }
+        if ExpressionSyntax::can_cast(&node) {
+            return RangeSyntax::Expression(ExpressionSyntax::cast_unchecked(node));
+        }
+        unreachable!(
+            "cast_unchecked called with unexpected node kind {:?}",
+            node.kind()
+        )
+    }
+}
+impl Deref for RangeSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        match self {
+            RangeSyntax::SimpleRange(inner) => inner.deref(),
+            RangeSyntax::Expression(inner) => inner.deref(),
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct RangeConstraintSyntax(pub(crate) SyntaxNode);
 impl AstNode for RangeConstraintSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -19557,8 +19617,9 @@ impl AstNode for RangeConstraintSyntax {
             LayoutItem {
                 optional: false,
                 repeated: false,
-                name: "expression",
+                name: "range",
                 kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::SimpleRange,
                     NodeKind::LiteralExpression,
                     NodeKind::PhysicalLiteralExpression,
                     NodeKind::UnaryExpression,
@@ -19589,8 +19650,8 @@ impl RangeConstraintSyntax {
             .filter(|token| token.kind() == TokenKind::Keyword(Kw::Range))
             .nth(0)
     }
-    pub fn expression(&self) -> Option<ExpressionSyntax> {
-        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    pub fn range(&self) -> Option<RangeSyntax> {
+        self.0.children().filter_map(RangeSyntax::cast).nth(0)
     }
 }
 #[derive(Debug, Clone)]
@@ -22691,6 +22752,76 @@ impl SimpleModeIndicationSyntax {
             .children()
             .filter_map(InitialValueSyntax::cast)
             .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct SimpleRangeSyntax(pub(crate) SyntaxNode);
+impl AstNode for SimpleRangeSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::SimpleRange,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "lhs",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::LiteralExpression,
+                    NodeKind::PhysicalLiteralExpression,
+                    NodeKind::UnaryExpression,
+                    NodeKind::BinaryExpression,
+                    NodeKind::ParenthesizedExpressionOrAggregate,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
+                    NodeKind::NameExpression,
+                    NodeKind::QualifiedExpression,
+                ]),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "direction",
+                kind: LayoutItemKind::TokenChoice(&[
+                    TokenKind::Keyword(Kw::To),
+                    TokenKind::Keyword(Kw::Downto),
+                ]),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "rhs",
+                kind: LayoutItemKind::NodeChoice(&[
+                    NodeKind::LiteralExpression,
+                    NodeKind::PhysicalLiteralExpression,
+                    NodeKind::UnaryExpression,
+                    NodeKind::BinaryExpression,
+                    NodeKind::ParenthesizedExpressionOrAggregate,
+                    NodeKind::SubtypeIndicationAllocator,
+                    NodeKind::QualifiedExpressionAllocator,
+                    NodeKind::NameExpression,
+                    NodeKind::QualifiedExpression,
+                ]),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        SimpleRangeSyntax(node)
+    }
+}
+impl Deref for SimpleRangeSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl SimpleRangeSyntax {
+    pub fn lhs(&self) -> Option<ExpressionSyntax> {
+        self.0.children().filter_map(ExpressionSyntax::cast).nth(0)
+    }
+    pub fn direction(&self) -> Option<DirectionSyntax> {
+        self.0.tokens().filter_map(DirectionSyntax::cast).nth(0)
+    }
+    pub fn rhs(&self) -> Option<ExpressionSyntax> {
+        self.0.children().filter_map(ExpressionSyntax::cast).nth(1)
     }
 }
 #[derive(Debug, Clone)]

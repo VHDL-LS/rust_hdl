@@ -17,7 +17,7 @@ ConcurrentSimpleSignalAssignment
           ParenthesizedDiscreteRange
             LeftPar
             DiscreteRangeList
-              BinaryExpression
+              SimpleRange
                 LiteralExpression
                   AbstractLiteral '2'
                 Keyword(To)

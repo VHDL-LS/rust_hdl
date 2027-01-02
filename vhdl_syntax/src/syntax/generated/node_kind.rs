@@ -333,6 +333,7 @@ pub enum NodeKind {
     SimpleConfigurationSpecification,
     SimpleForceAssignment,
     SimpleModeIndication,
+    SimpleRange,
     SimpleReleaseAssignment,
     SimpleVariableAssignment,
     SimpleWaveformAssignment,

@@ -12479,13 +12479,13 @@ impl From<QualifiedExpressionAllocatorBuilder> for QualifiedExpressionAllocatorS
 }
 pub struct RangeConstraintBuilder {
     range_token: Token,
-    expression: ExpressionSyntax,
+    range: RangeSyntax,
 }
 impl RangeConstraintBuilder {
-    pub fn new(expression: impl Into<ExpressionSyntax>) -> Self {
+    pub fn new(range: impl Into<RangeSyntax>) -> Self {
         Self {
             range_token: Kw::Range.canonical_token(),
-            expression: expression.into(),
+            range: range.into(),
         }
     }
     pub fn with_range_token(mut self, t: impl Into<Token>) -> Self {
@@ -12496,14 +12496,14 @@ impl RangeConstraintBuilder {
         self.range_token.set_leading_trivia(trivia);
         self
     }
-    pub fn with_expression(mut self, n: impl Into<ExpressionSyntax>) -> Self {
-        self.expression = n.into();
+    pub fn with_range(mut self, n: impl Into<RangeSyntax>) -> Self {
+        self.range = n.into();
         self
     }
     pub fn build(self) -> RangeConstraintSyntax {
         RawNodeBuilder::new()
             .push_token(self.range_token)
-            .push_node(self.expression)
+            .push_node(self.range)
             .finish()
     }
 }
@@ -14425,6 +14425,48 @@ impl SimpleModeIndicationBuilder {
 }
 impl From<SimpleModeIndicationBuilder> for SimpleModeIndicationSyntax {
     fn from(value: SimpleModeIndicationBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct SimpleRangeBuilder {
+    lhs: ExpressionSyntax,
+    direction: DirectionToken,
+    rhs: ExpressionSyntax,
+}
+impl SimpleRangeBuilder {
+    pub fn new(
+        lhs: impl Into<ExpressionSyntax>,
+        direction: impl Into<DirectionToken>,
+        rhs: impl Into<ExpressionSyntax>,
+    ) -> Self {
+        Self {
+            lhs: lhs.into(),
+            direction: direction.into(),
+            rhs: rhs.into(),
+        }
+    }
+    pub fn with_lhs(mut self, n: impl Into<ExpressionSyntax>) -> Self {
+        self.lhs = n.into();
+        self
+    }
+    pub fn with_direction(mut self, n: impl Into<DirectionToken>) -> Self {
+        self.direction = n.into();
+        self
+    }
+    pub fn with_rhs(mut self, n: impl Into<ExpressionSyntax>) -> Self {
+        self.rhs = n.into();
+        self
+    }
+    pub fn build(self) -> SimpleRangeSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.lhs)
+            .push_token(self.direction.0)
+            .push_node(self.rhs)
+            .finish()
+    }
+}
+impl From<SimpleRangeBuilder> for SimpleRangeSyntax {
+    fn from(value: SimpleRangeBuilder) -> Self {
         value.build()
     }
 }
@@ -17666,12 +17708,6 @@ impl BinaryOperatorToken {
     pub fn pow() -> Self {
         Self(TokenKind::Pow.canonical_token().unwrap())
     }
-    pub fn to() -> Self {
-        Self(Kw::To.canonical_token())
-    }
-    pub fn downto() -> Self {
-        Self(Kw::Downto.canonical_token())
-    }
 }
 impl From<BinaryOperatorSyntax> for BinaryOperatorToken {
     fn from(s: BinaryOperatorSyntax) -> Self {
@@ -17700,6 +17736,20 @@ impl From<crate::builder::Identifier> for DesignatorToken {
 impl From<crate::builder::StringLiteral> for DesignatorToken {
     fn from(v: crate::builder::StringLiteral) -> Self {
         DesignatorToken::operator_symbol(v)
+    }
+}
+pub struct DirectionToken(pub(crate) Token);
+impl DirectionToken {
+    pub fn to() -> Self {
+        Self(Kw::To.canonical_token())
+    }
+    pub fn downto() -> Self {
+        Self(Kw::Downto.canonical_token())
+    }
+}
+impl From<DirectionSyntax> for DirectionToken {
+    fn from(s: DirectionSyntax) -> Self {
+        DirectionToken(s.raw().token().clone())
     }
 }
 pub struct EntityClassToken(pub(crate) Token);

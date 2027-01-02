@@ -11,7 +11,7 @@ WaveformElements
         ParenthesizedDiscreteRange
           LeftPar
           DiscreteRangeList
-            BinaryExpression
+            SimpleRange
               LiteralExpression
                 AbstractLiteral '1'
               Keyword(To)

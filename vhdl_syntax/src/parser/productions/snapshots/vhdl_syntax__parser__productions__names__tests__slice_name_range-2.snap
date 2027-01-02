@@ -8,7 +8,7 @@ Name
   ParenthesizedDiscreteRange
     LeftPar
     DiscreteRangeList
-      BinaryExpression
+      SimpleRange
         LiteralExpression
           AbstractLiteral '3'
         Keyword(Downto)

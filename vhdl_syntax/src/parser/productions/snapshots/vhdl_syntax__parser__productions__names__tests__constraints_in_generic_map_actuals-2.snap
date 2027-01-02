@@ -27,14 +27,14 @@ Name
                   ParenthesizedDiscreteRange
                     LeftPar
                     DiscreteRangeList
-                      BinaryExpression
+                      SimpleRange
                         LiteralExpression
                           AbstractLiteral '0'
                         Keyword(To)
                         LiteralExpression
                           AbstractLiteral '1'
                       Comma
-                      BinaryExpression
+                      SimpleRange
                         LiteralExpression
                           AbstractLiteral '2'
                         Keyword(To)

@@ -30,7 +30,7 @@ VariableDeclaration
                     AbstractLiteral '1'
                 RightPar
           Comma
-          BinaryExpression
+          SimpleRange
             LiteralExpression
               AbstractLiteral '0'
             Keyword(To)

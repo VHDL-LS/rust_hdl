@@ -199,14 +199,6 @@ mod tests {
     }
 
     #[test]
-    fn array_incomplete_type_definition_with_lrm_index_constraint() {
-        insta::assert_snapshot!(to_test_text_2019(
-            Parser::incomplete_type_definition,
-            "array ((0 to 7, 0 to 3)) of bit"
-        ));
-    }
-
-    #[test]
     fn interface_type_declaration_with_definition() {
         insta::assert_snapshot!(to_test_text_2019(
             Parser::generic_clause,
