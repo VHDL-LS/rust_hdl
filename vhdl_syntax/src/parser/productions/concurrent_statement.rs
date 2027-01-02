@@ -242,10 +242,15 @@ impl Parser {
     /// block statements, ...) to avoid infinite recursion.
     fn reject_postponed(&mut self) {
         if self.opt_token(Keyword(Kw::Postponed)) {
-            self.push_err(SyntaxErrKind::Unexpected(ChildKind::Token(Keyword(
-                Kw::Postponed,
-            ))));
+            self.unexpected_postponed();
         }
+    }
+
+    /// Reports the `postponed` that was just consumed.
+    fn unexpected_postponed(&mut self) {
+        self.push_err(SyntaxErrKind::Unexpected(ChildKind::Token(Keyword(
+            Kw::Postponed,
+        ))));
     }
 
     pub(crate) fn concurrent_statement(&mut self) -> Option<CompletedMarker> {
@@ -275,6 +280,9 @@ impl Parser {
                 let has_label = self.opt_label();
                 let postponed = self.opt_token(Keyword(Kw::Postponed));
                 let statement = self.classify_name_statement(has_label && !postponed);
+                if postponed && statement == NameStatement::Instantiation {
+                    self.unexpected_postponed();
+                }
                 let name = if statement == NameStatement::Call {
                     self.callable_name()
                 } else {
@@ -1164,6 +1172,22 @@ end architecture;",
     fn labelled_name_is_a_call_or_an_instantiation() {
         insta::assert_snapshot!(stmt_to_test_text("u: foo;"));
         insta::assert_snapshot!(stmt_to_test_text("u: lib.pkg.foo;"));
+    }
+
+    #[test]
+    fn instantiation_cannot_be_postponed() {
+        assert_recovery_snapshot!(
+            "u: postponed foo port map (a => b);",
+            Parser::concurrent_statement
+        );
+        assert_recovery_snapshot!(
+            "u: postponed foo generic map (a => 1);",
+            Parser::concurrent_statement
+        );
+        assert_recovery_snapshot!(
+            "postponed foo port map (a => b);",
+            Parser::concurrent_statement
+        );
     }
 
     #[test]
