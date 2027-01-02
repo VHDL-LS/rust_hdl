@@ -50,10 +50,13 @@ CaseGenerateStatement =
 ComponentInstantiationStatement =
   stmt_label:(Label ':') InstantiatedUnit GenericMapAspect? PortMapAspect? ';'
 
-// A procedure with zero arguments (`proc_call: foo;`) and a component instantiation (`inst: cmp;`) without generic / port
-// maps are indistinguishable.
+ConcurrentProcedureCallStatement =
+  stmt_label:(Label ':')? 'postponed'? ProcedureCall ';'
+
+// A procedure call without parameters (`proc_call: foo;`) and a component instantiation without a
+// port map (`inst: cmp;`) are indistinguishable. Since VHDL-2019, both also accept a generic map.
 ConcurrentProcedureCallOrComponentInstantiationStatement =
-  stmt_label:(Label ':')? 'postponed'? Name ';'
+  stmt_label:(Label ':') Name GenericMapAspect? ';'
 
 ConcurrentAssertionStatement =
   stmt_label:(Label ':')? 'postponed'? Assertion ';'
@@ -103,6 +106,7 @@ ConcurrentSignalAssignmentStatement =
 ConcurrentStatement =
   BlockStatement
 | ProcessStatement
+| ConcurrentProcedureCallStatement
 | ConcurrentProcedureCallOrComponentInstantiationStatement
 | ConcurrentAssertionStatement
 | ConcurrentSignalAssignmentStatement
@@ -639,6 +643,7 @@ EntityStatementPart =
 
 EntityStatement =
   ConcurrentAssertionStatement
+| ConcurrentProcedureCallStatement
 | ConcurrentProcedureCallOrComponentInstantiationStatement
 | ProcessStatement
 
@@ -869,7 +874,7 @@ SelectedName =
 // A `GenericMapAspect` is only a tail in expressions and procedure calls. Where the
 // production containing the name has a `GenericMapAspect` of its own
 // (instantiations, `SubtypeIndication GenericMapAspect?`, ...), it belongs to that
-// production. `label: foo generic map (...);` is a component instantiation.
+// production. In `label: foo generic map (...);`, it belongs to the statement.
 NameTail =
   SelectedName
 | AttributeName

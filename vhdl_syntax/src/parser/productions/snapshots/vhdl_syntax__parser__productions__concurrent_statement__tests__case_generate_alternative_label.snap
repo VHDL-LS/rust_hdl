@@ -61,7 +61,7 @@ CaseGenerateStatement
         Keyword(Others)
     RightArrow
     GenerateStatementBody
-      ConcurrentProcedureCallOrComponentInstantiationStatement
+      ConcurrentProcedureCallStatement
         Name
           NameDesignatorPrefix
             Identifier 'foo'

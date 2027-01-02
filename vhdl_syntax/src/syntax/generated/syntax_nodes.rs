@@ -1017,6 +1017,7 @@ impl AstNode for ArchitectureStatementPartSyntax {
             kind: LayoutItemKind::NodeChoice(&[
                 NodeKind::BlockStatement,
                 NodeKind::ProcessStatement,
+                NodeKind::ConcurrentProcedureCallStatement,
                 NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement,
                 NodeKind::ConcurrentAssertionStatement,
                 NodeKind::ConcurrentSimpleSignalAssignment,
@@ -2976,6 +2977,7 @@ impl AstNode for BlockStatementPartSyntax {
             kind: LayoutItemKind::NodeChoice(&[
                 NodeKind::BlockStatement,
                 NodeKind::ProcessStatement,
+                NodeKind::ConcurrentProcedureCallStatement,
                 NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement,
                 NodeKind::ConcurrentAssertionStatement,
                 NodeKind::ConcurrentSimpleSignalAssignment,
@@ -4414,22 +4416,22 @@ impl AstNode for ConcurrentProcedureCallOrComponentInstantiationStatementSyntax 
         kind: NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement,
         items: &[
             LayoutItem {
-                optional: true,
+                optional: false,
                 repeated: false,
                 name: "stmt_label",
                 kind: LayoutItemKind::Node(NodeKind::StmtLabel),
-            },
-            LayoutItem {
-                optional: true,
-                repeated: false,
-                name: "postponed",
-                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Postponed)),
             },
             LayoutItem {
                 optional: false,
                 repeated: false,
                 name: "name",
                 kind: LayoutItemKind::Node(NodeKind::Name),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "generic_map_aspect",
+                kind: LayoutItemKind::Node(NodeKind::GenericMapAspect),
             },
             LayoutItem {
                 optional: false,
@@ -4453,13 +4455,75 @@ impl ConcurrentProcedureCallOrComponentInstantiationStatementSyntax {
     pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
         self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
     }
+    pub fn name(&self) -> Option<NameSyntax> {
+        self.0.children().filter_map(NameSyntax::cast).nth(0)
+    }
+    pub fn generic_map_aspect(&self) -> Option<GenericMapAspectSyntax> {
+        self.0
+            .children()
+            .filter_map(GenericMapAspectSyntax::cast)
+            .nth(0)
+    }
+    pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ConcurrentProcedureCallStatementSyntax(pub(crate) SyntaxNode);
+impl AstNode for ConcurrentProcedureCallStatementSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ConcurrentProcedureCallStatement,
+        items: &[
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "stmt_label",
+                kind: LayoutItemKind::Node(NodeKind::StmtLabel),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "postponed",
+                kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Postponed)),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "procedure_call",
+                kind: LayoutItemKind::Node(NodeKind::Name),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "semi_colon",
+                kind: LayoutItemKind::Token(TokenKind::SemiColon),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ConcurrentProcedureCallStatementSyntax(node)
+    }
+}
+impl Deref for ConcurrentProcedureCallStatementSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ConcurrentProcedureCallStatementSyntax {
+    pub fn stmt_label(&self) -> Option<StmtLabelSyntax> {
+        self.0.children().filter_map(StmtLabelSyntax::cast).nth(0)
+    }
     pub fn postponed_token(&self) -> Option<SyntaxToken> {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::Keyword(Kw::Postponed))
             .nth(0)
     }
-    pub fn name(&self) -> Option<NameSyntax> {
+    pub fn procedure_call(&self) -> Option<NameSyntax> {
         self.0.children().filter_map(NameSyntax::cast).nth(0)
     }
     pub fn semi_colon_token(&self) -> Option<SyntaxToken> {
@@ -4767,6 +4831,7 @@ impl ConcurrentSimpleSignalAssignmentSyntax {
 pub enum ConcurrentStatementSyntax {
     BlockStatement(BlockStatementSyntax),
     ProcessStatement(ProcessStatementSyntax),
+    ConcurrentProcedureCallStatement(ConcurrentProcedureCallStatementSyntax),
     ConcurrentProcedureCallOrComponentInstantiationStatement(
         ConcurrentProcedureCallOrComponentInstantiationStatementSyntax,
     ),
@@ -4780,6 +4845,7 @@ impl AstNode for ConcurrentStatementSyntax {
         options: &[
             NodeKind::BlockStatement,
             NodeKind::ProcessStatement,
+            NodeKind::ConcurrentProcedureCallStatement,
             NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement,
             NodeKind::ConcurrentAssertionStatement,
             NodeKind::ConcurrentSimpleSignalAssignment,
@@ -4800,6 +4866,11 @@ impl AstNode for ConcurrentStatementSyntax {
         if ProcessStatementSyntax::can_cast(&node) {
             return ConcurrentStatementSyntax::ProcessStatement(
                 ProcessStatementSyntax::cast_unchecked(node),
+            );
+        }
+        if ConcurrentProcedureCallStatementSyntax::can_cast(&node) {
+            return ConcurrentStatementSyntax::ConcurrentProcedureCallStatement(
+                ConcurrentProcedureCallStatementSyntax::cast_unchecked(node),
             );
         }
         if ConcurrentProcedureCallOrComponentInstantiationStatementSyntax::can_cast(&node) {
@@ -4837,6 +4908,7 @@ impl Deref for ConcurrentStatementSyntax {
         match self {
             ConcurrentStatementSyntax::BlockStatement(inner) => inner.deref(),
             ConcurrentStatementSyntax::ProcessStatement(inner) => inner.deref(),
+            ConcurrentStatementSyntax::ConcurrentProcedureCallStatement(inner) => inner.deref(),
             ConcurrentStatementSyntax::ConcurrentProcedureCallOrComponentInstantiationStatement(
                 inner,
             ) => inner.deref(),
@@ -8522,6 +8594,7 @@ impl EntitySpecificationSyntax {
 #[derive(Debug, Clone)]
 pub enum EntityStatementSyntax {
     ConcurrentAssertionStatement(ConcurrentAssertionStatementSyntax),
+    ConcurrentProcedureCallStatement(ConcurrentProcedureCallStatementSyntax),
     ConcurrentProcedureCallOrComponentInstantiationStatement(
         ConcurrentProcedureCallOrComponentInstantiationStatementSyntax,
     ),
@@ -8531,6 +8604,7 @@ impl AstNode for EntityStatementSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
         options: &[
             NodeKind::ConcurrentAssertionStatement,
+            NodeKind::ConcurrentProcedureCallStatement,
             NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement,
             NodeKind::ProcessStatement,
         ],
@@ -8539,6 +8613,11 @@ impl AstNode for EntityStatementSyntax {
         if ConcurrentAssertionStatementSyntax::can_cast(&node) {
             return EntityStatementSyntax::ConcurrentAssertionStatement(
                 ConcurrentAssertionStatementSyntax::cast_unchecked(node),
+            );
+        }
+        if ConcurrentProcedureCallStatementSyntax::can_cast(&node) {
+            return EntityStatementSyntax::ConcurrentProcedureCallStatement(
+                ConcurrentProcedureCallStatementSyntax::cast_unchecked(node),
             );
         }
         if ConcurrentProcedureCallOrComponentInstantiationStatementSyntax::can_cast(&node) {
@@ -8564,6 +8643,7 @@ impl Deref for EntityStatementSyntax {
     fn deref(&self) -> &Self::Target {
         match self {
             EntityStatementSyntax::ConcurrentAssertionStatement(inner) => inner.deref(),
+            EntityStatementSyntax::ConcurrentProcedureCallStatement(inner) => inner.deref(),
             EntityStatementSyntax::ConcurrentProcedureCallOrComponentInstantiationStatement(
                 inner,
             ) => inner.deref(),
@@ -8582,6 +8662,7 @@ impl AstNode for EntityStatementPartSyntax {
             name: "entity_statements",
             kind: LayoutItemKind::NodeChoice(&[
                 NodeKind::ConcurrentAssertionStatement,
+                NodeKind::ConcurrentProcedureCallStatement,
                 NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement,
                 NodeKind::ProcessStatement,
             ]),
@@ -10550,6 +10631,7 @@ impl AstNode for GenerateStatementBodySyntax {
                 kind: LayoutItemKind::NodeChoice(&[
                     NodeKind::BlockStatement,
                     NodeKind::ProcessStatement,
+                    NodeKind::ConcurrentProcedureCallStatement,
                     NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement,
                     NodeKind::ConcurrentAssertionStatement,
                     NodeKind::ConcurrentSimpleSignalAssignment,

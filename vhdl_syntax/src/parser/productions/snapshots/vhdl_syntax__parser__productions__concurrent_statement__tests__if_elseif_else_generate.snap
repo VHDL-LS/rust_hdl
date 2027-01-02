@@ -34,7 +34,7 @@ IfGenerateStatement
             SemiColon
         DeclarationStatementSeparator
           Keyword(Begin)
-      ConcurrentProcedureCallOrComponentInstantiationStatement
+      ConcurrentProcedureCallStatement
         Name
           NameDesignatorPrefix
             Identifier 'foo1'
@@ -75,7 +75,7 @@ IfGenerateStatement
             SemiColon
         DeclarationStatementSeparator
           Keyword(Begin)
-      ConcurrentProcedureCallOrComponentInstantiationStatement
+      ConcurrentProcedureCallStatement
         Name
           NameDesignatorPrefix
             Identifier 'foo2'
@@ -106,7 +106,7 @@ IfGenerateStatement
             SemiColon
         DeclarationStatementSeparator
           Keyword(Begin)
-      ConcurrentProcedureCallOrComponentInstantiationStatement
+      ConcurrentProcedureCallStatement
         Name
           NameDesignatorPrefix
             Identifier 'foo3'

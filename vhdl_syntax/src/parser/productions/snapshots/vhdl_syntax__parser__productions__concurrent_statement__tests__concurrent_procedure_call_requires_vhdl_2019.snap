@@ -2,7 +2,7 @@
 source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
 expression: "to_test_text_2019(Parser::concurrent_statement, \"foo parameter map (a => b);\")"
 ---
-ConcurrentProcedureCallOrComponentInstantiationStatement
+ConcurrentProcedureCallStatement
   Name
     NameDesignatorPrefix
       Identifier 'foo'

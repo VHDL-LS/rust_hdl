@@ -1,0 +1,12 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "stmt_to_test_text(\"u: foo;\")"
+---
+ConcurrentProcedureCallOrComponentInstantiationStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  Name
+    NameDesignatorPrefix
+      Identifier 'foo'
+  SemiColon

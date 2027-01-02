@@ -1184,14 +1184,28 @@ impl Valid<ConcurrentConditionalSignalAssignmentSyntax> {
     }
 }
 impl Valid<ConcurrentProcedureCallOrComponentInstantiationStatementSyntax> {
+    pub fn stmt_label(&self) -> Valid<StmtLabelSyntax> {
+        Valid::new_unchecked(self.inner().stmt_label().expect("node must be valid"))
+    }
+    pub fn name(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    }
+    pub fn generic_map_aspect(&self) -> Option<Valid<GenericMapAspectSyntax>> {
+        self.inner().generic_map_aspect().map(Valid::new_unchecked)
+    }
+    pub fn semi_colon_token(&self) -> SyntaxToken {
+        self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+impl Valid<ConcurrentProcedureCallStatementSyntax> {
     pub fn stmt_label(&self) -> Option<Valid<StmtLabelSyntax>> {
         self.inner().stmt_label().map(Valid::new_unchecked)
     }
     pub fn postponed_token(&self) -> Option<SyntaxToken> {
         self.inner().postponed_token()
     }
-    pub fn name(&self) -> Valid<NameSyntax> {
-        Valid::new_unchecked(self.inner().name().expect("node must be valid"))
+    pub fn procedure_call(&self) -> Valid<NameSyntax> {
+        Valid::new_unchecked(self.inner().procedure_call().expect("node must be valid"))
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
@@ -1291,6 +1305,7 @@ impl Valid<ConcurrentSimpleSignalAssignmentSyntax> {
 pub enum ValidConcurrentStatement {
     BlockStatement(Valid<BlockStatementSyntax>),
     ProcessStatement(Valid<ProcessStatementSyntax>),
+    ConcurrentProcedureCallStatement(Valid<ConcurrentProcedureCallStatementSyntax>),
     ConcurrentProcedureCallOrComponentInstantiationStatement(
         Valid<ConcurrentProcedureCallOrComponentInstantiationStatementSyntax>,
     ),
@@ -1307,6 +1322,11 @@ impl Valid<ConcurrentStatementSyntax> {
             }
             ConcurrentStatementSyntax::ProcessStatement(inner) => {
                 ValidConcurrentStatement::ProcessStatement(Valid::new_unchecked(inner.clone()))
+            }
+            ConcurrentStatementSyntax::ConcurrentProcedureCallStatement(inner) => {
+                ValidConcurrentStatement::ConcurrentProcedureCallStatement(Valid::new_unchecked(
+                    inner.clone(),
+                ))
             }
             ConcurrentStatementSyntax::ConcurrentProcedureCallOrComponentInstantiationStatement(
                 inner,
@@ -2357,6 +2377,7 @@ impl Valid<EntitySpecificationSyntax> {
 #[derive(Debug, Clone)]
 pub enum ValidEntityStatement {
     ConcurrentAssertionStatement(Valid<ConcurrentAssertionStatementSyntax>),
+    ConcurrentProcedureCallStatement(Valid<ConcurrentProcedureCallStatementSyntax>),
     ConcurrentProcedureCallOrComponentInstantiationStatement(
         Valid<ConcurrentProcedureCallOrComponentInstantiationStatementSyntax>,
     ),
@@ -2367,6 +2388,11 @@ impl Valid<EntityStatementSyntax> {
         match self.inner() {
             EntityStatementSyntax::ConcurrentAssertionStatement(inner) => {
                 ValidEntityStatement::ConcurrentAssertionStatement(Valid::new_unchecked(
+                    inner.clone(),
+                ))
+            }
+            EntityStatementSyntax::ConcurrentProcedureCallStatement(inner) => {
+                ValidEntityStatement::ConcurrentProcedureCallStatement(Valid::new_unchecked(
                     inner.clone(),
                 ))
             }

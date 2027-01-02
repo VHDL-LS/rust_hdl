@@ -26,7 +26,7 @@ BlockStatement
   DeclarationStatementSeparator
     Keyword(Begin)
   BlockStatementPart
-    ConcurrentProcedureCallOrComponentInstantiationStatement
+    ConcurrentProcedureCallStatement
       StmtLabel
         Identifier 'name2'
         Colon

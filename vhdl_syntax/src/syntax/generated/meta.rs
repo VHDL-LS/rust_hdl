@@ -79,6 +79,7 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement => {
             ConcurrentProcedureCallOrComponentInstantiationStatementSyntax::META
         }
+        NodeKind::ConcurrentProcedureCallStatement => ConcurrentProcedureCallStatementSyntax::META,
         NodeKind::ConcurrentSelectedSignalAssignment => {
             ConcurrentSelectedSignalAssignmentSyntax::META
         }

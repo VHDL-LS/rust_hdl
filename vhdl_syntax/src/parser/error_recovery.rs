@@ -370,6 +370,7 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::ConcurrentAssertionStatement
         | NodeKind::ConcurrentConditionalSignalAssignment
         | NodeKind::ConcurrentProcedureCallOrComponentInstantiationStatement
+        | NodeKind::ConcurrentProcedureCallStatement
         | NodeKind::ConcurrentSelectedSignalAssignment
         | NodeKind::ConcurrentSimpleSignalAssignment
         | NodeKind::ExitStatement

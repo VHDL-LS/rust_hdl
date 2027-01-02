@@ -2,7 +2,7 @@
 source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
 expression: "to_test_text_2019(Parser::concurrent_statement,\n\"u: foo generic map (a => 1)(b);\")"
 ---
-ConcurrentProcedureCallOrComponentInstantiationStatement
+ConcurrentProcedureCallStatement
   StmtLabel
     Identifier 'u'
     Colon

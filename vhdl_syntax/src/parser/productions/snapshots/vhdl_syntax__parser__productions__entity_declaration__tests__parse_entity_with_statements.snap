@@ -11,7 +11,7 @@ EntityDeclaration
     DeclarationStatementSeparator
       Keyword(Begin)
     EntityStatementPart
-      ConcurrentProcedureCallOrComponentInstantiationStatement
+      ConcurrentProcedureCallStatement
         Name
           NameDesignatorPrefix
             Identifier 'check'

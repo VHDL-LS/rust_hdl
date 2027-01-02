@@ -43,58 +43,82 @@ fn is_start_of_attribute_name(parser: &mut Parser) -> bool {
     }
 }
 
-struct NameParts<'a> {
+/// Looks ahead over the tails of a name without parsing them.
+pub(crate) struct NameParts<'a> {
     parser: &'a Parser,
     peek_idx: usize,
 }
 
 impl<'a> NameParts<'a> {
-    pub fn new(parser: &'a Parser) -> Self {
+    /// `start` is the offset of the first tail from the current token.
+    pub(crate) fn starting_at(parser: &'a Parser, start: usize) -> Self {
         NameParts {
             parser,
-            peek_idx: 0,
+            peek_idx: start,
         }
     }
 
-    fn peek(&self) -> TokenKind {
+    pub(crate) fn peek(&self) -> TokenKind {
         self.parser.peek_nth_token(self.peek_idx)
     }
 
-    fn skip_par(&mut self, left_par: TokenKind, right_par: TokenKind) {
-        if self.peek() != left_par {
-            return;
-        }
-        self.peek_idx += 1;
-        let mut stack = 1usize;
+    /// Skips a balanced group that starts `offset` tokens from here.
+    /// If the group does not start with `left`, or the group is unbalanced,
+    /// nothing is skipped and `None` is returned.
+    fn skip_group(&mut self, offset: usize, left: TokenKind, right: TokenKind) -> Option<()> {
+        let mut idx = self.peek_idx + offset;
+        let mut depth = 0usize;
         loop {
-            // TODO: more syncs for unbalanced parentheses
-            if matches!(self.peek(), Eof) {
-                return;
+            let token = self.parser.peek_nth_token(idx);
+            if token == left {
+                depth += 1;
+            } else if depth == 0 || matches!(token, Eof | SemiColon) {
+                return None;
+            } else if token == right {
+                depth -= 1;
             }
-            if self.peek() == right_par && stack == 1 {
-                self.peek_idx += 1;
-                return;
+            idx += 1;
+            if depth == 0 {
+                self.peek_idx = idx;
+                return Some(());
             }
-            if self.peek() == right_par {
-                stack -= 1;
-            }
-            if self.peek() == left_par {
-                stack += 1;
-            }
+        }
+    }
+
+    /// Skips a `.` or `'`, and the token after it unless it is missing.
+    fn skip_separator_and(&mut self, next_token: impl Fn(TokenKind) -> bool) {
+        self.peek_idx += 1;
+        if next_token(self.peek()) {
             self.peek_idx += 1;
         }
     }
+
+    fn skip_map_aspect(&mut self) -> Option<()> {
+        if !self.parser.next_nth_is(Keyword(Kw::Map), self.peek_idx + 1) {
+            return None;
+        }
+        self.skip_group(2, LeftPar, RightPar)
+    }
 }
 
-enum NamePart {
+pub(crate) enum NamePart {
     // .suffix
     Selected,
     // [signature]'designator
     Attribute,
     // (stuff)
     Parenthesized,
-    // generic map (...) or parameter map (...)
-    MapAspect,
+    // generic map (...)
+    GenericMap,
+    // parameter map (...)
+    ParameterMap,
+}
+
+fn is_attribute_designator(token: TokenKind) -> bool {
+    matches!(
+        token,
+        Identifier | Keyword(Kw::Range | Kw::Subtype | Kw::Record | Kw::Signal)
+    )
 }
 
 impl<'a> Iterator for NameParts<'a> {
@@ -104,32 +128,38 @@ impl<'a> Iterator for NameParts<'a> {
         let peeked = self.peek();
         match peeked {
             Dot => {
-                self.peek_idx += 2;
+                self.skip_separator_and(|token| {
+                    matches!(
+                        token,
+                        Identifier | StringLiteral | CharacterLiteral | Keyword(Kw::All)
+                    )
+                });
                 Some(NamePart::Selected)
             }
             LeftSquare => {
-                self.skip_par(LeftSquare, RightSquare);
-                // TODO: peek_idx += 2 is only true in the error-free case.
-                // Think about more robust solution
+                self.skip_group(0, LeftSquare, RightSquare)?;
                 if self.peek() == Tick {
-                    self.peek_idx += 2;
+                    self.skip_separator_and(is_attribute_designator);
                     Some(NamePart::Attribute)
                 } else {
                     None
                 }
             }
             Tick => {
-                self.peek_idx += 2;
+                self.skip_separator_and(is_attribute_designator);
                 Some(NamePart::Attribute)
             }
             LeftPar => {
-                self.skip_par(LeftPar, RightPar);
+                self.skip_group(0, LeftPar, RightPar)?;
                 Some(NamePart::Parenthesized)
             }
-            Keyword(Kw::Generic | Kw::Parameter) if self.parser.standard() >= VHDL2019 => {
-                self.peek_idx += 2;
-                self.skip_par(LeftPar, RightPar);
-                Some(NamePart::MapAspect)
+            Keyword(Kw::Generic) if self.parser.standard() >= VHDL2019 => {
+                self.skip_map_aspect()?;
+                Some(NamePart::GenericMap)
+            }
+            Keyword(Kw::Parameter) if self.parser.standard() >= VHDL2019 => {
+                self.skip_map_aspect()?;
+                Some(NamePart::ParameterMap)
             }
             _ => None,
         }
@@ -203,7 +233,7 @@ impl Parser {
     }
 
     fn attribute_follows_in_name(&self) -> bool {
-        NameParts::new(self).any(|part| matches!(part, NamePart::Attribute))
+        NameParts::starting_at(self, 0).any(|part| matches!(part, NamePart::Attribute))
     }
 
     pub(crate) fn opt_designator(&mut self) {

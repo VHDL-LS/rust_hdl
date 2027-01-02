@@ -1,0 +1,41 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "$crate :: parser :: test_utils :: render_recovery(code, & tree, & diags)"
+---
+== source ==
+u: work. port map (a => b);
+
+== tree ==
+ComponentInstantiationStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  InstantiatedComponent
+    Name
+      NameDesignatorPrefix
+        Identifier 'work'
+      SelectedName
+        Dot
+  PortMapAspect
+    Keyword(Port)
+    Keyword(Map)
+    LeftPar
+    AssociationList
+      AssociationElement
+        Formal
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'a'
+          RightArrow
+        ActualPart
+          ActualPartExpression
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'b'
+    RightPar
+  SemiColon
+
+== diagnostics ==
+1:9 expected Identifier, StringLiteral, CharacterLiteral or 'all'

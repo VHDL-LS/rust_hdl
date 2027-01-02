@@ -1,0 +1,30 @@
+---
+source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
+expression: "stmt_to_test_text(\"u: foo generic map (a => 1);\")"
+---
+ComponentInstantiationStatement
+  StmtLabel
+    Identifier 'u'
+    Colon
+  InstantiatedComponent
+    Name
+      NameDesignatorPrefix
+        Identifier 'foo'
+  GenericMapAspect
+    Keyword(Generic)
+    Keyword(Map)
+    LeftPar
+    AssociationList
+      AssociationElement
+        Formal
+          FormalPart
+            Name
+              NameDesignatorPrefix
+                Identifier 'a'
+          RightArrow
+        ActualPart
+          ActualPartExpression
+            LiteralExpression
+              AbstractLiteral '1'
+    RightPar
+  SemiColon

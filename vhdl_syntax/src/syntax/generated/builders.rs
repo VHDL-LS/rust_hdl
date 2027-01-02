@@ -2955,17 +2955,68 @@ impl From<ConcurrentConditionalSignalAssignmentBuilder>
     }
 }
 pub struct ConcurrentProcedureCallOrComponentInstantiationStatementBuilder {
-    stmt_label: Option<StmtLabelSyntax>,
-    postponed_token: Option<Token>,
+    stmt_label: StmtLabelSyntax,
     name: NameSyntax,
+    generic_map_aspect: Option<GenericMapAspectSyntax>,
     semi_colon_token: Token,
 }
 impl ConcurrentProcedureCallOrComponentInstantiationStatementBuilder {
-    pub fn new(name: impl Into<NameSyntax>) -> Self {
+    pub fn new(stmt_label: impl Into<StmtLabelSyntax>, name: impl Into<NameSyntax>) -> Self {
+        Self {
+            stmt_label: stmt_label.into(),
+            name: name.into(),
+            generic_map_aspect: None,
+            semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_stmt_label(mut self, n: impl Into<StmtLabelSyntax>) -> Self {
+        self.stmt_label = n.into();
+        self
+    }
+    pub fn with_name(mut self, n: impl Into<NameSyntax>) -> Self {
+        self.name = n.into();
+        self
+    }
+    pub fn with_generic_map_aspect(mut self, n: impl Into<GenericMapAspectSyntax>) -> Self {
+        self.generic_map_aspect = Some(n.into());
+        self
+    }
+    pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
+        self.semi_colon_token = t.into();
+        self
+    }
+    pub fn with_semi_colon_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.semi_colon_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ConcurrentProcedureCallOrComponentInstantiationStatementSyntax {
+        RawNodeBuilder::new()
+            .push_node(self.stmt_label)
+            .push_node(self.name)
+            .push_opt_node(self.generic_map_aspect)
+            .push_token(self.semi_colon_token)
+            .finish()
+    }
+}
+impl From<ConcurrentProcedureCallOrComponentInstantiationStatementBuilder>
+    for ConcurrentProcedureCallOrComponentInstantiationStatementSyntax
+{
+    fn from(value: ConcurrentProcedureCallOrComponentInstantiationStatementBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ConcurrentProcedureCallStatementBuilder {
+    stmt_label: Option<StmtLabelSyntax>,
+    postponed_token: Option<Token>,
+    procedure_call: NameSyntax,
+    semi_colon_token: Token,
+}
+impl ConcurrentProcedureCallStatementBuilder {
+    pub fn new(procedure_call: impl Into<NameSyntax>) -> Self {
         Self {
             stmt_label: None,
             postponed_token: None,
-            name: name.into(),
+            procedure_call: procedure_call.into(),
             semi_colon_token: TokenKind::SemiColon.canonical_token().unwrap(),
         }
     }
@@ -2984,8 +3035,8 @@ impl ConcurrentProcedureCallOrComponentInstantiationStatementBuilder {
         tok.set_leading_trivia(trivia);
         self
     }
-    pub fn with_name(mut self, n: impl Into<NameSyntax>) -> Self {
-        self.name = n.into();
+    pub fn with_procedure_call(mut self, n: impl Into<NameSyntax>) -> Self {
+        self.procedure_call = n.into();
         self
     }
     pub fn with_semi_colon_token(mut self, t: impl Into<Token>) -> Self {
@@ -2996,19 +3047,17 @@ impl ConcurrentProcedureCallOrComponentInstantiationStatementBuilder {
         self.semi_colon_token.set_leading_trivia(trivia);
         self
     }
-    pub fn build(self) -> ConcurrentProcedureCallOrComponentInstantiationStatementSyntax {
+    pub fn build(self) -> ConcurrentProcedureCallStatementSyntax {
         RawNodeBuilder::new()
             .push_opt_node(self.stmt_label)
             .push_opt_token(self.postponed_token)
-            .push_node(self.name)
+            .push_node(self.procedure_call)
             .push_token(self.semi_colon_token)
             .finish()
     }
 }
-impl From<ConcurrentProcedureCallOrComponentInstantiationStatementBuilder>
-    for ConcurrentProcedureCallOrComponentInstantiationStatementSyntax
-{
-    fn from(value: ConcurrentProcedureCallOrComponentInstantiationStatementBuilder) -> Self {
+impl From<ConcurrentProcedureCallStatementBuilder> for ConcurrentProcedureCallStatementSyntax {
+    fn from(value: ConcurrentProcedureCallStatementBuilder) -> Self {
         value.build()
     }
 }
