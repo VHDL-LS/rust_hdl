@@ -398,6 +398,21 @@ pub enum ErrorCode {
     /// Calling a name like a function or procedure where that is not applicable
     InvalidCall,
 
+    /// The choices of a case statement do not cover all values of the expression's subtype
+    ///
+    /// # Example
+    /// ```vhdl
+    /// type state_t is (idle, run, finish);
+    /// signal state : state_t;
+    ///
+    /// case state is
+    ///     when idle => null;
+    ///     when run => null;
+    ///     -- Missing choice for 'finish'
+    /// end case;
+    /// ```
+    MissingChoices,
+
     // Linting
     /// A declaration that is unused
     Unused,
@@ -552,7 +567,8 @@ impl Default for SeverityMap {
             | UnexpectedSignature
             | MissingDeferredDeclaration
             | MissingFullTypeDeclaration
-            | InvalidCall => Some(Error),
+            | InvalidCall
+            | MissingChoices => Some(Error),
             Unused
             | NeverRead
             | Uninitialized

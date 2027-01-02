@@ -37,7 +37,7 @@ pub use formatting::VHDLFormatter;
 pub use crate::analysis::EntHierarchy;
 pub use crate::named_entity::{
     AnyEnt, AnyEntKind, Concurrent, Design, EntRef, EntityId, HasEntityId, InterfaceEnt, Object,
-    Overloaded, Reference, Related, Sequential, Type,
+    Overloaded, Reference, Related, Sequential, Type, ValueRange,
 };
 
 pub use crate::project::{Project, SourceFile};

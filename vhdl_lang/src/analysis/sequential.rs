@@ -241,6 +241,7 @@ impl<'a> AnalyzeContext<'a, '_> {
             }
             SequentialStatement::Case(ref mut case_stmt) => {
                 let CaseStatement {
+                    is_matching,
                     expression,
                     alternatives,
                     ..
@@ -254,6 +255,10 @@ impl<'a> AnalyzeContext<'a, '_> {
                     } = alternative;
                     self.choices_with_ttyp(scope, ctyp, choices, diagnostics)?;
                     self.analyze_sequential_part(scope, parent, item, diagnostics)?;
+                }
+                // The choices of a matching case statement (`case?`) can contain don't cares
+                if !*is_matching {
+                    self.check_missing_choices(expression, alternatives, diagnostics);
                 }
             }
             SequentialStatement::Loop(ref mut loop_stmt) => {

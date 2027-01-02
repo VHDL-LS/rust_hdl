@@ -6,6 +6,7 @@
 
 mod assignment_typecheck;
 mod association_formal;
+mod case_choices;
 mod circular_dependencies;
 mod context_clause;
 mod custom_attributes;

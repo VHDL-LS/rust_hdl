@@ -24,7 +24,8 @@ pub enum Type<'a> {
         elem_type: TypeEnt<'a>,
     },
     Enum(FnvHashSet<Designator>),
-    Integer,
+    // The range is None when its bounds are not literals
+    Integer(Option<ValueRange>),
     Real,
     Physical,
     Access(Subtype<'a>),
@@ -53,7 +54,7 @@ impl Type<'_> {
             Type::Record(..) => "record type",
             Type::Array { .. } => "array type",
             Type::Enum(..) => "type",
-            Type::Integer => "integer type",
+            Type::Integer(_) => "integer type",
             Type::Real => "real type",
             Type::Physical => "physical type",
             Type::Access(..) => "access type",
@@ -68,12 +69,15 @@ impl Type<'_> {
 
     pub fn is_scalar(&self) -> bool {
         use Type::*;
-        matches!(self, Enum(_) | Integer | Real | Physical | Universal(_))
+        matches!(self, Enum(_) | Integer(_) | Real | Physical | Universal(_))
     }
 
     pub fn is_discrete(&self) -> bool {
         use Type::*;
-        matches!(self, Integer | Enum(_) | Universal(UniversalType::Integer))
+        matches!(
+            self,
+            Integer(_) | Enum(_) | Universal(UniversalType::Integer)
+        )
     }
 
     pub fn is_physical(&self) -> bool {
@@ -190,6 +194,18 @@ impl<'a> TypeEnt<'a> {
 
     pub fn base(&self) -> BaseType<'a> {
         BaseType::from(*self)
+    }
+
+    /// The values of a discrete type or subtype.
+    /// `None` when they are not known from literals alone.
+    pub fn value_range(&self) -> Option<ValueRange> {
+        match self.kind() {
+            Type::Alias(alias) => alias.value_range(),
+            Type::Subtype(subtype) => subtype.value_range(),
+            Type::Integer(range) => *range,
+            Type::Enum(literals) => Some(ValueRange::new(0, literals.len() as i128 - 1)),
+            _ => None,
+        }
     }
 
     pub fn accessed_type(&self) -> Option<TypeEnt<'a>> {
@@ -346,7 +362,7 @@ impl<'a> BaseType<'a> {
     pub fn is_any_integer(&self) -> bool {
         matches!(
             self.kind(),
-            Type::Integer | Type::Universal(UniversalType::Integer)
+            Type::Integer(_) | Type::Universal(UniversalType::Integer)
         )
     }
 
@@ -378,7 +394,7 @@ impl<'a> BaseType<'a> {
 
     pub fn is_universal_of(&self, other: BaseType<'a>) -> bool {
         let i = matches!(self.kind(), Type::Universal(UniversalType::Integer))
-            && matches!(other.kind(), Type::Integer);
+            && matches!(other.kind(), Type::Integer(_));
 
         let r = matches!(self.kind(), Type::Universal(UniversalType::Real))
             && matches!(other.kind(), Type::Real);
@@ -478,14 +494,71 @@ impl<'a> Deref for BaseType<'a> {
     }
 }
 
+/// An inclusive range of integer values or enumeration positions.
+/// The range is empty when `low` is greater than `high`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ValueRange {
+    pub low: i128,
+    pub high: i128,
+}
+
+impl ValueRange {
+    pub fn new(low: i128, high: i128) -> ValueRange {
+        ValueRange { low, high }
+    }
+
+    pub fn contains(&self, value: i128) -> bool {
+        self.low <= value && value <= self.high
+    }
+
+    /// The parts of this range that are not in `covered`, in ascending order
+    pub(crate) fn subtract(&self, mut covered: Vec<ValueRange>) -> Vec<ValueRange> {
+        covered.retain(|range| range.low <= range.high);
+        covered.sort_by_key(|range| range.low);
+
+        let mut gaps = Vec::new();
+        let mut next = self.low;
+        for range in covered {
+            if next > self.high {
+                break;
+            }
+            if range.low > next {
+                gaps.push(ValueRange::new(next, self.high.min(range.low - 1)));
+            }
+            next = next.max(range.high + 1);
+        }
+        if next <= self.high {
+            gaps.push(ValueRange::new(next, self.high));
+        }
+        gaps
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct Subtype<'a> {
     pub(crate) type_mark: TypeEnt<'a>,
+    value_range: Option<ValueRange>,
 }
 
 impl<'a> Subtype<'a> {
+    /// A subtype with the same values as its type mark
     pub fn new(type_mark: TypeEnt<'a>) -> Subtype<'a> {
-        Subtype { type_mark }
+        Subtype::with_value_range(type_mark, type_mark.value_range())
+    }
+
+    pub fn with_value_range(
+        type_mark: TypeEnt<'a>,
+        value_range: Option<ValueRange>,
+    ) -> Subtype<'a> {
+        Subtype {
+            type_mark,
+            value_range,
+        }
+    }
+
+    /// See [TypeEnt::value_range]
+    pub fn value_range(&self) -> Option<ValueRange> {
+        self.value_range
     }
 
     pub fn type_mark(&self) -> TypeEnt<'a> {

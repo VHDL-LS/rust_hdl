@@ -147,7 +147,8 @@ impl<'a> AnalyzeContext<'a, '_> {
                         return_identifier,
                         ent,
                         None,
-                        Type::Subtype(Subtype::new(*return_type)),
+                        // The caller can constrain the return type further
+                        Type::Subtype(Subtype::with_value_range(*return_type, None)),
                         TokenSpan::new(return_id_token, return_id_token),
                         self.source(),
                     );

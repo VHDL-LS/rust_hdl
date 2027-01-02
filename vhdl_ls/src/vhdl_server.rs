@@ -457,7 +457,7 @@ fn type_kind(t: &Type) -> SymbolKind {
     match t {
         vhdl_lang::Type::Array { .. } => SymbolKind::ARRAY,
         vhdl_lang::Type::Enum(_) => SymbolKind::ENUM,
-        vhdl_lang::Type::Integer => SymbolKind::NUMBER,
+        vhdl_lang::Type::Integer(_) => SymbolKind::NUMBER,
         vhdl_lang::Type::Real => SymbolKind::NUMBER,
         vhdl_lang::Type::Physical => SymbolKind::NUMBER,
         vhdl_lang::Type::Access(_) => SymbolKind::ENUM,
