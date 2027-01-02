@@ -7,8 +7,9 @@
 use std::fmt::Display;
 
 use super::*;
+use crate::analysis::case_choices::integer_literal_range;
 use crate::analysis::names::ResolvedName;
-use crate::ast::token_range::WithToken;
+use crate::ast::token_range::{WithToken, WithTokenSpan};
 use crate::ast::*;
 use crate::data::error_codes::ErrorCode;
 use crate::data::*;
@@ -52,7 +53,18 @@ impl<'a> AnalyzeContext<'a, '_> {
             ))?;
         }
 
-        Ok(Subtype::new(type_name))
+        let value_range = match constraint {
+            // The range of a prefix, such as in `signal_name'subtype`, is not tracked
+            _ if matches!(type_mark.item, Name::Attribute(_)) => None,
+            None => type_name.value_range(),
+            Some(WithTokenSpan {
+                item: SubtypeConstraint::Range(range),
+                ..
+            }) => self.literal_range(type_name.base(), range),
+            Some(_) => None,
+        };
+
+        Ok(Subtype::with_value_range(type_name, value_range))
     }
 
     /// Analyzes `resolution` as applying to `typ`.
@@ -782,7 +794,7 @@ impl<'a> AnalyzeContext<'a, '_> {
                     parent,
                     None,
                     match universal_type {
-                        UniversalType::Integer => Type::Integer,
+                        UniversalType::Integer => Type::Integer(integer_literal_range(range)),
                         UniversalType::Real => Type::Real,
                     },
                     src_span,

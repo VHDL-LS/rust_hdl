@@ -8,6 +8,7 @@
 mod analyze;
 mod assignment;
 mod association;
+mod case_choices;
 mod concurrent;
 mod declarative;
 mod design_unit;

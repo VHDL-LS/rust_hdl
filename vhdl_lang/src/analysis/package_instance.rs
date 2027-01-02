@@ -411,7 +411,7 @@ impl<'a> AnalyzeContext<'a, '_> {
                 }
             }
             Type::Enum(symbols) => Type::Enum(symbols.clone()),
-            Type::Integer => Type::Integer,
+            Type::Integer(range) => Type::Integer(*range),
             Type::Real => Type::Real,
             Type::Physical => Type::Physical,
             Type::Access(subtype) => Type::Access(self.map_subtype(mapping, *subtype, scope)),
@@ -497,10 +497,9 @@ impl<'a> AnalyzeContext<'a, '_> {
         subtype: Subtype<'a>,
         scope: &Scope<'a>,
     ) -> Subtype<'a> {
-        let Subtype { type_mark } = subtype;
-
-        Subtype {
-            type_mark: self.map_type_ent(mapping, type_mark, scope),
-        }
+        Subtype::with_value_range(
+            self.map_type_ent(mapping, subtype.type_mark(), scope),
+            subtype.value_range(),
+        )
     }
 }
