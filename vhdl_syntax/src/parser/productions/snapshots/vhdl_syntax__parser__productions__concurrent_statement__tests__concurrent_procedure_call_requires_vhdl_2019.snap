@@ -1,28 +1,30 @@
 ---
 source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
-expression: "to_test_text_requiring_2019(Parser::concurrent_statement,\n\"foo parameter map (a => b);\")"
+expression: "to_test_text_2019(Parser::concurrent_statement, \"foo parameter map (a => b);\")"
 ---
 ConcurrentProcedureCallOrComponentInstantiationStatement
   Name
     NameDesignatorPrefix
       Identifier 'foo'
-    ParameterMapAspect
-      Keyword(Parameter)
-      Keyword(Map)
-      LeftPar
-      AssociationList
-        AssociationElement
-          Formal
-            FormalPart
-              Name
-                NameDesignatorPrefix
-                  Identifier 'a'
-            RightArrow
-          ActualPart
-            ActualPartExpression
-              NameExpression
+    FunctionCall
+      ParameterMapAspect
+        ParameterMap
+          Keyword(Parameter)
+          Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            Formal
+              FormalPart
                 Name
                   NameDesignatorPrefix
-                    Identifier 'b'
-      RightPar
+                    Identifier 'a'
+              RightArrow
+            ActualPart
+              ActualPartExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'b'
+        RightPar
   SemiColon

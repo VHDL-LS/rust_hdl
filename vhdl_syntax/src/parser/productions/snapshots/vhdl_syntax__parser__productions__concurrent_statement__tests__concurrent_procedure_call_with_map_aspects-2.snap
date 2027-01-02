@@ -6,21 +6,22 @@ ConcurrentProcedureCallOrComponentInstantiationStatement
   Name
     NameDesignatorPrefix
       Identifier 'foo'
-    GenericMapAspect
-      Keyword(Generic)
-      Keyword(Map)
-      LeftPar
-      AssociationList
-        AssociationElement
-          Formal
-            FormalPart
-              Name
-                NameDesignatorPrefix
-                  Identifier 'a'
-            RightArrow
-          ActualPart
-            ActualPartExpression
-              LiteralExpression
-                AbstractLiteral '1'
-      RightPar
+    FunctionCall
+      GenericMapAspect
+        Keyword(Generic)
+        Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            Formal
+              FormalPart
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'a'
+              RightArrow
+            ActualPart
+              ActualPartExpression
+                LiteralExpression
+                  AbstractLiteral '1'
+        RightPar
   SemiColon

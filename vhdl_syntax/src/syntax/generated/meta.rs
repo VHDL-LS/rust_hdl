@@ -141,6 +141,7 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::EnumerationList => EnumerationListSyntax::META,
         NodeKind::EnumerationTypeDefinition => EnumerationTypeDefinitionSyntax::META,
         NodeKind::ExitStatement => ExitStatementSyntax::META,
+        NodeKind::ExpressionList => ExpressionListSyntax::META,
         NodeKind::ExternalConstantName => ExternalConstantNameSyntax::META,
         NodeKind::ExternalSignalName => ExternalSignalNameSyntax::META,
         NodeKind::ExternalVariableName => ExternalVariableNameSyntax::META,
@@ -156,6 +157,7 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::Formal => FormalSyntax::META,
         NodeKind::FormalPart => FormalPartSyntax::META,
         NodeKind::FullTypeDeclaration => FullTypeDeclarationSyntax::META,
+        NodeKind::FunctionCall => FunctionCallSyntax::META,
         NodeKind::FunctionSpecification => FunctionSpecificationSyntax::META,
         NodeKind::GenerateBodyDeclarations => GenerateBodyDeclarationsSyntax::META,
         NodeKind::GenerateBodyEpilogue => GenerateBodyEpilogueSyntax::META,
@@ -261,16 +263,18 @@ pub fn layout_of(kind: NodeKind) -> &'static Layout {
         NodeKind::PackagePathname => PackagePathnameSyntax::META,
         NodeKind::PackagePreamble => PackagePreambleSyntax::META,
         NodeKind::ParameterList => ParameterListSyntax::META,
+        NodeKind::ParameterMap => ParameterMapSyntax::META,
         NodeKind::ParameterMapAspect => ParameterMapAspectSyntax::META,
         NodeKind::ParameterSpecification => ParameterSpecificationSyntax::META,
         NodeKind::ParenthesizedCondition => ParenthesizedConditionSyntax::META,
+        NodeKind::ParenthesizedDiscreteRange => ParenthesizedDiscreteRangeSyntax::META,
         NodeKind::ParenthesizedElementResolution => ParenthesizedElementResolutionSyntax::META,
         NodeKind::ParenthesizedExpression => ParenthesizedExpressionSyntax::META,
+        NodeKind::ParenthesizedExpressionList => ParenthesizedExpressionListSyntax::META,
         NodeKind::ParenthesizedExpressionOrAggregate => {
             ParenthesizedExpressionOrAggregateSyntax::META
         }
         NodeKind::ParenthesizedInterfaceList => ParenthesizedInterfaceListSyntax::META,
-        NodeKind::ParenthesizedName => ParenthesizedNameSyntax::META,
         NodeKind::ParenthesizedProcessSensitivityList => {
             ParenthesizedProcessSensitivityListSyntax::META
         }

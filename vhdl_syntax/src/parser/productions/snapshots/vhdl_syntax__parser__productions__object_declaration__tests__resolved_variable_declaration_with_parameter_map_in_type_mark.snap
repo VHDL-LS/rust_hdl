@@ -15,19 +15,21 @@ VariableDeclaration
     Name
       NameDesignatorPrefix
         Identifier 'f'
-      ParameterMapAspect
-        Keyword(Parameter)
-        Keyword(Map)
-        LeftPar
-        AssociationList
-          AssociationElement
-            ActualPart
-              ActualPartExpression
-                NameExpression
-                  Name
-                    NameDesignatorPrefix
-                      Identifier 'x'
-        RightPar
+      FunctionCall
+        ParameterMapAspect
+          ParameterMap
+            Keyword(Parameter)
+            Keyword(Map)
+          LeftPar
+          AssociationList
+            AssociationElement
+              ActualPart
+                ActualPartExpression
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'x'
+          RightPar
       AttributeName
         Tick
         Keyword(Subtype)

@@ -11,14 +11,11 @@ ArrayIncompleteTypeDefinition
         Name
           NameDesignatorPrefix
             Identifier 'f'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '1'
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '1'
             RightPar
       Keyword(To)
       LiteralExpression

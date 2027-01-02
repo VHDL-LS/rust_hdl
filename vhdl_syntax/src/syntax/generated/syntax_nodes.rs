@@ -8942,6 +8942,54 @@ impl Deref for ExpressionSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct ExpressionListSyntax(pub(crate) SyntaxNode);
+impl AstNode for ExpressionListSyntax {
+    const META: &'static Layout = &Layout::List(List {
+        kind: NodeKind::ExpressionList,
+        element: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "expressions",
+            kind: LayoutItemKind::NodeChoice(&[
+                NodeKind::LiteralExpression,
+                NodeKind::PhysicalLiteralExpression,
+                NodeKind::UnaryExpression,
+                NodeKind::BinaryExpression,
+                NodeKind::ParenthesizedExpressionOrAggregate,
+                NodeKind::SubtypeIndicationAllocator,
+                NodeKind::QualifiedExpressionAllocator,
+                NodeKind::NameExpression,
+                NodeKind::QualifiedExpression,
+            ]),
+        },
+        separator: &LayoutItem {
+            optional: true,
+            repeated: true,
+            name: "comma",
+            kind: LayoutItemKind::Token(TokenKind::Comma),
+        },
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ExpressionListSyntax(node)
+    }
+}
+impl Deref for ExpressionListSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ExpressionListSyntax {
+    pub fn expressions(&self) -> impl Iterator<Item = ExpressionSyntax> + use<'_> {
+        self.0.children().filter_map(ExpressionSyntax::cast)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Comma)
+    }
+}
+#[derive(Debug, Clone)]
 pub enum ExpressionOrUnaffectedSyntax {
     Expression(ExpressionSyntax),
     UnaffectedExpression(UnaffectedExpressionSyntax),
@@ -10109,6 +10157,50 @@ impl FullTypeDeclarationSyntax {
         self.0
             .tokens()
             .filter(|token| token.kind() == TokenKind::SemiColon)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct FunctionCallSyntax(pub(crate) SyntaxNode);
+impl AstNode for FunctionCallSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::FunctionCall,
+        items: &[
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "generic_map_aspect",
+                kind: LayoutItemKind::Node(NodeKind::GenericMapAspect),
+            },
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "parameter_map_aspect",
+                kind: LayoutItemKind::Node(NodeKind::ParameterMapAspect),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        FunctionCallSyntax(node)
+    }
+}
+impl Deref for FunctionCallSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl FunctionCallSyntax {
+    pub fn generic_map_aspect(&self) -> Option<GenericMapAspectSyntax> {
+        self.0
+            .children()
+            .filter_map(GenericMapAspectSyntax::cast)
+            .nth(0)
+    }
+    pub fn parameter_map_aspect(&self) -> Option<ParameterMapAspectSyntax> {
+        self.0
+            .children()
+            .filter_map(ParameterMapAspectSyntax::cast)
             .nth(0)
     }
 }
@@ -14531,10 +14623,10 @@ impl AstNode for NameSyntax {
                 name: "name_tails",
                 kind: LayoutItemKind::NodeChoice(&[
                     NodeKind::SelectedName,
-                    NodeKind::ParenthesizedName,
                     NodeKind::AttributeName,
-                    NodeKind::GenericMapAspect,
-                    NodeKind::ParameterMapAspect,
+                    NodeKind::ParenthesizedExpressionList,
+                    NodeKind::ParenthesizedDiscreteRange,
+                    NodeKind::FunctionCall,
                 ]),
             },
         ],
@@ -14709,40 +14801,40 @@ impl NameResolutionIndicationSyntax {
 #[derive(Debug, Clone)]
 pub enum NameTailSyntax {
     SelectedName(SelectedNameSyntax),
-    ParenthesizedName(ParenthesizedNameSyntax),
     AttributeName(AttributeNameSyntax),
-    GenericMapAspect(GenericMapAspectSyntax),
-    ParameterMapAspect(ParameterMapAspectSyntax),
+    ParenthesizedExpressionList(ParenthesizedExpressionListSyntax),
+    ParenthesizedDiscreteRange(ParenthesizedDiscreteRangeSyntax),
+    FunctionCall(FunctionCallSyntax),
 }
 impl AstNode for NameTailSyntax {
     const META: &'static Layout = &Layout::Choice(Choice {
         options: &[
             NodeKind::SelectedName,
-            NodeKind::ParenthesizedName,
             NodeKind::AttributeName,
-            NodeKind::GenericMapAspect,
-            NodeKind::ParameterMapAspect,
+            NodeKind::ParenthesizedExpressionList,
+            NodeKind::ParenthesizedDiscreteRange,
+            NodeKind::FunctionCall,
         ],
     });
     fn cast_unchecked(node: SyntaxNode) -> Self {
         if SelectedNameSyntax::can_cast(&node) {
             return NameTailSyntax::SelectedName(SelectedNameSyntax::cast_unchecked(node));
         }
-        if ParenthesizedNameSyntax::can_cast(&node) {
-            return NameTailSyntax::ParenthesizedName(ParenthesizedNameSyntax::cast_unchecked(
-                node,
-            ));
-        }
         if AttributeNameSyntax::can_cast(&node) {
             return NameTailSyntax::AttributeName(AttributeNameSyntax::cast_unchecked(node));
         }
-        if GenericMapAspectSyntax::can_cast(&node) {
-            return NameTailSyntax::GenericMapAspect(GenericMapAspectSyntax::cast_unchecked(node));
+        if ParenthesizedExpressionListSyntax::can_cast(&node) {
+            return NameTailSyntax::ParenthesizedExpressionList(
+                ParenthesizedExpressionListSyntax::cast_unchecked(node),
+            );
         }
-        if ParameterMapAspectSyntax::can_cast(&node) {
-            return NameTailSyntax::ParameterMapAspect(ParameterMapAspectSyntax::cast_unchecked(
-                node,
-            ));
+        if ParenthesizedDiscreteRangeSyntax::can_cast(&node) {
+            return NameTailSyntax::ParenthesizedDiscreteRange(
+                ParenthesizedDiscreteRangeSyntax::cast_unchecked(node),
+            );
+        }
+        if FunctionCallSyntax::can_cast(&node) {
+            return NameTailSyntax::FunctionCall(FunctionCallSyntax::cast_unchecked(node));
         }
         unreachable!(
             "cast_unchecked called with unexpected node kind {:?}",
@@ -14755,10 +14847,10 @@ impl Deref for NameTailSyntax {
     fn deref(&self) -> &Self::Target {
         match self {
             NameTailSyntax::SelectedName(inner) => inner.deref(),
-            NameTailSyntax::ParenthesizedName(inner) => inner.deref(),
             NameTailSyntax::AttributeName(inner) => inner.deref(),
-            NameTailSyntax::GenericMapAspect(inner) => inner.deref(),
-            NameTailSyntax::ParameterMapAspect(inner) => inner.deref(),
+            NameTailSyntax::ParenthesizedExpressionList(inner) => inner.deref(),
+            NameTailSyntax::ParenthesizedDiscreteRange(inner) => inner.deref(),
+            NameTailSyntax::FunctionCall(inner) => inner.deref(),
         }
     }
 }
@@ -16297,10 +16389,10 @@ impl ParameterListSyntax {
     }
 }
 #[derive(Debug, Clone)]
-pub struct ParameterMapAspectSyntax(pub(crate) SyntaxNode);
-impl AstNode for ParameterMapAspectSyntax {
+pub struct ParameterMapSyntax(pub(crate) SyntaxNode);
+impl AstNode for ParameterMapSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::ParameterMapAspect,
+        kind: NodeKind::ParameterMap,
         items: &[
             LayoutItem {
                 optional: false,
@@ -16313,6 +16405,44 @@ impl AstNode for ParameterMapAspectSyntax {
                 repeated: false,
                 name: "map",
                 kind: LayoutItemKind::Token(TokenKind::Keyword(Kw::Map)),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ParameterMapSyntax(node)
+    }
+}
+impl Deref for ParameterMapSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ParameterMapSyntax {
+    pub fn parameter_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Parameter))
+            .nth(0)
+    }
+    pub fn map_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Map))
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ParameterMapAspectSyntax(pub(crate) SyntaxNode);
+impl AstNode for ParameterMapAspectSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ParameterMapAspect,
+        items: &[
+            LayoutItem {
+                optional: true,
+                repeated: false,
+                name: "parameter_map",
+                kind: LayoutItemKind::Node(NodeKind::ParameterMap),
             },
             LayoutItem {
                 optional: false,
@@ -16345,16 +16475,10 @@ impl Deref for ParameterMapAspectSyntax {
     }
 }
 impl ParameterMapAspectSyntax {
-    pub fn parameter_token(&self) -> Option<SyntaxToken> {
+    pub fn parameter_map(&self) -> Option<ParameterMapSyntax> {
         self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Parameter))
-            .nth(0)
-    }
-    pub fn map_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::Keyword(Kw::Map))
+            .children()
+            .filter_map(ParameterMapSyntax::cast)
             .nth(0)
     }
     pub fn left_par_token(&self) -> Option<SyntaxToken> {
@@ -16507,6 +16631,62 @@ impl ParenthesizedConditionSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct ParenthesizedDiscreteRangeSyntax(pub(crate) SyntaxNode);
+impl AstNode for ParenthesizedDiscreteRangeSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ParenthesizedDiscreteRange,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "discrete_range_list",
+                kind: LayoutItemKind::Node(NodeKind::DiscreteRangeList),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ParenthesizedDiscreteRangeSyntax(node)
+    }
+}
+impl Deref for ParenthesizedDiscreteRangeSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ParenthesizedDiscreteRangeSyntax {
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn discrete_range_list(&self) -> Option<DiscreteRangeListSyntax> {
+        self.0
+            .children()
+            .filter_map(DiscreteRangeListSyntax::cast)
+            .nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct ParenthesizedElementResolutionSyntax(pub(crate) SyntaxNode);
 impl AstNode for ParenthesizedElementResolutionSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -16628,6 +16808,62 @@ impl ParenthesizedExpressionSyntax {
     }
 }
 #[derive(Debug, Clone)]
+pub struct ParenthesizedExpressionListSyntax(pub(crate) SyntaxNode);
+impl AstNode for ParenthesizedExpressionListSyntax {
+    const META: &'static Layout = &Layout::Sequence(Sequence {
+        kind: NodeKind::ParenthesizedExpressionList,
+        items: &[
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "left_par",
+                kind: LayoutItemKind::Token(TokenKind::LeftPar),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "expression_list",
+                kind: LayoutItemKind::Node(NodeKind::ExpressionList),
+            },
+            LayoutItem {
+                optional: false,
+                repeated: false,
+                name: "right_par",
+                kind: LayoutItemKind::Token(TokenKind::RightPar),
+            },
+        ],
+    });
+    fn cast_unchecked(node: SyntaxNode) -> Self {
+        ParenthesizedExpressionListSyntax(node)
+    }
+}
+impl Deref for ParenthesizedExpressionListSyntax {
+    type Target = SyntaxNode;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+impl ParenthesizedExpressionListSyntax {
+    pub fn left_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::LeftPar)
+            .nth(0)
+    }
+    pub fn expression_list(&self) -> Option<ExpressionListSyntax> {
+        self.0
+            .children()
+            .filter_map(ExpressionListSyntax::cast)
+            .nth(0)
+    }
+    pub fn right_par_token(&self) -> Option<SyntaxToken> {
+        self.0
+            .tokens()
+            .filter(|token| token.kind() == TokenKind::RightPar)
+            .nth(0)
+    }
+}
+#[derive(Debug, Clone)]
 pub struct ParenthesizedExpressionOrAggregateSyntax(pub(crate) SyntaxNode);
 impl AstNode for ParenthesizedExpressionOrAggregateSyntax {
     const META: &'static Layout = &Layout::Sequence(Sequence {
@@ -16730,62 +16966,6 @@ impl ParenthesizedInterfaceListSyntax {
         self.0
             .children()
             .filter_map(InterfaceListSyntax::cast)
-            .nth(0)
-    }
-    pub fn right_par_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::RightPar)
-            .nth(0)
-    }
-}
-#[derive(Debug, Clone)]
-pub struct ParenthesizedNameSyntax(pub(crate) SyntaxNode);
-impl AstNode for ParenthesizedNameSyntax {
-    const META: &'static Layout = &Layout::Sequence(Sequence {
-        kind: NodeKind::ParenthesizedName,
-        items: &[
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "left_par",
-                kind: LayoutItemKind::Token(TokenKind::LeftPar),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "association_list",
-                kind: LayoutItemKind::Node(NodeKind::AssociationList),
-            },
-            LayoutItem {
-                optional: false,
-                repeated: false,
-                name: "right_par",
-                kind: LayoutItemKind::Token(TokenKind::RightPar),
-            },
-        ],
-    });
-    fn cast_unchecked(node: SyntaxNode) -> Self {
-        ParenthesizedNameSyntax(node)
-    }
-}
-impl Deref for ParenthesizedNameSyntax {
-    type Target = SyntaxNode;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-impl ParenthesizedNameSyntax {
-    pub fn left_par_token(&self) -> Option<SyntaxToken> {
-        self.0
-            .tokens()
-            .filter(|token| token.kind() == TokenKind::LeftPar)
-            .nth(0)
-    }
-    pub fn association_list(&self) -> Option<AssociationListSyntax> {
-        self.0
-            .children()
-            .filter_map(AssociationListSyntax::cast)
             .nth(0)
     }
     pub fn right_par_token(&self) -> Option<SyntaxToken> {

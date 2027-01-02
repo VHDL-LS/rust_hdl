@@ -29,16 +29,13 @@ ForGenerateStatement
         Name
           NameDesignatorPrefix
             Identifier 'buf'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'i'
+            ExpressionList
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'i'
             RightPar
       LTE
       WaveformElements
@@ -47,16 +44,13 @@ ForGenerateStatement
             Name
               NameDesignatorPrefix
                 Identifier 'data'
-              ParenthesizedName
+              ParenthesizedExpressionList
                 LeftPar
-                AssociationList
-                  AssociationElement
-                    ActualPart
-                      ActualPartExpression
-                        NameExpression
-                          Name
-                            NameDesignatorPrefix
-                              Identifier 'i'
+                ExpressionList
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'i'
                 RightPar
       SemiColon
 

@@ -2481,6 +2481,14 @@ impl Valid<ExpressionSyntax> {
         }
     }
 }
+impl Valid<ExpressionListSyntax> {
+    pub fn expressions(&self) -> impl Iterator<Item = Valid<ExpressionSyntax>> + use<'_> {
+        self.inner().expressions().map(Valid::new_unchecked)
+    }
+    pub fn comma_token(&self) -> impl Iterator<Item = SyntaxToken> + use<'_> {
+        self.inner().comma_token()
+    }
+}
 #[derive(Debug, Clone)]
 pub enum ValidExpressionOrUnaffected {
     Expression(Valid<ExpressionSyntax>),
@@ -2799,6 +2807,16 @@ impl Valid<FullTypeDeclarationSyntax> {
     }
     pub fn semi_colon_token(&self) -> SyntaxToken {
         self.inner().semi_colon_token().expect("node must be valid")
+    }
+}
+impl Valid<FunctionCallSyntax> {
+    pub fn generic_map_aspect(&self) -> Option<Valid<GenericMapAspectSyntax>> {
+        self.inner().generic_map_aspect().map(Valid::new_unchecked)
+    }
+    pub fn parameter_map_aspect(&self) -> Option<Valid<ParameterMapAspectSyntax>> {
+        self.inner()
+            .parameter_map_aspect()
+            .map(Valid::new_unchecked)
     }
 }
 impl Valid<FunctionSpecificationSyntax> {
@@ -4050,10 +4068,10 @@ impl Valid<NameResolutionIndicationSyntax> {
 #[derive(Debug, Clone)]
 pub enum ValidNameTail {
     SelectedName(Valid<SelectedNameSyntax>),
-    ParenthesizedName(Valid<ParenthesizedNameSyntax>),
     AttributeName(Valid<AttributeNameSyntax>),
-    GenericMapAspect(Valid<GenericMapAspectSyntax>),
-    ParameterMapAspect(Valid<ParameterMapAspectSyntax>),
+    ParenthesizedExpressionList(Valid<ParenthesizedExpressionListSyntax>),
+    ParenthesizedDiscreteRange(Valid<ParenthesizedDiscreteRangeSyntax>),
+    FunctionCall(Valid<FunctionCallSyntax>),
 }
 impl Valid<NameTailSyntax> {
     pub fn alternative(&self) -> ValidNameTail {
@@ -4061,17 +4079,17 @@ impl Valid<NameTailSyntax> {
             NameTailSyntax::SelectedName(inner) => {
                 ValidNameTail::SelectedName(Valid::new_unchecked(inner.clone()))
             }
-            NameTailSyntax::ParenthesizedName(inner) => {
-                ValidNameTail::ParenthesizedName(Valid::new_unchecked(inner.clone()))
-            }
             NameTailSyntax::AttributeName(inner) => {
                 ValidNameTail::AttributeName(Valid::new_unchecked(inner.clone()))
             }
-            NameTailSyntax::GenericMapAspect(inner) => {
-                ValidNameTail::GenericMapAspect(Valid::new_unchecked(inner.clone()))
+            NameTailSyntax::ParenthesizedExpressionList(inner) => {
+                ValidNameTail::ParenthesizedExpressionList(Valid::new_unchecked(inner.clone()))
             }
-            NameTailSyntax::ParameterMapAspect(inner) => {
-                ValidNameTail::ParameterMapAspect(Valid::new_unchecked(inner.clone()))
+            NameTailSyntax::ParenthesizedDiscreteRange(inner) => {
+                ValidNameTail::ParenthesizedDiscreteRange(Valid::new_unchecked(inner.clone()))
+            }
+            NameTailSyntax::FunctionCall(inner) => {
+                ValidNameTail::FunctionCall(Valid::new_unchecked(inner.clone()))
             }
         }
     }
@@ -4567,12 +4585,17 @@ impl Valid<ParameterListSyntax> {
         )
     }
 }
-impl Valid<ParameterMapAspectSyntax> {
+impl Valid<ParameterMapSyntax> {
     pub fn parameter_token(&self) -> SyntaxToken {
         self.inner().parameter_token().expect("node must be valid")
     }
     pub fn map_token(&self) -> SyntaxToken {
         self.inner().map_token().expect("node must be valid")
+    }
+}
+impl Valid<ParameterMapAspectSyntax> {
+    pub fn parameter_map(&self) -> Option<Valid<ParameterMapSyntax>> {
+        self.inner().parameter_map().map(Valid::new_unchecked)
     }
     pub fn left_par_token(&self) -> SyntaxToken {
         self.inner().left_par_token().expect("node must be valid")
@@ -4606,6 +4629,21 @@ impl Valid<ParenthesizedConditionSyntax> {
         self.inner().right_par_token().expect("node must be valid")
     }
 }
+impl Valid<ParenthesizedDiscreteRangeSyntax> {
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn discrete_range_list(&self) -> Valid<DiscreteRangeListSyntax> {
+        Valid::new_unchecked(
+            self.inner()
+                .discrete_range_list()
+                .expect("node must be valid"),
+        )
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+}
 impl Valid<ParenthesizedElementResolutionSyntax> {
     pub fn left_par_token(&self) -> SyntaxToken {
         self.inner().left_par_token().expect("node must be valid")
@@ -4634,6 +4672,17 @@ impl Valid<ParenthesizedExpressionSyntax> {
         self.inner().right_par_token().expect("node must be valid")
     }
 }
+impl Valid<ParenthesizedExpressionListSyntax> {
+    pub fn left_par_token(&self) -> SyntaxToken {
+        self.inner().left_par_token().expect("node must be valid")
+    }
+    pub fn expression_list(&self) -> Valid<ExpressionListSyntax> {
+        Valid::new_unchecked(self.inner().expression_list().expect("node must be valid"))
+    }
+    pub fn right_par_token(&self) -> SyntaxToken {
+        self.inner().right_par_token().expect("node must be valid")
+    }
+}
 impl Valid<ParenthesizedExpressionOrAggregateSyntax> {
     pub fn left_par_token(&self) -> SyntaxToken {
         self.inner().left_par_token().expect("node must be valid")
@@ -4657,17 +4706,6 @@ impl Valid<ParenthesizedInterfaceListSyntax> {
                 .formal_parameter_list()
                 .expect("node must be valid"),
         )
-    }
-    pub fn right_par_token(&self) -> SyntaxToken {
-        self.inner().right_par_token().expect("node must be valid")
-    }
-}
-impl Valid<ParenthesizedNameSyntax> {
-    pub fn left_par_token(&self) -> SyntaxToken {
-        self.inner().left_par_token().expect("node must be valid")
-    }
-    pub fn association_list(&self) -> Valid<AssociationListSyntax> {
-        Valid::new_unchecked(self.inner().association_list().expect("node must be valid"))
     }
     pub fn right_par_token(&self) -> SyntaxToken {
         self.inner().right_par_token().expect("node must be valid")

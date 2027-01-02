@@ -1,6 +1,6 @@
 ---
 source: vhdl_syntax/src/parser/productions/concurrent_statement.rs
-expression: "to_test_text_requiring_2019(Parser::concurrent_statement,\n\"u: foo generic map (a => 1)(b);\")"
+expression: "to_test_text_2019(Parser::concurrent_statement,\n\"u: foo generic map (a => 1)(b);\")"
 ---
 ConcurrentProcedureCallOrComponentInstantiationStatement
   StmtLabel
@@ -9,32 +9,30 @@ ConcurrentProcedureCallOrComponentInstantiationStatement
   Name
     NameDesignatorPrefix
       Identifier 'foo'
-    GenericMapAspect
-      Keyword(Generic)
-      Keyword(Map)
-      LeftPar
-      AssociationList
-        AssociationElement
-          Formal
-            FormalPart
-              Name
-                NameDesignatorPrefix
-                  Identifier 'a'
-            RightArrow
-          ActualPart
-            ActualPartExpression
-              LiteralExpression
-                AbstractLiteral '1'
-      RightPar
-    ParenthesizedName
-      LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              NameExpression
+    FunctionCall
+      GenericMapAspect
+        Keyword(Generic)
+        Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            Formal
+              FormalPart
                 Name
                   NameDesignatorPrefix
-                    Identifier 'b'
+                    Identifier 'a'
+              RightArrow
+            ActualPart
+              ActualPartExpression
+                LiteralExpression
+                  AbstractLiteral '1'
+        RightPar
+    ParenthesizedExpressionList
+      LeftPar
+      ExpressionList
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'b'
       RightPar
   SemiColon

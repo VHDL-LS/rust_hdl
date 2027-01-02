@@ -15,14 +15,11 @@ ProcessStatement
         Name
           NameDesignatorPrefix
             Identifier 'vec'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '1'
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '1'
             RightPar
       RightPar
     Keyword(Is)

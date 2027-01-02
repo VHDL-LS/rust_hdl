@@ -260,8 +260,10 @@ impl Parser {
                         self.instantiation_statement_inner();
                         marker
                     }
-                    // Could be an instantiated unit without ports and generics
-                    // or a procedure call
+                    // In VHDL < 2019 mode: could be an instantiated unit without ports and generics
+                    //                      or a procedure call
+                    // In VHDL >= 2019 mode: could be an instantiated unit without ports
+                    //                       or a procedure call
                     _ => unknown.resolve(
                         self,
                         ConcurrentProcedureCallOrComponentInstantiationStatement,

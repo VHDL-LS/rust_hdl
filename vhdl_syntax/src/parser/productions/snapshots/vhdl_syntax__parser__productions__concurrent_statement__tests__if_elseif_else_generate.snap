@@ -38,16 +38,13 @@ IfGenerateStatement
         Name
           NameDesignatorPrefix
             Identifier 'foo1'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'clk'
+            ExpressionList
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'clk'
             RightPar
         SemiColon
   IfGenerateElsif
@@ -82,16 +79,13 @@ IfGenerateStatement
         Name
           NameDesignatorPrefix
             Identifier 'foo2'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'clk'
+            ExpressionList
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'clk'
             RightPar
         SemiColon
   IfGenerateElse
@@ -116,16 +110,13 @@ IfGenerateStatement
         Name
           NameDesignatorPrefix
             Identifier 'foo3'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'clk'
+            ExpressionList
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'clk'
             RightPar
         SemiColon
   GenerateEpilogue

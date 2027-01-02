@@ -282,7 +282,7 @@ impl Parser {
         // `resolution_function_name type_mark` form or the
         // `(element_resolution) type_mark` form). The LRM-wrapped forms
         // `name "(" actual_designator ")"` collapse into `Expression`
-        // because `Name` accepts a `ParenthesizedName` tail; analysis sorts
+        // because `Name` accepts a `ParenthesizedExpressionList` tail; analysis sorts
         // them out later.
         self.node(ActualPart, |p| {
             p.opt_token(Keyword(Kw::Inertial));
@@ -391,9 +391,6 @@ mod tests {
 
     #[test]
     fn actual_part_expression_type_conversion_shape() {
-        // `std_ulogic(p)` — the LRM `type_mark "(" actual_designator ")"`
-        // wrapped form. Broadened into an Expression whose Name has a
-        // ParenthesizedName tail; analysis recovers the conversion.
         insta::assert_snapshot!(to_test_text(Parser::actual_part, "std_ulogic(p)"));
     }
 

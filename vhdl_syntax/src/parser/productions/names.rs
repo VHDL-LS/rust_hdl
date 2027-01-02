@@ -136,6 +136,12 @@ impl<'a> Iterator for NameParts<'a> {
     }
 }
 
+enum ParenthesizedTail {
+    Call,
+    DiscreteRange,
+    ExpressionList,
+}
+
 impl Parser {
     /// A name without map aspects. A `generic map` that follows belongs to the
     /// enclosing production (instantiation, variable declaration, ...).
@@ -188,7 +194,7 @@ impl Parser {
             _ if is_start_of_attribute_name(self) => {
                 let is_index = self.attribute_name();
                 if is_index && self.next_is(LeftPar) {
-                    self.parenthesized_name();
+                    self.parenthesized_expression_list();
                 }
                 true
             }
@@ -252,12 +258,8 @@ impl Parser {
                 self.parenthesized_name();
                 true
             }
-            Keyword(Kw::Generic) if allow_map_aspects => {
-                self.generic_map_aspect();
-                true
-            }
-            Keyword(Kw::Parameter) if allow_map_aspects => {
-                self.parameter_map_aspect();
+            Keyword(Kw::Generic | Kw::Parameter) if allow_map_aspects => {
+                self.function_call();
                 true
             }
             _ => {
@@ -285,8 +287,80 @@ impl Parser {
         is_index
     }
 
+    fn classify_parenthesized_tail(&self) -> ParenthesizedTail {
+        let mut depth = 0usize;
+        let mut idx = 0;
+        let mut tail = ParenthesizedTail::ExpressionList;
+        loop {
+            match self.peek_nth_token(idx) {
+                LeftPar => depth += 1,
+                RightPar if depth <= 1 => return tail,
+                RightPar => depth -= 1,
+                Eof | SemiColon => return tail,
+                RightArrow | Keyword(Kw::Open | Kw::Inertial | Kw::When) if depth == 1 => {
+                    return ParenthesizedTail::Call
+                }
+                Keyword(Kw::To | Kw::Downto) if depth == 1 => {
+                    tail = ParenthesizedTail::DiscreteRange
+                }
+                Keyword(Kw::Range) if depth == 1 && !self.next_nth_is(Tick, idx - 1) => {
+                    tail = ParenthesizedTail::DiscreteRange
+                }
+                _ => {}
+            }
+            idx += 1;
+        }
+    }
+
     fn parenthesized_name(&mut self) {
-        self.node(ParenthesizedName, |p| {
+        let tail_kind = self.classify_parenthesized_tail();
+        match tail_kind {
+            ParenthesizedTail::Call => self.function_call(),
+            ParenthesizedTail::DiscreteRange => self.parenthesized_discrete_range(),
+            ParenthesizedTail::ExpressionList => self.parenthesized_expression_list(),
+        }
+    }
+
+    pub(crate) fn parenthesized_discrete_range(&mut self) {
+        self.node(ParenthesizedDiscreteRange, |p| {
+            p.expect_token(LeftPar);
+            p.separated_list(DiscreteRangeList, Parser::discrete_range, Comma);
+            p.expect_token(RightPar);
+        });
+    }
+
+    pub(crate) fn parenthesized_expression_list(&mut self) {
+        self.node(ParenthesizedExpressionList, |p| {
+            p.expect_token(LeftPar);
+            p.separated_list(ExpressionList, Parser::expression, Comma);
+            p.expect_token(RightPar);
+        });
+    }
+
+    pub(crate) fn function_call(&mut self) {
+        self.node(FunctionCall, |p| {
+            if p.next_is(Keyword(Kw::Generic)) {
+                // not opt_generic_map_aspect: that requires `generic` and `map`.
+                // requiring both can cause the parser to hang on incorrect VHDL
+                // (if the `map` is missing).
+                p.generic_map_aspect();
+            }
+            if p.next_is(Keyword(Kw::Parameter))
+                || (p.next_is(LeftPar)
+                    && matches!(p.classify_parenthesized_tail(), ParenthesizedTail::Call))
+            {
+                p.parameter_map_aspect();
+            }
+        });
+    }
+
+    pub(crate) fn parameter_map_aspect(&mut self) {
+        self.node(ParameterMapAspect, |p| {
+            if p.next_is(Keyword(Kw::Parameter)) {
+                p.node(ParameterMap, |p| {
+                    p.expect_tokens([Keyword(Kw::Parameter), Keyword(Kw::Map)]);
+                });
+            }
             p.expect_token(LeftPar);
             p.association_list();
             p.expect_token(RightPar);
@@ -406,11 +480,14 @@ impl Parser {
 
 #[cfg(test)]
 mod tests {
-    use crate::parser::{
-        test_utils::{to_test_text, to_test_text_2019},
-        Parser,
-    };
     use crate::standard::VHDLStandard::VHDL2008;
+    use crate::{
+        parser::{
+            test_utils::{to_test_text, to_test_text_2019},
+            Parser,
+        },
+        standard::VHDLStandard::VHDL2019,
+    };
 
     fn name_to_test_text(code: &str) -> String {
         to_test_text(Parser::name, code)
@@ -540,5 +617,88 @@ mod tests {
         insta::assert_snapshot!(to_test_text_2019(Parser::name, "directive'signal"));
         assert_recovery_snapshot!(VHDL2008, "integer'range'record", Parser::name);
         assert_recovery_snapshot!(VHDL2008, "directive'signal", Parser::name);
+    }
+
+    #[test]
+    fn missing_map_in_generic_map_aspect() {
+        assert_recovery_snapshot!(VHDL2019, "f generic (foo => bar)", Parser::callable_name);
+        assert_recovery_snapshot!(VHDL2019, "f generic", Parser::callable_name);
+    }
+
+    #[test]
+    fn missing_map_in_parameter_map_aspect() {
+        assert_recovery_snapshot!(VHDL2019, "f parameter (foo => bar)", Parser::callable_name);
+    }
+
+    #[test]
+    fn open_actual_is_a_function_call() {
+        insta::assert_snapshot!(name_to_test_text("f(open)"));
+        insta::assert_snapshot!(name_to_test_text("f(a, open)"));
+    }
+
+    #[test]
+    fn inertial_actual_is_a_function_call() {
+        insta::assert_snapshot!(name_to_test_text("f(inertial a)"));
+    }
+
+    #[test]
+    fn conditional_actual_is_a_function_call() {
+        insta::assert_snapshot!(to_test_text_2019(Parser::name, "f(a when b else c)"));
+    }
+
+    #[test]
+    fn mixed_positional_and_named_actuals_are_a_function_call() {
+        insta::assert_snapshot!(name_to_test_text("f(1, b => 2)"));
+    }
+
+    #[test]
+    fn call_evidence_takes_precedence_over_range_evidence() {
+        insta::assert_snapshot!(name_to_test_text("f(0 to 1, x => 1)"));
+    }
+
+    #[test]
+    fn subtype_indication_with_range_is_a_discrete_range() {
+        insta::assert_snapshot!(name_to_test_text("a(integer range 0 to 3)"));
+        insta::assert_snapshot!(name_to_test_text("a(integer range b'range)"));
+    }
+
+    #[test]
+    fn range_attribute_is_not_range_evidence() {
+        insta::assert_snapshot!(name_to_test_text("a(b'range, 1)"));
+    }
+
+    #[test]
+    fn nested_evidence_does_not_affect_the_outer_tail() {
+        insta::assert_snapshot!(name_to_test_text("a(f(x => 1))"));
+        insta::assert_snapshot!(name_to_test_text("a(b(3 downto 0))"));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::name,
+            "a(f generic map (t => integer) parameter map (1))"
+        ));
+    }
+
+    #[test]
+    fn constraints_in_generic_map_actuals() {
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::callable_name,
+            "f generic map (t => arr(open)(7 downto 0))"
+        ));
+        insta::assert_snapshot!(to_test_text_2019(
+            Parser::callable_name,
+            "f generic map (t => arr(0 to 1, 2 to 3))"
+        ));
+    }
+
+    #[test]
+    fn unclosed_tail_is_not_classified_by_a_later_statement() {
+        assert_recovery_snapshot!(
+            "\
+architecture a of e is
+begin
+  y <= f(a;
+  u: e port map (x => y);
+end architecture;",
+            Parser::architecture
+        );
     }
 }

@@ -17,15 +17,12 @@ ComponentInstantiationStatement
       SelectedName
         Dot
         Identifier 'bar'
-      ParenthesizedName
+      ParenthesizedExpressionList
         LeftPar
-        AssociationList
-          AssociationElement
-            ActualPart
-              ActualPartExpression
-                NameExpression
-                  Name
-                    NameDesignatorPrefix
-                      Identifier 'arch'
+        ExpressionList
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'arch'
         RightPar
   SemiColon

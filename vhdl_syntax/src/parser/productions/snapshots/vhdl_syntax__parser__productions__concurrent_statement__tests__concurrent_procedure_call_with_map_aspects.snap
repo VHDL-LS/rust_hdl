@@ -9,34 +9,36 @@ ConcurrentProcedureCallOrComponentInstantiationStatement
   Name
     NameDesignatorPrefix
       Identifier 'foo'
-    GenericMapAspect
-      Keyword(Generic)
-      Keyword(Map)
-      LeftPar
-      AssociationList
-        AssociationElement
-          Formal
-            FormalPart
-              Name
-                NameDesignatorPrefix
-                  Identifier 'a'
-            RightArrow
-          ActualPart
-            ActualPartExpression
-              LiteralExpression
-                AbstractLiteral '1'
-      RightPar
-    ParameterMapAspect
-      Keyword(Parameter)
-      Keyword(Map)
-      LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              NameExpression
+    FunctionCall
+      GenericMapAspect
+        Keyword(Generic)
+        Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            Formal
+              FormalPart
                 Name
                   NameDesignatorPrefix
-                    Identifier 'b'
-      RightPar
+                    Identifier 'a'
+              RightArrow
+            ActualPart
+              ActualPartExpression
+                LiteralExpression
+                  AbstractLiteral '1'
+        RightPar
+      ParameterMapAspect
+        ParameterMap
+          Keyword(Parameter)
+          Keyword(Map)
+        LeftPar
+        AssociationList
+          AssociationElement
+            ActualPart
+              ActualPartExpression
+                NameExpression
+                  Name
+                    NameDesignatorPrefix
+                      Identifier 'b'
+        RightPar
   SemiColon

@@ -18,14 +18,11 @@ VariableDeclaration
       AttributeName
         Tick
         Identifier 'INDEX'
-      ParenthesizedName
+      ParenthesizedExpressionList
         LeftPar
-        AssociationList
-          AssociationElement
-            ActualPart
-              ActualPartExpression
-                LiteralExpression
-                  AbstractLiteral '1'
+        ExpressionList
+          LiteralExpression
+            AbstractLiteral '1'
         RightPar
     RangeConstraint
       Keyword(Range)

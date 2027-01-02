@@ -9,15 +9,12 @@ GroupDeclaration
   Name
     NameDesignatorPrefix
       Identifier 'resource'
-    ParenthesizedName
+    ParenthesizedExpressionList
       LeftPar
-      AssociationList
-        AssociationElement
-          ActualPart
-            ActualPartExpression
-              NameExpression
-                Name
-                  NameDesignatorPrefix
-                    Identifier 'l1'
+      ExpressionList
+        NameExpression
+          Name
+            NameDesignatorPrefix
+              Identifier 'l1'
       RightPar
   SemiColon

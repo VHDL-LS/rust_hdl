@@ -1124,7 +1124,9 @@ pub(crate) fn sync_tokens_for_node_kind(nk: NodeKind) -> &'static [TokenKind] {
         | NodeKind::Name
         | NodeKind::NameExpression
         | NodeKind::ParenthesizedExpressionOrAggregate
-        | NodeKind::ParenthesizedName
+        | NodeKind::ParenthesizedExpressionList
+        | NodeKind::ParenthesizedDiscreteRange
+        | NodeKind::FunctionCall
         | NodeKind::PhysicalLiteral
         | NodeKind::PhysicalLiteralExpression
         | NodeKind::QualifiedExpression

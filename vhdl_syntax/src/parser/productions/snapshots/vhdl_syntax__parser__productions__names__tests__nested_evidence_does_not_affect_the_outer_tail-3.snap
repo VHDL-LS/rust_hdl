@@ -1,0 +1,47 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "to_test_text_2019(Parser::name,\n\"a(f generic map (t => integer) parameter map (1))\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'a'
+  ParenthesizedExpressionList
+    LeftPar
+    ExpressionList
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'f'
+          FunctionCall
+            GenericMapAspect
+              Keyword(Generic)
+              Keyword(Map)
+              LeftPar
+              AssociationList
+                AssociationElement
+                  Formal
+                    FormalPart
+                      Name
+                        NameDesignatorPrefix
+                          Identifier 't'
+                    RightArrow
+                  ActualPart
+                    ActualPartExpression
+                      NameExpression
+                        Name
+                          NameDesignatorPrefix
+                            Identifier 'integer'
+              RightPar
+            ParameterMapAspect
+              ParameterMap
+                Keyword(Parameter)
+                Keyword(Map)
+              LeftPar
+              AssociationList
+                AssociationElement
+                  ActualPart
+                    ActualPartExpression
+                      LiteralExpression
+                        AbstractLiteral '1'
+              RightPar
+    RightPar

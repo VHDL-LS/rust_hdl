@@ -1,0 +1,29 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "name_to_test_text(\"f(1, b => 2)\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'f'
+  FunctionCall
+    ParameterMapAspect
+      LeftPar
+      AssociationList
+        AssociationElement
+          ActualPart
+            ActualPartExpression
+              LiteralExpression
+                AbstractLiteral '1'
+        Comma
+        AssociationElement
+          Formal
+            FormalPart
+              Name
+                NameDesignatorPrefix
+                  Identifier 'b'
+            RightArrow
+          ActualPart
+            ActualPartExpression
+              LiteralExpression
+                AbstractLiteral '2'
+      RightPar

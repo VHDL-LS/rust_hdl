@@ -5,16 +5,13 @@ expression: "name_to_test_text(\"prefix(3 downto 0)\")"
 Name
   NameDesignatorPrefix
     Identifier 'prefix'
-  ParenthesizedName
+  ParenthesizedDiscreteRange
     LeftPar
-    AssociationList
-      AssociationElement
-        ActualPart
-          ActualPartExpression
-            BinaryExpression
-              LiteralExpression
-                AbstractLiteral '3'
-              Keyword(Downto)
-              LiteralExpression
-                AbstractLiteral '0'
+    DiscreteRangeList
+      BinaryExpression
+        LiteralExpression
+          AbstractLiteral '3'
+        Keyword(Downto)
+        LiteralExpression
+          AbstractLiteral '0'
     RightPar

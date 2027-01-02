@@ -9,14 +9,11 @@ CaseStatement
       Name
         NameDesignatorPrefix
           Identifier 'foo'
-        ParenthesizedName
+        ParenthesizedExpressionList
           LeftPar
-          AssociationList
-            AssociationElement
-              ActualPart
-                ActualPartExpression
-                  LiteralExpression
-                    AbstractLiteral '1'
+          ExpressionList
+            LiteralExpression
+              AbstractLiteral '1'
           RightPar
     Keyword(Is)
   CaseStatementAlternative

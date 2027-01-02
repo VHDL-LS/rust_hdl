@@ -1,0 +1,23 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "name_to_test_text(\"a(integer range 0 to 3)\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'a'
+  ParenthesizedDiscreteRange
+    LeftPar
+    DiscreteRangeList
+      SubtypeIndication
+        Name
+          NameDesignatorPrefix
+            Identifier 'integer'
+        RangeConstraint
+          Keyword(Range)
+          BinaryExpression
+            LiteralExpression
+              AbstractLiteral '0'
+            Keyword(To)
+            LiteralExpression
+              AbstractLiteral '3'
+    RightPar

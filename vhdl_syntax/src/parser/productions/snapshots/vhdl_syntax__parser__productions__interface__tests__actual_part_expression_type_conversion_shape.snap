@@ -8,14 +8,11 @@ ActualPart
       Name
         NameDesignatorPrefix
           Identifier 'std_ulogic'
-        ParenthesizedName
+        ParenthesizedExpressionList
           LeftPar
-          AssociationList
-            AssociationElement
-              ActualPart
-                ActualPartExpression
-                  NameExpression
-                    Name
-                      NameDesignatorPrefix
-                        Identifier 'p'
+          ExpressionList
+            NameExpression
+              Name
+                NameDesignatorPrefix
+                  Identifier 'p'
           RightPar

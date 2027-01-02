@@ -7,14 +7,11 @@ SimpleVariableAssignment
     Name
       NameDesignatorPrefix
         Identifier 'foo'
-      ParenthesizedName
+      ParenthesizedExpressionList
         LeftPar
-        AssociationList
-          AssociationElement
-            ActualPart
-              ActualPartExpression
-                LiteralExpression
-                  AbstractLiteral '0'
+        ExpressionList
+          LiteralExpression
+            AbstractLiteral '0'
         RightPar
   ColonEq
   WhenElseOrUnaffectedExpression
@@ -23,20 +20,14 @@ SimpleVariableAssignment
         Name
           NameDesignatorPrefix
             Identifier 'bar'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '1'
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '1'
               Comma
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '2'
+              LiteralExpression
+                AbstractLiteral '2'
             RightPar
       WhenClause
         Keyword(When)

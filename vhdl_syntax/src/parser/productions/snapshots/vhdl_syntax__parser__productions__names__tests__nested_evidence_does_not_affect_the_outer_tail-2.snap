@@ -1,0 +1,25 @@
+---
+source: vhdl_syntax/src/parser/productions/names.rs
+expression: "name_to_test_text(\"a(b(3 downto 0))\")"
+---
+Name
+  NameDesignatorPrefix
+    Identifier 'a'
+  ParenthesizedExpressionList
+    LeftPar
+    ExpressionList
+      NameExpression
+        Name
+          NameDesignatorPrefix
+            Identifier 'b'
+          ParenthesizedDiscreteRange
+            LeftPar
+            DiscreteRangeList
+              BinaryExpression
+                LiteralExpression
+                  AbstractLiteral '3'
+                Keyword(Downto)
+                LiteralExpression
+                  AbstractLiteral '0'
+            RightPar
+    RightPar

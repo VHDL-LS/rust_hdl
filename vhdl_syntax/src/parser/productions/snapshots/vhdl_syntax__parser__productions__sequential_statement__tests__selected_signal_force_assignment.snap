@@ -10,14 +10,11 @@ SelectedForceAssignment
         Name
           NameDesignatorPrefix
             Identifier 'x'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '0'
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '0'
             RightPar
       Plus
       LiteralExpression
@@ -27,14 +24,11 @@ SelectedForceAssignment
     Name
       NameDesignatorPrefix
         Identifier 'foo'
-      ParenthesizedName
+      ParenthesizedExpressionList
         LeftPar
-        AssociationList
-          AssociationElement
-            ActualPart
-              ActualPartExpression
-                LiteralExpression
-                  AbstractLiteral '0'
+        ExpressionList
+          LiteralExpression
+            AbstractLiteral '0'
         RightPar
   LTE
   Keyword(Force)
@@ -44,20 +38,14 @@ SelectedForceAssignment
         Name
           NameDesignatorPrefix
             Identifier 'bar'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '1'
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '1'
               Comma
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '2'
+              LiteralExpression
+                AbstractLiteral '2'
             RightPar
       Keyword(When)
       Choices

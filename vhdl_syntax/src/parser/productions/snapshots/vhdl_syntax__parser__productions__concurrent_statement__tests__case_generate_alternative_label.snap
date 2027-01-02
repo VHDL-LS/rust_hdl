@@ -13,14 +13,11 @@ CaseGenerateStatement
         Name
           NameDesignatorPrefix
             Identifier 'expr'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    LiteralExpression
-                      AbstractLiteral '0'
+            ExpressionList
+              LiteralExpression
+                AbstractLiteral '0'
             RightPar
       Plus
       LiteralExpression
@@ -68,16 +65,13 @@ CaseGenerateStatement
         Name
           NameDesignatorPrefix
             Identifier 'foo'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'clk'
+            ExpressionList
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'clk'
             RightPar
         SemiColon
   GenerateEpilogue

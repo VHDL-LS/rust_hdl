@@ -15,35 +15,33 @@ VariableDeclaration
     Name
       NameDesignatorPrefix
         Identifier 'f'
-      GenericMapAspect
-        Keyword(Generic)
-        Keyword(Map)
-        LeftPar
-        AssociationList
-          AssociationElement
-            Formal
-              FormalPart
-                Name
-                  NameDesignatorPrefix
-                    Identifier 't'
-              RightArrow
-            ActualPart
-              ActualPartExpression
-                NameExpression
+      FunctionCall
+        GenericMapAspect
+          Keyword(Generic)
+          Keyword(Map)
+          LeftPar
+          AssociationList
+            AssociationElement
+              Formal
+                FormalPart
                   Name
                     NameDesignatorPrefix
-                      Identifier 'integer'
-        RightPar
-      ParenthesizedName
+                      Identifier 't'
+                RightArrow
+              ActualPart
+                ActualPartExpression
+                  NameExpression
+                    Name
+                      NameDesignatorPrefix
+                        Identifier 'integer'
+          RightPar
+      ParenthesizedExpressionList
         LeftPar
-        AssociationList
-          AssociationElement
-            ActualPart
-              ActualPartExpression
-                NameExpression
-                  Name
-                    NameDesignatorPrefix
-                      Identifier 'x'
+        ExpressionList
+          NameExpression
+            Name
+              NameDesignatorPrefix
+                Identifier 'x'
         RightPar
       AttributeName
         Tick

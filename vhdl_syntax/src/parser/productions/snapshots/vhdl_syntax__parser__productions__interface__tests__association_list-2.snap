@@ -21,16 +21,13 @@ AssociationList
         Name
           NameDesignatorPrefix
             Identifier 'std_ulogic'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'p2'
+            ExpressionList
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'p2'
             RightPar
       RightArrow
     ActualPart

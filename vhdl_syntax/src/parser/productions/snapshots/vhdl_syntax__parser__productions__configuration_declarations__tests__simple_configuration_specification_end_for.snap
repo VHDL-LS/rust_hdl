@@ -29,16 +29,13 @@ SimpleConfigurationSpecification
           SelectedName
             Dot
             Identifier 'foo'
-          ParenthesizedName
+          ParenthesizedExpressionList
             LeftPar
-            AssociationList
-              AssociationElement
-                ActualPart
-                  ActualPartExpression
-                    NameExpression
-                      Name
-                        NameDesignatorPrefix
-                          Identifier 'rtl'
+            ExpressionList
+              NameExpression
+                Name
+                  NameDesignatorPrefix
+                    Identifier 'rtl'
             RightPar
   SemiColon
   ComponentConfigurationEpilogue

@@ -6327,6 +6327,42 @@ impl From<FullTypeDeclarationBuilder> for FullTypeDeclarationSyntax {
         value.build()
     }
 }
+pub struct FunctionCallBuilder {
+    generic_map_aspect: Option<GenericMapAspectSyntax>,
+    parameter_map_aspect: Option<ParameterMapAspectSyntax>,
+}
+impl Default for FunctionCallBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl FunctionCallBuilder {
+    pub fn new() -> Self {
+        Self {
+            generic_map_aspect: None,
+            parameter_map_aspect: None,
+        }
+    }
+    pub fn with_generic_map_aspect(mut self, n: impl Into<GenericMapAspectSyntax>) -> Self {
+        self.generic_map_aspect = Some(n.into());
+        self
+    }
+    pub fn with_parameter_map_aspect(mut self, n: impl Into<ParameterMapAspectSyntax>) -> Self {
+        self.parameter_map_aspect = Some(n.into());
+        self
+    }
+    pub fn build(self) -> FunctionCallSyntax {
+        RawNodeBuilder::new()
+            .push_opt_node(self.generic_map_aspect)
+            .push_opt_node(self.parameter_map_aspect)
+            .finish()
+    }
+}
+impl From<FunctionCallBuilder> for FunctionCallSyntax {
+    fn from(value: FunctionCallBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct FunctionSpecificationBuilder {
     purity: Option<PurityToken>,
     function_token: Token,
@@ -10313,21 +10349,20 @@ impl From<ParameterListBuilder> for ParameterListSyntax {
         value.build()
     }
 }
-pub struct ParameterMapAspectBuilder {
+pub struct ParameterMapBuilder {
     parameter_token: Token,
     map_token: Token,
-    left_par_token: Token,
-    association_list: AssociationListSyntax,
-    right_par_token: Token,
 }
-impl ParameterMapAspectBuilder {
-    pub fn new(association_list: impl Into<AssociationListSyntax>) -> Self {
+impl Default for ParameterMapBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl ParameterMapBuilder {
+    pub fn new() -> Self {
         Self {
             parameter_token: Kw::Parameter.canonical_token(),
             map_token: Kw::Map.canonical_token(),
-            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
-            association_list: association_list.into(),
-            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
         }
     }
     pub fn with_parameter_token(mut self, t: impl Into<Token>) -> Self {
@@ -10344,6 +10379,37 @@ impl ParameterMapAspectBuilder {
     }
     pub fn with_map_token_trivia(mut self, trivia: TriviaBuf) -> Self {
         self.map_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ParameterMapSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.parameter_token)
+            .push_token(self.map_token)
+            .finish()
+    }
+}
+impl From<ParameterMapBuilder> for ParameterMapSyntax {
+    fn from(value: ParameterMapBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ParameterMapAspectBuilder {
+    parameter_map: Option<ParameterMapSyntax>,
+    left_par_token: Token,
+    association_list: AssociationListSyntax,
+    right_par_token: Token,
+}
+impl ParameterMapAspectBuilder {
+    pub fn new(association_list: impl Into<AssociationListSyntax>) -> Self {
+        Self {
+            parameter_map: None,
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            association_list: association_list.into(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_parameter_map(mut self, n: impl Into<ParameterMapSyntax>) -> Self {
+        self.parameter_map = Some(n.into());
         self
     }
     pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
@@ -10368,8 +10434,7 @@ impl ParameterMapAspectBuilder {
     }
     pub fn build(self) -> ParameterMapAspectSyntax {
         RawNodeBuilder::new()
-            .push_token(self.parameter_token)
-            .push_token(self.map_token)
+            .push_opt_node(self.parameter_map)
             .push_token(self.left_par_token)
             .push_node(self.association_list)
             .push_token(self.right_par_token)
@@ -10476,6 +10541,52 @@ impl From<ParenthesizedConditionBuilder> for ParenthesizedConditionSyntax {
         value.build()
     }
 }
+pub struct ParenthesizedDiscreteRangeBuilder {
+    left_par_token: Token,
+    discrete_range_list: DiscreteRangeListSyntax,
+    right_par_token: Token,
+}
+impl ParenthesizedDiscreteRangeBuilder {
+    pub fn new(discrete_range_list: impl Into<DiscreteRangeListSyntax>) -> Self {
+        Self {
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            discrete_range_list: discrete_range_list.into(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
+        self
+    }
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_discrete_range_list(mut self, n: impl Into<DiscreteRangeListSyntax>) -> Self {
+        self.discrete_range_list = n.into();
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ParenthesizedDiscreteRangeSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.left_par_token)
+            .push_node(self.discrete_range_list)
+            .push_token(self.right_par_token)
+            .finish()
+    }
+}
+impl From<ParenthesizedDiscreteRangeBuilder> for ParenthesizedDiscreteRangeSyntax {
+    fn from(value: ParenthesizedDiscreteRangeBuilder) -> Self {
+        value.build()
+    }
+}
 pub struct ParenthesizedElementResolutionBuilder {
     left_par_token: Token,
     element_resolution_resolution_indication: ElementResolutionResolutionIndicationSyntax,
@@ -10571,6 +10682,52 @@ impl ParenthesizedExpressionBuilder {
 }
 impl From<ParenthesizedExpressionBuilder> for ParenthesizedExpressionSyntax {
     fn from(value: ParenthesizedExpressionBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ParenthesizedExpressionListBuilder {
+    left_par_token: Token,
+    expression_list: ExpressionListSyntax,
+    right_par_token: Token,
+}
+impl ParenthesizedExpressionListBuilder {
+    pub fn new(expression_list: impl Into<ExpressionListSyntax>) -> Self {
+        Self {
+            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
+            expression_list: expression_list.into(),
+            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
+        }
+    }
+    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.left_par_token = t.into();
+        self
+    }
+    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.left_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn with_expression_list(mut self, n: impl Into<ExpressionListSyntax>) -> Self {
+        self.expression_list = n.into();
+        self
+    }
+    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
+        self.right_par_token = t.into();
+        self
+    }
+    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
+        self.right_par_token.set_leading_trivia(trivia);
+        self
+    }
+    pub fn build(self) -> ParenthesizedExpressionListSyntax {
+        RawNodeBuilder::new()
+            .push_token(self.left_par_token)
+            .push_node(self.expression_list)
+            .push_token(self.right_par_token)
+            .finish()
+    }
+}
+impl From<ParenthesizedExpressionListBuilder> for ParenthesizedExpressionListSyntax {
+    fn from(value: ParenthesizedExpressionListBuilder) -> Self {
         value.build()
     }
 }
@@ -10671,52 +10828,6 @@ impl ParenthesizedInterfaceListBuilder {
 }
 impl From<ParenthesizedInterfaceListBuilder> for ParenthesizedInterfaceListSyntax {
     fn from(value: ParenthesizedInterfaceListBuilder) -> Self {
-        value.build()
-    }
-}
-pub struct ParenthesizedNameBuilder {
-    left_par_token: Token,
-    association_list: AssociationListSyntax,
-    right_par_token: Token,
-}
-impl ParenthesizedNameBuilder {
-    pub fn new(association_list: impl Into<AssociationListSyntax>) -> Self {
-        Self {
-            left_par_token: TokenKind::LeftPar.canonical_token().unwrap(),
-            association_list: association_list.into(),
-            right_par_token: TokenKind::RightPar.canonical_token().unwrap(),
-        }
-    }
-    pub fn with_left_par_token(mut self, t: impl Into<Token>) -> Self {
-        self.left_par_token = t.into();
-        self
-    }
-    pub fn with_left_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.left_par_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn with_association_list(mut self, n: impl Into<AssociationListSyntax>) -> Self {
-        self.association_list = n.into();
-        self
-    }
-    pub fn with_right_par_token(mut self, t: impl Into<Token>) -> Self {
-        self.right_par_token = t.into();
-        self
-    }
-    pub fn with_right_par_token_trivia(mut self, trivia: TriviaBuf) -> Self {
-        self.right_par_token.set_leading_trivia(trivia);
-        self
-    }
-    pub fn build(self) -> ParenthesizedNameSyntax {
-        RawNodeBuilder::new()
-            .push_token(self.left_par_token)
-            .push_node(self.association_list)
-            .push_token(self.right_par_token)
-            .finish()
-    }
-}
-impl From<ParenthesizedNameBuilder> for ParenthesizedNameSyntax {
-    fn from(value: ParenthesizedNameBuilder) -> Self {
         value.build()
     }
 }
@@ -16600,6 +16711,46 @@ impl EnumerationListBuilder {
 }
 impl From<EnumerationListBuilder> for EnumerationListSyntax {
     fn from(value: EnumerationListBuilder) -> Self {
+        value.build()
+    }
+}
+pub struct ExpressionListBuilder {
+    elements: Vec<ExpressionSyntax>,
+}
+impl ExpressionListBuilder {
+    pub fn new(first: impl Into<ExpressionSyntax>) -> Self {
+        Self {
+            elements: vec![first.into()],
+        }
+    }
+    pub fn push(mut self, element: impl Into<ExpressionSyntax>) -> Self {
+        self.elements.push(element.into());
+        self
+    }
+    pub fn extend(
+        mut self,
+        elements: impl IntoIterator<Item = impl Into<ExpressionSyntax>>,
+    ) -> Self {
+        self.elements.extend(elements.into_iter().map(|e| e.into()));
+        self
+    }
+    pub fn build(self) -> ExpressionListSyntax {
+        let mut builder = RawNodeBuilder::new();
+        let mut first = true;
+        for element in self.elements {
+            if !first {
+                let mut separator = TokenKind::Comma.canonical_token().unwrap();
+                separator.set_leading_trivia(TriviaBuf::default());
+                builder = builder.push_token(separator);
+            }
+            first = false;
+            builder = builder.push_node(element)
+        }
+        builder.finish()
+    }
+}
+impl From<ExpressionListBuilder> for ExpressionListSyntax {
+    fn from(value: ExpressionListBuilder) -> Self {
         value.build()
     }
 }
